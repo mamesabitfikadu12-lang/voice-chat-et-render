@@ -415,27 +415,40 @@ async function openGameCenter(sub) {
   }
 }
 
-var __gameSyncTimer = null;
+var __gameSyncTimer = null, __gameBetCoins = 100;
 function exitGameModal() { if (__gameSyncTimer) { clearInterval(__gameSyncTimer); __gameSyncTimer = null; } closeModal(); render(); }
+function setGameBet(amt) {
+  __gameBetCoins = amt;
+  [100, 500, 1000, 5000, 10000].forEach(function(v) {
+    var b = document.getElementById("gb-" + v);
+    if (b) { b.style.background = (v === amt) ? "#fde047" : "rgba(255,255,255,0.15)"; b.style.color = (v === amt) ? "#0f172a" : "#fff"; }
+  });
+}
 function launchGame(title, url, img) {
   if (!recentGames.some(function(x) { return x.name === title; })) {
     recentGames.unshift({ name: title, url: url, img: img || "", badge: "HOT" });
   }
   fetch("/api/task/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, taskId: "gamesPlayed", action: "progress", reward: 1 }) }).catch(function(){});
   var startCoins = Number(user.coins || 0);
-  var lastDelta = 0;
+  var lastGameVal = null;
   var inRoom = Boolean(activeRoomId && roomState && !isRoomMinimized);
 
+  var betBar = `<div style="background:#0f172a;padding:4px 8px;display:flex;align-items:center;justify-content:space-between;gap:4px;border-bottom:1px solid rgba(255,255,255,0.12);">
+    <span style="font-size:10.5px;color:#cbd5e1;font-weight:800;">Bet Coins:</span>
+    <div style="display:flex;gap:4px;">
+      ${[100, 500, 1000, 5000, 10000].map(v => `<button id="gb-${v}" onclick="setGameBet(${v})" style="border:none;border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:900;background:${v===__gameBetCoins?'#fde047':'rgba(255,255,255,0.15)'};color:${v===__gameBetCoins?'#0f172a':'#fff'};cursor:pointer;">${v>=1000?(v/1000)+'K':v}</button>`).join("")}
+    </div>
+  </div>`;
+
   if (inRoom) {
-    // Hala-style In-Room Bottom Half-Screen Game Player (live seats & audio stay active on top!)
-    document.getElementById("modal-root").innerHTML = `<div style="position:fixed;left:0;right:0;bottom:0;height:56vh;background:#0f172a;z-index:3800;display:flex;flex-direction:column;border-top-left-radius:20px;border-top-right-radius:20px;border-top:2px solid #fde047;box-shadow:0 -8px 25px rgba(0,0,0,0.6);">
+    document.getElementById("modal-root").innerHTML = `<div style="position:fixed;left:0;right:0;bottom:0;height:58vh;background:#0f172a;z-index:3800;display:flex;flex-direction:column;border-top-left-radius:20px;border-top-right-radius:20px;border-top:2px solid #fde047;box-shadow:0 -8px 25px rgba(0,0,0,0.6);">
       <div style="background:#1e1b4b;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:center;border-top-left-radius:18px;border-top-right-radius:18px;">
         <div style="font-size:12px;"><b>🎮 ${title}</b> • <span style="color:#fde047;font-weight:900;">🪙 <span id="gm-bal">${startCoins.toLocaleString()}</span> <span id="gm-diff"></span></span></div>
         <div style="display:flex;gap:6px;">
           <button onclick="openGameCenter()" style="background:rgba(255,255,255,0.18);color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:800;">Switch</button>
           <button onclick="exitGameModal()" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:900;">✕</button>
         </div>
-      </div>
+      </div>${betBar}
       <iframe id="gm-frame" src="${url}" style="flex:1;width:100%;border:none;background:#000;" allow="autoplay; fullscreen"></iframe>
     </div>`;
   } else {
@@ -446,7 +459,7 @@ function launchGame(title, url, img) {
           <button onclick="startGamePkChallenge('${title}')" style="background:#f59e0b;color:#0f172a;border:none;border-radius:8px;padding:6px 10px;font-weight:900;font-size:11px;">⚔️ PK</button>
           <button onclick="exitGameModal()" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:800;font-size:11px;">Exit</button>
         </div>
-      </div>
+      </div>${betBar}
       <iframe id="gm-frame" src="${url}" style="flex:1;width:100%;border:none;background:#000;" allow="autoplay; fullscreen"></iframe>
     </div>`;
   }
@@ -462,11 +475,16 @@ function launchGame(title, url, img) {
       if (m && m[1]) {
         var gameVal = parseFloat(m[1].replace(/,/g, ""));
         if (!isNaN(gameVal) && gameVal >= 0 && gameVal < 500000) {
-          var deltaCoins = Math.round((gameVal - 1000) * 1000);
-          if (deltaCoins !== lastDelta) {
-            var stepDiff = deltaCoins - lastDelta;
-            lastDelta = deltaCoins;
-            user.coins = Math.max(0, startCoins + deltaCoins);
+          if (lastGameVal === null) { lastGameVal = gameVal; return; }
+          var rawDiff = gameVal - lastGameVal;
+          if (Math.abs(rawDiff) >= 0.01) {
+            lastGameVal = gameVal;
+            // Scale proportionally to user's selected Coin Bet (100 to 10,000 Coins) & $1 = 10,000 Coins rate
+            var betRatio = __gameBetCoins / 10;
+            var stepDiff = Math.round(rawDiff * betRatio);
+            if (stepDiff < 0 && Math.abs(stepDiff) > __gameBetCoins) stepDiff = -__gameBetCoins;
+            if (user.coins + stepDiff < 0) { alert("Insufficient Coins Balance!"); return; }
+            user.coins = Math.max(0, user.coins + stepDiff);
             var balEl = document.getElementById("gm-bal");
             var diffEl = document.getElementById("gm-diff");
             if (balEl) balEl.innerText = user.coins.toLocaleString();
@@ -476,7 +494,7 @@ function launchGame(title, url, img) {
         }
       }
     } catch (e) {}
-  }, 500);
+  }, 450);
 }
 function startGamePkChallenge(gName) {
   fetch("/api/task/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, taskId: "pkCount", action: "progress", reward: 1 }) }).catch(function(){});
