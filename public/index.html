@@ -49,6 +49,33 @@
 </head>
 <body>
 <div id="app"></div><div id="modal-root"></div><div id="anim-root"></div>
+<div id="vc-toast" style="display:none;position:fixed;top:48px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border:1.5px solid #f59e0b;padding:11px 18px;border-radius:14px;font-size:13px;font-weight:800;z-index:99999;box-shadow:0 10px 25px rgba(0,0,0,0.35);max-width:88%;text-align:center;"></div>
+<div id="vc-prompt-box"></div>
+<script>
+window.alert = function(msg) {
+  var el = document.getElementById("vc-toast");
+  if (!el) return;
+  el.innerHTML = '<div style="color:#fde047;font-size:10.5px;margin-bottom:2px;">Voice Chat ET</div>' + String(msg || "");
+  el.style.display = "block";
+  clearTimeout(window.__vcToastT);
+  window.__vcToastT = setTimeout(function() { el.style.display = "none"; }, 3400);
+};
+function vcAsk(title, placeholder, cb) {
+  var box = document.getElementById("vc-prompt-box");
+  box.innerHTML = '<div class="modal" style="z-index:99998;" onclick="if(event.target===this)this.remove()"><div class="mbox" style="max-width:360px;">' +
+    '<div style="font-size:11px;color:#ff6b00;font-weight:900;">Voice Chat ET</div>' +
+    '<b style="font-size:15px;display:block;margin:4px 0 10px;">' + title + '</b>' +
+    '<input id="vc-ask-inp" class="inp" placeholder="' + placeholder + '">' +
+    '<div style="display:flex;gap:8px;"><button onclick="document.getElementById(\'vc-prompt-box\').innerHTML=\'\'" class="btn-sub" style="flex:1;">Cancel</button>' +
+    '<button id="vc-ask-ok" class="btn-teal" style="flex:1;">Confirm</button></div></div></div>';
+  document.getElementById("vc-ask-ok").onclick = function() {
+    var v = (document.getElementById("vc-ask-inp").value || "").trim();
+    box.innerHTML = "";
+    if (v) cb(v);
+  };
+}
+</script>
+
 <script>
 (function(){
   var s = document.createElement("script");
@@ -334,10 +361,7 @@ function openAgency() {
     '</div>'
   );
 }
-function inviteAgencyPrompt(kind) {
-  var id = prompt("Enter " + kind + " User ID to invite:");
-  if (id && id.trim()) alert(kind + " invitation sent to ID: " + id.trim() + "!");
-}
+function inviteAgencyPrompt(kind) { vcAsk('Invite ' + kind, 'Enter ' + kind + ' User ID', function(id) { alert(kind + ' invitation sent to ID: ' + id + '!'); }); }
 function openSocialModal(sub) {
   sub = sub || "following";
   var list = sub === "followers" ? (user.followers || []) : (user.following || []);
@@ -466,8 +490,11 @@ function submitCreateRoom() {
     .then(function(r) { return r.json(); }).then(function(d) { if (d.ok) { closeModal(); joinRoom(d.room.id); } });
 }
 function openPersonalRoom() {
-  fetch("/api/room/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, hostName: user.name, roomName: user.name + "'s Room", tag: "PARTY" }) })
-    .then(function(r) { return r.json(); }).then(function(d) { if (d.ok) joinRoom(d.room.id); });
+  var myId = "room_" + user.uid;
+  var rObj = { id: myId, name: user.name + "'s Live Room", host: user.name, tag: "PARTY", seats: {} };
+  roomState = rObj;
+  joinRoom(myId);
+  fetch("/api/room/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, hostName: user.name, roomName: rObj.name, tag: "PARTY" }) }).catch(function(){});
 }
 function render() {
   var root = document.getElementById("app");
