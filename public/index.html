@@ -26,6 +26,8 @@
   .seat-n { font-size: 9.5px; margin-top: 3px; max-width: 48px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.8); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 14px; }
   .mbox { background: #fff; color: #0f172a; width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto; border-radius: 20px; padding: 16px; }
+  .acc-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 10px; margin-bottom: 8px; font-size: 12px; }
+  .code-pill { background: #fff; border: 1px dashed #fb923c; padding: 3px 7px; border-radius: 6px; font-family: monospace; font-weight: 800; color: #c2410c; user-select: all; }
 </style>
 </head>
 <body>
@@ -33,7 +35,6 @@
 <div id="modal-root"></div>
 
 <script>
-// Load ZegoCloud WebRTC 3.5.0 SDK cleanly
 (function(){
   const s = document.createElement("script");
   s.src = "https://unpkg.com" + "zego-express-engine-webrtc@3.5.0/ZegoExpressWebRTC.js";
@@ -45,9 +46,10 @@ let uid = localStorage.getItem("vc_uid") || "1005167";
 let userName = localStorage.getItem("vc_name") || "mamesabit fikadu12";
 localStorage.setItem("vc_uid", uid);
 
-let user = { uid, name: userName, coins: 595999753, points: 12500, vip: 5, bag: [], equippedFrame: "", loan: 0 };
+let user = { uid, name: userName, coins: 595999753, points: 12500, commissionVault: 0, vip: 5, bag: [], equippedFrame: "", loan: 0 };
 let moments = [];
 let dms = [];
+let recharges = [];
 let roomList = [
   { id: "room_101", name: "MAME VIP Party & Music", host: "MAME (Ethiopia)", tag: "PARTY", online: "4.64k" },
   { id: "room_102", name: "ABDI ROOM & Global Chat", host: "ABDI (Ethiopia)", tag: "CHATTING", online: "3.18k" },
@@ -65,6 +67,7 @@ fetch("/api/user/sync", { method: "POST", headers: { "Content-Type": "applicatio
       user = d.user;
       moments = d.moments || [];
       dms = d.dms || [];
+      recharges = d.recharges || [];
       if (d.rooms && d.rooms.length) roomList = d.rooms;
       render();
     }
@@ -74,6 +77,7 @@ socket.on("balance_update", d => {
   if (d.uid === user.uid) {
     user.coins = d.coins;
     if (typeof d.points === "number") user.points = d.points;
+    if (typeof d.commissionVault === "number") user.commissionVault = d.commissionVault;
     if (d.notice) alert(d.notice);
     render();
   }
@@ -154,6 +158,52 @@ function openModal(title, html) {
   </div>`;
 }
 
+function openRecharge() {
+  openModal("Recharge Coins (Official Accounts)", `
+    <div class="acc-box">
+      <div><b>1. ShegerPay Auto Gateway:</b> Telebirr / CBE / Coopay</div>
+      <a href="https://shegerpay.com" target="_blank" style="display:inline-block;margin-top:5px;background:#ff6b00;color:#fff;padding:5px 10px;border-radius:8px;text-decoration:none;font-weight:800;font-size:11px;">Pay via ShegerPay.com →</a>
+    </div>
+    <div class="acc-box">
+      <div><b>2. CBE Bank (MOHAMMEDSABIT):</b></div>
+      <div style="margin-top:3px;"><span class="code-pill">1000273060937</span></div>
+    </div>
+    <div class="acc-box">
+      <div><b>3. Telebirr (MOHAMMEDSABIT):</b></div>
+      <div style="margin-top:3px;"><span class="code-pill">+251919108311</span></div>
+    </div>
+    <div class="acc-box">
+      <div><b>4. USDT (TRC20 / BEP20):</b> 10 USDT = 100,000 Coins</div>
+      <div style="margin-top:3px;word-break:break-all;"><span class="code-pill">TYdr3JdbDzhxjfsGeU3yazNAmTbKHBuNcE</span></div>
+    </div>
+    <select id="rc-pkg" class="inp">
+      <option value="10000">10,000 Coins (100 ETB / 1 USDT)</option>
+      <option value="50000">50,000 Coins (500 ETB / 5 USDT)</option>
+      <option value="100000">100,000 Coins (1,000 ETB / 10 USDT)</option>
+      <option value="500000">500,000 Coins (5,000 ETB / 50 USDT)</option>
+    </select>
+    <select id="rc-method" class="inp">
+      <option value="Telebirr (+251919108311)">Telebirr (+251919108311)</option>
+      <option value="CBE Bank (1000273060937)">CBE Bank (1000273060937)</option>
+      <option value="ShegerPay Auto">ShegerPay Auto</option>
+      <option value="USDT TRC20/BEP20">USDT (TRC20 / BEP20)</option>
+    </select>
+    <input id="rc-ref" class="inp" placeholder="Enter Transaction ID / Receipt Reference">
+    <button onclick="submitRecharge()" class="btn" style="width:100%;">Confirm Payment & Submit</button>
+  `);
+}
+
+function submitRecharge() {
+  const coins = Number(document.getElementById("rc-pkg").value || 0);
+  const method = document.getElementById("rc-method").value;
+  const txRef = (document.getElementById("rc-ref").value || "").trim();
+  fetch("/api/recharge/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, name: user.name, method, coins, txRef }) })
+    .then(r => r.json()).then(d => {
+      if (d.ok) { alert(d.msg); closeModal(); }
+      else alert(d.msg);
+    });
+}
+
 function openCreateRoom() {
   openModal("Create Your Voice Room", `
     <input id="cr-name" class="inp" placeholder="Room Title (e.g. Ethiopian VIP Lounge)">
@@ -199,10 +249,11 @@ function openBackpack() {
 }
 
 function openAgency() {
-  openModal("Agency Center (3% Commission)", `
-    <div style="background:#fff7ed;padding:12px;border-radius:12px;margin-bottom:10px;">
-      <div style="font-size:12px;color:#ea580c;font-weight:800;">Official Agency ID: AG-${user.uid}</div>
-      <div style="font-size:12px;color:#475569;margin-top:4px;">Earn <b>3% instant commission</b> on all host gifts and room diamonds!</div>
+  openModal("Agency Center & 3% Commission Vault", `
+    <div class="acc-box">
+      <div style="font-weight:900;color:#ea580c;">Official Agency ID: AG-${user.uid}</div>
+      <div style="margin-top:4px;">Owner 3% Commission Vault Balance: <b>${(user.commissionVault || 0).toLocaleString()} Coins</b></div>
+      <div style="margin-top:4px;color:#475569;">All 3% platform commissions from gifts & store purchases automatically settle here!</div>
     </div>
     <input id="ag-host" class="inp" placeholder="Enter Host User ID to invite">
     <button onclick="alert('Host invitation sent! 3% agency commission activated.');closeModal()" class="btn" style="width:100%;">Invite Host to Agency</button>
@@ -226,10 +277,12 @@ function takeLoan(amount) {
 }
 
 function openCashout() {
-  openModal("Points Cashout (Telebirr / CBE)", `
+  const methods = ['Telebirr', 'CBE (Commercial Bank)', 'CBE Birr', 'Coopay-Ebirr', 'Dashen Bank', 'Awash Bank', 'Bank of Abyssinia (BOA)', 'M-Pesa', 'USDT (TRC20)', 'USDT (BEP20)', 'Binance Pay ID', 'Epay-USD', 'PayPal'];
+  const opts = methods.map(m => `<option value="${m}">${m}</option>`).join("");
+  openModal("Points Cashout (All Banks & Crypto)", `
     <div style="font-size:12px;color:#475569;margin-bottom:8px;">Available Points: <b>${user.points.toLocaleString()} Points</b></div>
-    <select id="co-method" class="inp"><option value="Telebirr">Telebirr (Ethiopia)</option><option value="CBE Bank">Commercial Bank of Ethiopia (CBE)</option></select>
-    <input id="co-acc" class="inp" placeholder="Phone Number or Bank Account">
+    <select id="co-method" class="inp">${opts}</select>
+    <input id="co-acc" class="inp" placeholder="Account Number / Phone / Wallet Address">
     <input id="co-pts" type="number" class="inp" placeholder="Points Amount (Min 10,000)">
     <button onclick="submitCashout()" class="btn" style="width:100%;">Withdraw Now</button>
   `);
@@ -307,13 +360,19 @@ function render() {
       </div>`;
     });
   } else if (tab === "me") {
+    const isOwner = (user.uid === "1005167" || user.uid === "1502782");
     body = `<div class="hdr"><div><b style="font-size:18px;">${user.name}</b><div style="font-size:11px;">ID: ${user.uid} • VIP ${user.vip} ${user.equippedFrame ? '• ' + user.equippedFrame : ''}</div></div><div style="text-align:right;"><div style="font-size:10px;">Coins Balance</div><b style="font-size:17px;">${user.coins.toLocaleString()}</b></div></div>
+      ${isOwner ? `<div class="card" style="background:linear-gradient(135deg,#1e1b4b,#311042);color:#fff;">
+        <div style="font-size:11px;color:#fde047;font-weight:800;">👑 OWNER 3% COMMISSION VAULT (AUTO-SETTLEMENT)</div>
+        <div style="font-size:20px;font-weight:900;margin-top:3px;">${(user.commissionVault || 0).toLocaleString()} Coins</div>
+        <div style="font-size:11px;color:#cbd5e1;margin-top:3px;">Linked Accounts: CBE 1000273060937 • Telebirr +251919108311 • ShegerPay • USDT TRC20</div>
+      </div>` : ""}
       <div class="card">
         <div class="grid4">
+          <div onclick="openRecharge()"><div class="ico" style="background:#ef4444;">💎</div>Recharge</div>
           <div onclick="openStore()"><div class="ico" style="background:#f59e0b;">👑</div>VIP Store</div>
           <div onclick="openBackpack()"><div class="ico" style="background:#8b5cf6;">🎒</div>Backpack</div>
           <div onclick="openAgency()"><div class="ico" style="background:#10b981;">🏢</div>Agency 3%</div>
-          <div onclick="openLoan()"><div class="ico" style="background:#3b82f6;">💳</div>Coin Loan</div>
         </div>
       </div>
       <div class="card">
@@ -323,10 +382,9 @@ function render() {
         <input id="tr-amt" type="number" class="inp" placeholder="Coins Amount (e.g. 1000000)">
         <button onclick="transferCoins()" class="btn" style="width:100%;">Transfer Coins</button>
       </div>
-      <div class="card">
-        <div style="font-weight:900;margin-bottom:6px;">💵 Points Cashout (Telebirr / CBE)</div>
-        <div style="font-size:12px;color:#64748b;margin-bottom:8px;">Available Points: <b>${user.points.toLocaleString()}</b></div>
-        <button onclick="openCashout()" class="btn" style="width:100%;background:#0f172a;">Withdraw Points</button>
+      <div class="card" style="display:flex;gap:8px;">
+        <button onclick="openCashout()" class="btn" style="flex:1;background:#0f172a;">💵 Cashout (${user.points.toLocaleString()} Pts)</button>
+        <button onclick="openLoan()" class="btn-sub" style="flex:1;">💳 Coin Loan</button>
       </div>`;
   }
 
