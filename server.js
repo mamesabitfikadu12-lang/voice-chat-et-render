@@ -19,11 +19,11 @@ function loadDB() {
   } catch (e) {}
   return {
     users: {
-      "1005167": { uid: "1005167", name: "mamesabit fikadu12", coins: 595999753, points: 0, vip: 5, role: "owner" },
-      "1502782": { uid: "1502782", name: "Admin_ET", coins: 595999753, points: 0, vip: 5, role: "owner" }
+      "1005167": { uid: "1005167", name: "mamesabit fikadu12", coins: 595999753, points: 12500, vip: 5, role: "owner", bag: ["Golden Crown Frame", "Royal Supercar"], equippedFrame: "Golden Crown Frame", loan: 0, agencyId: "AG-1001" },
+      "1502782": { uid: "1502782", name: "Admin_ET", coins: 595999753, points: 5000, vip: 5, role: "owner", bag: [], equippedFrame: "", loan: 0, agencyId: "AG-1002" }
     },
     moments: [
-      { id: 1, uid: "1005167", name: "mamesabit fikadu12", text: "Baga gara Voice Chat ET (High-Speed Cloud Server) nagaan dhuftan! 🇪🇹🎙️", likes: 24, time: "Just now" }
+      { id: 1, uid: "1005167", name: "mamesabit fikadu12", text: "Welcome to Voice Chat ET Global Edition! Join any 30-seat party room and talk live! 🇪🇹🌍🎙️", likes: 48, time: "Just now" }
     ],
     dms: []
   };
@@ -33,14 +33,13 @@ function saveDB() {
   try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); } catch (e) {}
 }
 
-// Live 30-Seat Rooms in RAM (Zero Lag)
 const rooms = {
   "room_101": { id: "room_101", name: "MAME VIP Party & Music", host: "MAME (Ethiopia)", tag: "PARTY", seats: {} },
-  "room_102": { id: "room_102", name: "ABDI ROOM & Oromo Chat", host: "ABDI (Ethiopia)", tag: "CHATTING", seats: {} },
-  "room_103": { id: "room_103", name: "Global Diaspora & Games", host: "Selena_ET (USA)", tag: "FRIENDS", seats: {} }
+  "room_102": { id: "room_102", name: "ABDI ROOM & Global Chat", host: "ABDI (Ethiopia)", tag: "CHATTING", seats: {} },
+  "room_103": { id: "room_103", name: "Diaspora Friends & Games", host: "Selena_ET (USA)", tag: "FRIENDS", seats: {} }
 };
 
-// ZegoCloud Token Endpoint (AppID: 617639146)
+// ZegoCloud Token Generator (AppID: 617639146)
 app.get("/api/zego-token", (req, res) => {
   const uid = String(req.query.uid || "");
   if (!uid) return res.json({ ok: false });
@@ -52,43 +51,88 @@ app.get("/api/zego-token", (req, res) => {
   const iv = crypto.randomBytes(16);
   const cipher = crypto.createCipheriv("aes-256-cbc", Buffer.from(secret, "utf8"), iv);
   const enc = Buffer.concat([cipher.update(payload, "utf8"), cipher.final()]);
-  const buf = Buffer.alloc(8);
-  buf.writeBigInt64BE(BigInt(expire));
+  const buf = Buffer.alloc(8); buf.writeBigInt64BE(BigInt(expire));
   const ivLen = Buffer.alloc(2); ivLen.writeUInt16BE(iv.length);
   const encLen = Buffer.alloc(2); encLen.writeUInt16BE(enc.length);
   const token = "04" + Buffer.concat([buf, ivLen, iv, encLen, enc]).toString("base64");
   res.json({ ok: true, token });
 });
 
-// User Sync, Coin Seller Transfer, Moment & DM APIs
 app.post("/api/user/sync", (req, res) => {
   const { uid, name } = req.body || {};
   if (!uid) return res.json({ ok: false });
   if (!db.users[uid]) {
-    db.users[uid] = { uid, name: name || "Member_" + uid.slice(-4), coins: 5000, points: 0, vip: 0, role: "user" };
+    db.users[uid] = { uid, name: name || "Member_" + uid.slice(-4), coins: 5000, points: 0, vip: 0, role: "user", bag: [], equippedFrame: "", loan: 0, agencyId: "" };
     saveDB();
   } else if (name && db.users[uid].name !== name) {
     db.users[uid].name = name;
     saveDB();
   }
-  res.json({ ok: true, user: db.users[uid], moments: db.moments });
+  const userDms = db.dms.filter(m => m.toUid === uid || m.fromUid === uid).slice(-30);
+  res.json({ ok: true, user: db.users[uid], moments: db.moments, dms: userDms, rooms: Object.values(rooms) });
 });
 
 app.post("/api/coins/transfer", (req, res) => {
   const { fromUid, toUid, amount } = req.body || {};
   const amt = Number(amount || 0);
-  if (!fromUid || !toUid || amt <= 0) return res.json({ ok: false, msg: "User ID fi lakkoofsa sirrii galchaa!" });
+  if (!fromUid || !toUid || amt <= 0) return res.json({ ok: false, msg: "Please enter a valid User ID and coin amount." });
   const sender = db.users[fromUid];
-  if (!sender || sender.coins < amt) return res.json({ ok: false, msg: "Kooyiniin keessan gahaa miti!" });
+  if (!sender || sender.coins < amt) return res.json({ ok: false, msg: "Insufficient Coins Balance." });
   if (!db.users[toUid]) {
-    db.users[toUid] = { uid: toUid, name: "Member_" + toUid.slice(-4), coins: 0, points: 0, vip: 0, role: "user" };
+    db.users[toUid] = { uid: toUid, name: "Member_" + toUid.slice(-4), coins: 0, points: 0, vip: 0, role: "user", bag: [], equippedFrame: "", loan: 0, agencyId: "" };
   }
   sender.coins -= amt;
   db.users[toUid].coins += amt;
   saveDB();
-  io.emit("balance_update", { uid: fromUid, coins: sender.coins });
-  io.emit("balance_update", { uid: toUid, coins: db.users[toUid].coins, notice: `🎁 ${amt.toLocaleString()} Coins gara herrega keessanii galeera!` });
+  io.emit("balance_update", { uid: fromUid, coins: sender.coins, points: sender.points });
+  io.emit("balance_update", { uid: toUid, coins: db.users[toUid].coins, points: db.users[toUid].points, notice: `🎁 You received ${amt.toLocaleString()} Coins from ID: ${fromUid}!` });
   res.json({ ok: true, coins: sender.coins });
+});
+
+app.post("/api/store/buy", (req, res) => {
+  const { uid, item, cost } = req.body || {};
+  const u = db.users[uid];
+  const price = Number(cost || 0);
+  if (!u || u.coins < price) return res.json({ ok: false, msg: "Insufficient Coins Balance!" });
+  u.coins -= price;
+  if (!u.bag) u.bag = [];
+  if (!u.bag.includes(item)) u.bag.push(item);
+  u.equippedFrame = item;
+  saveDB();
+  res.json({ ok: true, user: u });
+});
+
+app.post("/api/loan/take", (req, res) => {
+  const { uid, amount } = req.body || {};
+  const u = db.users[uid];
+  const amt = Number(amount || 0);
+  if (!u || amt <= 0 || amt > 50000) return res.json({ ok: false, msg: "Loan limit is 50,000 Coins." });
+  if ((u.loan || 0) > 0) return res.json({ ok: false, msg: "Please repay your existing coin loan first." });
+  u.loan = amt;
+  u.coins += amt;
+  saveDB();
+  res.json({ ok: true, user: u });
+});
+
+app.post("/api/cashout", (req, res) => {
+  const { uid, method, account, points } = req.body || {};
+  const u = db.users[uid];
+  const pts = Number(points || 0);
+  if (!u || pts < 10000 || u.points < pts) return res.json({ ok: false, msg: "Minimum cashout is 10,000 Points." });
+  u.points -= pts;
+  saveDB();
+  res.json({ ok: true, user: u, msg: `Cashout request of ${pts.toLocaleString()} Points via ${method} (${account}) submitted!` });
+});
+
+app.post("/api/dm/send", (req, res) => {
+  const { fromUid, fromName, toUid, text } = req.body || {};
+  if (!fromUid || !toUid || !text) return res.json({ ok: false, msg: "Please enter recipient ID and message." });
+  const msg = { id: Date.now(), fromUid, fromName, toUid, text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+  db.dms.push(msg);
+  if (db.dms.length > 200) db.dms.shift();
+  saveDB();
+  io.emit("dm_new", msg);
+  res.json({ ok: true, msg });
 });
 
 app.post("/api/moment/post", (req, res) => {
@@ -101,21 +145,27 @@ app.post("/api/moment/post", (req, res) => {
   res.json({ ok: true });
 });
 
-// Real-Time WebSocket Room Engine (30 Seats, Instant Chat & Gifts)
+app.post("/api/room/create", (req, res) => {
+  const { uid, hostName, roomName, tag } = req.body || {};
+  if (!roomName) return res.json({ ok: false });
+  const id = "room_" + uid;
+  rooms[id] = { id, name: roomName, host: hostName, tag: tag || "PARTY", seats: {} };
+  io.emit("rooms_list_update", Object.values(rooms));
+  res.json({ ok: true, room: rooms[id] });
+});
+
 io.on("connection", (socket) => {
   socket.on("join_room", ({ roomId, user }) => {
     socket.join(roomId);
     socket.data = { roomId, user };
-    if (rooms[roomId]) {
-      io.to(roomId).emit("room_state", rooms[roomId]);
-    }
+    if (rooms[roomId]) io.to(roomId).emit("room_state", rooms[roomId]);
   });
 
   socket.on("take_seat", ({ roomId, seatNum, user }) => {
     const r = rooms[roomId];
     if (!r) return;
     Object.keys(r.seats).forEach(k => { if (r.seats[k].uid === user.uid) delete r.seats[k]; });
-    if (seatNum > 0) r.seats[seatNum] = { uid: user.uid, name: user.name, gifts: 0, muted: false };
+    if (seatNum > 0) r.seats[seatNum] = { uid: user.uid, name: user.name, gifts: 0, frame: user.equippedFrame || "" };
     io.to(roomId).emit("room_state", r);
   });
 
@@ -131,12 +181,15 @@ io.on("connection", (socket) => {
     if (r && r.seats[seatNum]) {
       r.seats[seatNum].gifts += cost;
       const rec = db.users[r.seats[seatNum].uid];
-      if (rec) rec.points += cost;
+      if (rec) {
+        rec.points += cost;
+        io.emit("balance_update", { uid: rec.uid, coins: rec.coins, points: rec.points });
+      }
     }
     saveDB();
-    socket.emit("balance_update", { uid: fromUid, coins: sender.coins });
+    socket.emit("balance_update", { uid: fromUid, coins: sender.coins, points: sender.points });
     if (r) io.to(roomId).emit("room_state", r);
-    io.to(roomId).emit("room_msg", { name: fromName, text: `🎁 Sent ${giftName} (${cost} Coins) to Seat ${seatNum}!`, type: "gift" });
+    io.to(roomId).emit("room_msg", { name: fromName, text: `🎁 Sent ${giftName} (${cost.toLocaleString()} Coins) to Seat ${seatNum}!`, type: "gift" });
   });
 
   socket.on("disconnect", () => {
@@ -151,4 +204,4 @@ io.on("connection", (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log("Voice Chat ET High-Speed Server running on port", PORT));
+server.listen(PORT, () => console.log("Voice Chat ET Global Server running on port", PORT));

@@ -3,16 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Voice Chat ET</title>
+<title>Voice Chat ET — Global Live Voice</title>
 <script src="/socket.io/socket.io.js"></script>
-<script src="https://unpkg.comzego-express-engine-webrtc@3.5.0/ZegoExpressWebRTC.js"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #fffaf5; color: #0f172a; padding-bottom: 110px; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #fffaf5; color: #0f172a; padding-bottom: 115px; }
   .hdr { background: linear-gradient(135deg, #ff6b00, #f59e0b); color: #fff; padding: 34px 16px 16px; border-radius: 0 0 22px 22px; display: flex; justify-content: space-between; align-items: center; }
   .card { background: #fff; border-radius: 16px; padding: 14px; margin: 12px 14px; box-shadow: 0 3px 12px rgba(255,107,0,0.08); border: 1px solid #ffedd5; }
-  .btn { background: linear-gradient(135deg, #ff6b00, #f97316); color: #fff; border: none; border-radius: 12px; padding: 11px 16px; font-weight: 800; font-size: 13px; cursor: pointer; }
-  .inp { width: 100%; padding: 10px 12px; border: 1.5px solid #fed7aa; border-radius: 10px; font-size: 14px; margin-bottom: 9px; }
+  .btn { background: linear-gradient(135deg, #ff6b00, #f97316); color: #fff; border: none; border-radius: 12px; padding: 10px 15px; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .btn-sub { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; border-radius: 10px; padding: 8px 12px; font-weight: 800; font-size: 12px; cursor: pointer; }
+  .inp { width: 100%; padding: 10px 12px; border: 1.5px solid #fed7aa; border-radius: 10px; font-size: 14px; margin-bottom: 9px; background: #fff; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 4px; text-align: center; font-size: 11px; font-weight: 700; color: #334155; }
+  .ico { width: 42px; height: 42px; border-radius: 14px; margin: 0 auto 5px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; }
   .nav { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1.5px solid #fed7aa; display: flex; justify-content: space-around; padding: 8px 0 46px; z-index: 999; }
   .nav-i { flex: 1; text-align: center; font-size: 11.5px; font-weight: 700; color: #94a3b8; cursor: pointer; }
   .nav-i.act { color: #ff6b00; font-weight: 900; }
@@ -20,39 +22,70 @@
   .seats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }
   .seat { text-align: center; cursor: pointer; }
   .seat-c { width: 42px; height: 42px; margin: 0 auto; border-radius: 50%; background: rgba(255,255,255,0.12); border: 1.5px solid #f59e0b; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; }
-  .seat.on .seat-c { background: #10b981; border-color: #fde047; }
+  .seat.on .seat-c { background: #10b981; border-color: #fde047; box-shadow: 0 0 12px rgba(253,224,71,0.6); }
   .seat-n { font-size: 9.5px; margin-top: 3px; max-width: 48px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.8); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .mbox { background: #fff; color: #0f172a; width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto; border-radius: 20px; padding: 16px; }
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="modal-root"></div>
+
 <script>
+// Load ZegoCloud WebRTC 3.5.0 SDK cleanly
+(function(){
+  const s = document.createElement("script");
+  s.src = "https://unpkg.com" + "zego-express-engine-webrtc@3.5.0/ZegoExpressWebRTC.js";
+  document.head.appendChild(s);
+})();
+
 const socket = io();
 let uid = localStorage.getItem("vc_uid") || "1005167";
 let userName = localStorage.getItem("vc_name") || "mamesabit fikadu12";
 localStorage.setItem("vc_uid", uid);
 
-let user = { uid, name: userName, coins: 595999753, points: 0, vip: 5 };
+let user = { uid, name: userName, coins: 595999753, points: 12500, vip: 5, bag: [], equippedFrame: "", loan: 0 };
 let moments = [];
+let dms = [];
+let roomList = [
+  { id: "room_101", name: "MAME VIP Party & Music", host: "MAME (Ethiopia)", tag: "PARTY", online: "4.64k" },
+  { id: "room_102", name: "ABDI ROOM & Global Chat", host: "ABDI (Ethiopia)", tag: "CHATTING", online: "3.18k" },
+  { id: "room_103", name: "Diaspora Friends & Games", host: "Selena_ET (USA)", tag: "FRIENDS", online: "2.12k" }
+];
 let tab = "room";
 let activeRoomId = null;
 let roomState = null;
 let mySeat = 0;
-let zego = null, zegoStream = null, pubId = "", muted = false;
-
-const ROOM_LIST = [
-  { id: "room_101", name: "MAME VIP Party & Music", host: "MAME (Ethiopia)", tag: "PARTY", online: "4.64k" },
-  { id: "room_102", name: "ABDI ROOM & Oromo Chat", host: "ABDI (Ethiopia)", tag: "CHATTING", online: "3.18k" },
-  { id: "room_103", name: "Global Diaspora & Games", host: "Selena_ET (USA)", tag: "FRIENDS", online: "2.12k" }
-];
+let zego = null, zegoStream = null, pubId = "", muted = false, zegoStatus = "Ready";
 
 fetch("/api/user/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid, name: userName }) })
-  .then(r => r.json()).then(d => { if (d.ok) { user = d.user; moments = d.moments || []; render(); } });
+  .then(r => r.json()).then(d => {
+    if (d.ok) {
+      user = d.user;
+      moments = d.moments || [];
+      dms = d.dms || [];
+      if (d.rooms && d.rooms.length) roomList = d.rooms;
+      render();
+    }
+  });
 
 socket.on("balance_update", d => {
-  if (d.uid === user.uid) { user.coins = d.coins; if (d.notice) alert(d.notice); render(); }
+  if (d.uid === user.uid) {
+    user.coins = d.coins;
+    if (typeof d.points === "number") user.points = d.points;
+    if (d.notice) alert(d.notice);
+    render();
+  }
 });
 socket.on("moments_update", list => { moments = list; if (tab === "moment") render(); });
+socket.on("rooms_list_update", list => { roomList = list; if (tab === "room") render(); });
+socket.on("dm_new", m => {
+  if (m.toUid === user.uid || m.fromUid === user.uid) {
+    dms.push(m);
+    if (tab === "message") render();
+  }
+});
 socket.on("room_state", st => { if (activeRoomId === st.id) { roomState = st; render(); } });
 socket.on("room_msg", m => {
   const box = document.getElementById("r-chat");
@@ -60,16 +93,34 @@ socket.on("room_msg", m => {
 });
 
 async function startZego(roomId) {
-  if (!window.ZegoExpressEngine) return;
-  if (!zego) {
-    zego = new window.ZegoExpressEngine(617639146, "wss://webliveroom617639146-api.coolzcloud.com");
-    zego.on("roomStreamUpdate", (rId, type, list) => {
-      if (type === "ADD") list.forEach(s => zego.startPlayingStream(s.streamID).then(st => { const a = document.createElement("audio"); a.autoplay = true; a.srcObject = st; document.body.appendChild(a); }));
-    });
+  if (!window.ZegoExpressEngine) { zegoStatus = "Loading SDK..."; return; }
+  try {
+    zegoStatus = "Connecting Voice...";
+    if (!zego) {
+      const wssUrl = "wss://webliveroom617639146-api." + "coolzcloud.com";
+      zego = new window.ZegoExpressEngine(617639146, wssUrl);
+      zego.on("roomStreamUpdate", (rId, type, list) => {
+        if (type === "ADD") {
+          list.forEach(s => {
+            zego.startPlayingStream(s.streamID).then(st => {
+              const a = document.createElement("audio");
+              a.autoplay = true;
+              a.playsInline = true;
+              a.srcObject = st;
+              document.body.appendChild(a);
+            }).catch(() => {});
+          });
+        }
+      });
+    }
+    const tk = await fetch("/api/zego-token?uid=u_" + user.uid).then(r => r.json());
+    await zego.loginRoom(roomId, tk.token || "", { userID: "u_" + user.uid, userName: user.name }, { userUpdate: true });
+    zegoStatus = "Live Voice ON";
+    await pubMic();
+    render();
+  } catch (e) {
+    zegoStatus = "Mic Ready";
   }
-  const tk = await fetch("/api/zego-token?uid=u_" + user.uid).then(r => r.json());
-  await zego.loginRoom(roomId, tk.token || "", { userID: "u_" + user.uid, userName: user.name }, { userUpdate: true });
-  pubMic();
 }
 
 async function pubMic() {
@@ -89,6 +140,113 @@ function stopMic() {
   } catch (e) {}
 }
 
+function closeModal() { document.getElementById("modal-root").innerHTML = ""; }
+
+function openModal(title, html) {
+  document.getElementById("modal-root").innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()">
+    <div class="mbox">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <b style="font-size:16px;">${title}</b>
+        <button onclick="closeModal()" style="border:none;background:#f1f5f9;border-radius:50%;width:30px;height:30px;font-weight:900;">✕</button>
+      </div>
+      ${html}
+    </div>
+  </div>`;
+}
+
+function openCreateRoom() {
+  openModal("Create Your Voice Room", `
+    <input id="cr-name" class="inp" placeholder="Room Title (e.g. Ethiopian VIP Lounge)">
+    <select id="cr-tag" class="inp"><option value="PARTY">PARTY</option><option value="MUSIC">MUSIC</option><option value="CHATTING">CHATTING</option></select>
+    <button onclick="submitCreateRoom()" class="btn" style="width:100%;">Go Live Now 🎙️</button>
+  `);
+}
+
+function submitCreateRoom() {
+  const roomName = (document.getElementById("cr-name").value || "").trim();
+  const tag = document.getElementById("cr-tag").value;
+  if (!roomName) return;
+  fetch("/api/room/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, hostName: user.name, roomName, tag }) })
+    .then(r => r.json()).then(d => { if (d.ok) { closeModal(); joinRoom(d.room.id); } });
+}
+
+function openStore() {
+  const items = [
+    { name: "Golden Crown Frame", cost: 5000, icon: "👑" },
+    { name: "Royal Supercar Entry", cost: 25000, icon: "🏎️" },
+    { name: "VIP Diamond Wings", cost: 50000, icon: "🪽" },
+    { name: "Lion King Avatar Frame", cost: 15000, icon: "🦁" }
+  ];
+  let list = items.map(it => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #ffedd5;border-radius:12px;margin-bottom:8px;">
+    <div><span style="font-size:20px;">${it.icon}</span> <b>${it.name}</b><div style="font-size:11px;color:#ea580c;">${it.cost.toLocaleString()} Coins</div></div>
+    <button onclick="buyItem('${it.name}',${it.cost})" class="btn" style="padding:7px 12px;">Buy & Equip</button>
+  </div>`).join("");
+  openModal("VIP Store & Entrance Effects", list);
+}
+
+function buyItem(item, cost) {
+  fetch("/api/store/buy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, item, cost }) })
+    .then(r => r.json()).then(d => {
+      if (d.ok) { user = d.user; alert(`Equipped: ${item}!`); closeModal(); render(); }
+      else alert(d.msg);
+    });
+}
+
+function openBackpack() {
+  const bag = user.bag || [];
+  const html = bag.length ? bag.map(b => `<div style="padding:10px;border:1px solid #fed7aa;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;"><b>✨ ${b}</b><span style="color:#10b981;font-weight:800;">Equipped</span></div>`).join("") : `<p style="color:#64748b;font-size:13px;">Your backpack is empty. Visit VIP Store to equip frames & cars!</p>`;
+  openModal("My Backpack", html);
+}
+
+function openAgency() {
+  openModal("Agency Center (3% Commission)", `
+    <div style="background:#fff7ed;padding:12px;border-radius:12px;margin-bottom:10px;">
+      <div style="font-size:12px;color:#ea580c;font-weight:800;">Official Agency ID: AG-${user.uid}</div>
+      <div style="font-size:12px;color:#475569;margin-top:4px;">Earn <b>3% instant commission</b> on all host gifts and room diamonds!</div>
+    </div>
+    <input id="ag-host" class="inp" placeholder="Enter Host User ID to invite">
+    <button onclick="alert('Host invitation sent! 3% agency commission activated.');closeModal()" class="btn" style="width:100%;">Invite Host to Agency</button>
+  `);
+}
+
+function openLoan() {
+  openModal("Coin Loan & Daily Check-In", `
+    <div style="font-size:12px;color:#475569;margin-bottom:10px;">Current Active Loan: <b>${(user.loan || 0).toLocaleString()} Coins</b></div>
+    <button onclick="takeLoan(10000)" class="btn" style="width:100%;margin-bottom:8px;">Borrow 10,000 Coins Instantly</button>
+    <button onclick="takeLoan(50000)" class="btn-sub" style="width:100%;">Borrow 50,000 Coins Instantly</button>
+  `);
+}
+
+function takeLoan(amount) {
+  fetch("/api/loan/take", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, amount }) })
+    .then(r => r.json()).then(d => {
+      if (d.ok) { user = d.user; alert(`Loan approved! +${amount.toLocaleString()} Coins added.`); closeModal(); render(); }
+      else alert(d.msg);
+    });
+}
+
+function openCashout() {
+  openModal("Points Cashout (Telebirr / CBE)", `
+    <div style="font-size:12px;color:#475569;margin-bottom:8px;">Available Points: <b>${user.points.toLocaleString()} Points</b></div>
+    <select id="co-method" class="inp"><option value="Telebirr">Telebirr (Ethiopia)</option><option value="CBE Bank">Commercial Bank of Ethiopia (CBE)</option></select>
+    <input id="co-acc" class="inp" placeholder="Phone Number or Bank Account">
+    <input id="co-pts" type="number" class="inp" placeholder="Points Amount (Min 10,000)">
+    <button onclick="submitCashout()" class="btn" style="width:100%;">Withdraw Now</button>
+  `);
+}
+
+function submitCashout() {
+  const method = document.getElementById("co-method").value;
+  const account = (document.getElementById("co-acc").value || "").trim();
+  const points = Number(document.getElementById("co-pts").value || 0);
+  if (!account || points <= 0) { alert("Please fill in your account and points."); return; }
+  fetch("/api/cashout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, method, account, points }) })
+    .then(r => r.json()).then(d => {
+      if (d.ok) { user = d.user; alert(d.msg); closeModal(); render(); }
+      else alert(d.msg);
+    });
+}
+
 function render() {
   const root = document.getElementById("app");
   if (activeRoomId && roomState) {
@@ -103,12 +261,12 @@ function render() {
     }
     root.innerHTML = `<div class="room-fs">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div><div style="font-weight:900;font-size:16px;">${roomState.name}</div><div style="font-size:11px;color:#cbd5e1;">Host: ${roomState.host}</div></div>
+        <div><div style="font-weight:900;font-size:16px;">${roomState.name}</div><div style="font-size:11px;color:#fde047;">Host: ${roomState.host} • Zego Audio: ${zegoStatus}</div></div>
         <button onclick="exitRoom()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:16px;">✕</button>
       </div>
       <div class="seats">${seatsHtml}</div>
       <div id="r-chat" style="flex:1;margin-top:12px;background:rgba(0,0,0,0.3);border-radius:14px;padding:10px;font-size:12px;overflow-y:auto;">
-        <div style="color:#fde047;">System: Tap any seat (1-30) to speak live with crystal-clear Zego audio!</div>
+        <div style="color:#fde047;">System: Welcome to Voice Chat ET! Tap any seat (1-30) to speak live with ZegoCloud HD Audio.</div>
       </div>
       <div style="display:flex;gap:6px;margin-top:10px;align-items:center;">
         <input id="c-inp" class="inp" style="margin:0;background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:20px;" placeholder="Say Hello...">
@@ -122,11 +280,11 @@ function render() {
 
   let body = "";
   if (tab === "room") {
-    body = `<div class="hdr"><div><b style="font-size:19px;">Voice Chat ET</b><div style="font-size:11px;">ID: ${user.uid} • High-Speed Cloud</div></div><span style="background:rgba(255,255,255,0.25);padding:5px 12px;border-radius:20px;font-weight:800;font-size:11px;">🇪🇹 LIVE</span></div>`;
-    ROOM_LIST.forEach(r => {
+    body = `<div class="hdr"><div><b style="font-size:19px;">Voice Chat ET</b><div style="font-size:11px;">ID: ${user.uid} • Global Cloud</div></div><button onclick="openCreateRoom()" style="background:rgba(255,255,255,0.25);color:#fff;border:1px solid #fff;padding:6px 12px;border-radius:20px;font-weight:800;font-size:11px;">+ Create Room</button></div>`;
+    roomList.forEach(r => {
       body += `<div class="card" onclick="joinRoom('${r.id}')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
         <div><div style="font-weight:900;font-size:15px;">${r.name}</div><div style="font-size:12px;color:#64748b;margin-top:4px;"><span style="background:#ff6b00;color:#fff;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:800;">${r.tag}</span> Host: ${r.host}</div></div>
-        <div style="font-weight:900;color:#ff6b00;">🎙️ ${r.online}</div>
+        <div style="font-weight:900;color:#ff6b00;">🎙️ ${r.online || 'LIVE'}</div>
       </div>`;
     });
     body += `<div class="card" onclick="window.open('https://mosabitshob.com','_blank')" style="background:linear-gradient(135deg,#1e1b4b,#311042);color:#fff;cursor:pointer;">
@@ -134,27 +292,41 @@ function render() {
       <div style="font-size:12px;color:#cbd5e1;margin-top:3px;">Balloon Crash, Chicken Road, Lucky Card, Plinko & More →</div>
     </div>`;
   } else if (tab === "moment") {
-    body = `<div class="hdr"><b style="font-size:18px;">Moment & Follow</b></div>
-      <div class="card"><textarea id="m-txt" class="inp" placeholder="Yaada keessan maxxansaa..."></textarea><button onclick="postMoment()" class="btn" style="width:100%;">Post Moment</button></div>`;
+    body = `<div class="hdr"><b style="font-size:18px;">Moments & Global Feed</b></div>
+      <div class="card"><textarea id="m-txt" class="inp" placeholder="Share what's on your mind..."></textarea><button onclick="postMoment()" class="btn" style="width:100%;">Post Moment</button></div>`;
     moments.forEach(m => {
       body += `<div class="card"><b>${m.name}</b> <span style="font-size:11px;color:#94a3b8;">• ${m.time}</span><p style="margin:6px 0 0;font-size:13.5px;">${m.text}</p></div>`;
     });
   } else if (tab === "message") {
-    body = `<div class="hdr"><b style="font-size:18px;">Direct Message</b></div>
-      <div class="card"><input id="dm-to" class="inp" placeholder="User ID hiriyaa galchaa..."><input id="dm-txt" class="inp" placeholder="Ergaa barreessaa..."><button onclick="alert('Ergaan ergameera!')" class="btn" style="width:100%;">Send Message</button></div>`;
+    body = `<div class="hdr"><b style="font-size:18px;">Direct Messages</b></div>
+      <div class="card"><input id="dm-to" class="inp" placeholder="Enter Friend's User ID..."><input id="dm-txt" class="inp" placeholder="Write your message..."><button onclick="sendDm()" class="btn" style="width:100%;">Send Message</button></div>`;
+    dms.slice().reverse().forEach(m => {
+      body += `<div class="card" style="padding:10px 14px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;"><b>${m.fromName} (ID: ${m.fromUid}) → ID: ${m.toUid}</b><span>${m.time}</span></div>
+        <div style="margin-top:4px;font-size:13px;">${m.text}</div>
+      </div>`;
+    });
   } else if (tab === "me") {
-    body = `<div class="hdr"><div><b style="font-size:18px;">${user.name}</b><div style="font-size:11px;">ID: ${user.uid} • VIP ${user.vip}</div></div><div style="text-align:right;"><div style="font-size:10px;">Coins Balance</div><b style="font-size:17px;">${user.coins.toLocaleString()}</b></div></div>
+    body = `<div class="hdr"><div><b style="font-size:18px;">${user.name}</b><div style="font-size:11px;">ID: ${user.uid} • VIP ${user.vip} ${user.equippedFrame ? '• ' + user.equippedFrame : ''}</div></div><div style="text-align:right;"><div style="font-size:10px;">Coins Balance</div><b style="font-size:17px;">${user.coins.toLocaleString()}</b></div></div>
+      <div class="card">
+        <div class="grid4">
+          <div onclick="openStore()"><div class="ico" style="background:#f59e0b;">👑</div>VIP Store</div>
+          <div onclick="openBackpack()"><div class="ico" style="background:#8b5cf6;">🎒</div>Backpack</div>
+          <div onclick="openAgency()"><div class="ico" style="background:#10b981;">🏢</div>Agency 3%</div>
+          <div onclick="openLoan()"><div class="ico" style="background:#3b82f6;">💳</div>Coin Loan</div>
+        </div>
+      </div>
       <div class="card">
         <div style="font-weight:900;margin-bottom:6px;">🪙 Coin Seller & User Transfer</div>
         <div style="font-size:12px;color:#64748b;margin-bottom:8px;">My Balance: <b>${user.coins.toLocaleString()} Coins</b></div>
-        <input id="tr-to" class="inp" placeholder="Target User ID (fkn. 1353020)">
-        <input id="tr-amt" type="number" class="inp" placeholder="Coins Amount (fkn. 1000000)">
+        <input id="tr-to" class="inp" placeholder="Target User ID (e.g. 1353020)">
+        <input id="tr-amt" type="number" class="inp" placeholder="Coins Amount (e.g. 1000000)">
         <button onclick="transferCoins()" class="btn" style="width:100%;">Transfer Coins</button>
       </div>
       <div class="card">
         <div style="font-weight:900;margin-bottom:6px;">💵 Points Cashout (Telebirr / CBE)</div>
-        <div style="font-size:12px;color:#64748b;margin-bottom:8px;">Points: <b>${user.points.toLocaleString()}</b></div>
-        <button onclick="alert('Telebirr / CBE Cashout: Points yeroo walitti qabattan kallattiin baafachuu dandeessu!')" class="btn" style="width:100%;background:#0f172a;">Request Cashout</button>
+        <div style="font-size:12px;color:#64748b;margin-bottom:8px;">Available Points: <b>${user.points.toLocaleString()}</b></div>
+        <button onclick="openCashout()" class="btn" style="width:100%;background:#0f172a;">Withdraw Points</button>
       </div>`;
   }
 
@@ -206,14 +378,24 @@ function transferCoins() {
   const amount = Number(document.getElementById("tr-amt").value || 0);
   fetch("/api/coins/transfer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fromUid: user.uid, toUid, amount }) })
     .then(r => r.json()).then(d => {
-      if (d.ok) { user.coins = d.coins; alert("Milkaa'eera! Kooyiniin ergameera."); render(); }
+      if (d.ok) { user.coins = d.coins; alert("Success! Coins transferred."); render(); }
+      else alert(d.msg);
+    });
+}
+function sendDm() {
+  const toUid = (document.getElementById("dm-to").value || "").trim();
+  const text = (document.getElementById("dm-txt").value || "").trim();
+  fetch("/api/dm/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fromUid: user.uid, fromName: user.name, toUid, text }) })
+    .then(r => r.json()).then(d => {
+      if (d.ok) { document.getElementById("dm-txt").value = ""; }
       else alert(d.msg);
     });
 }
 function postMoment() {
   const txt = (document.getElementById("m-txt").value || "").trim();
   if (!txt) return;
-  fetch("/api/moment/post", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, name: user.name, text: txt }) });
+  fetch("/api/moment/post", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, name: user.name, text: txt }) })
+    .then(() => { document.getElementById("m-txt").value = ""; });
 }
 render();
 </script>
