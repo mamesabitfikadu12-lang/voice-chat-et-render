@@ -222,16 +222,20 @@ function submitCreateRoom() {
 
 function openStore() {
   const items = [
-    { name: "Golden Crown Frame", cost: 5000, icon: "👑" },
-    { name: "Royal Supercar Entry", cost: 25000, icon: "🏎️" },
-    { name: "VIP Diamond Wings", cost: 50000, icon: "🪽" },
-    { name: "Lion King Avatar Frame", cost: 15000, icon: "🦁" }
+    { name: "DreamyNest Orange Theme", cost: 5000, icon: "🌅" },
+    { name: "Ocean World Blue Theme", cost: 4200, icon: "🌊" },
+    { name: "Golden Bubble Effect", cost: 8000, icon: "🫧" },
+    { name: "Golden Crown Frame", cost: 15000, icon: "👑" },
+    { name: "Dragon King Frame", cost: 35000, icon: "🐉" },
+    { name: "Royal Supercar Entry", cost: 80000, icon: "🏎️" },
+    { name: "Phoenix Diamond Wings", cost: 150000, icon: "🪽" },
+    { name: "Shark Moto Entry", cost: 300000, icon: "🦈" }
   ];
   let list = items.map(it => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #ffedd5;border-radius:12px;margin-bottom:8px;">
     <div><span style="font-size:20px;">${it.icon}</span> <b>${it.name}</b><div style="font-size:11px;color:#ea580c;">${it.cost.toLocaleString()} Coins</div></div>
     <button onclick="buyItem('${it.name}',${it.cost})" class="btn" style="padding:7px 12px;">Buy & Equip</button>
   </div>`).join("");
-  openModal("VIP Store & Entrance Effects", list);
+  openModal("VIP Store & Purchased Assets", list);
 }
 
 function buyItem(item, cost) {
@@ -300,6 +304,43 @@ function submitCashout() {
     });
 }
 
+
+async function openGameCenter() {
+  let games = [];
+  try {
+    const r = await fetch("/games-list.json");
+    games = await r.json();
+  } catch (e) {}
+  if (!Array.isArray(games) || !games.length) {
+    games = [
+      { name: "Balloon Crash", url: "https://mosabitshob.com" },
+      { name: "Chicken Road", url: "https://mosabitshob.com" },
+      { name: "Lucky Card", url: "https://mosabitshob.com" },
+      { name: "Plinko Gold", url: "https://mosabitshob.com" }
+    ];
+  }
+  const grid = games.map(g => {
+    const title = g.name || g.title || "VIP Game";
+    const rawUrl = g.url || g.path || g.file || "";
+    const finalUrl = rawUrl.startsWith("http") ? rawUrl : (rawUrl.startsWith("/") ? rawUrl : "/games/" + rawUrl);
+    return `<div onclick="launchGame('${title.replace(/'/g, "")}','${finalUrl}')" style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px;text-align:center;cursor:pointer;">
+      <div style="font-size:24px;">🎮</div>
+      <div style="font-weight:800;font-size:12px;margin-top:4px;color:#0f172a;">${title}</div>
+    </div>`;
+  }).join("");
+  openModal("Game Center (" + games.length + " Games)", `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">${grid}</div>`);
+}
+
+function launchGame(title, url) {
+  document.getElementById("modal-root").innerHTML = `<div style="position:fixed;inset:0;background:#0f172a;z-index:4000;display:flex;flex-direction:column;">
+    <div style="background:#1e1b4b;color:#fff;padding:28px 14px 10px;display:flex;justify-content:space-between;align-items:center;">
+      <b>🎮 ${title}</b>
+      <button onclick="closeModal()" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:5px 12px;font-weight:800;">Exit Game</button>
+    </div>
+    <iframe src="${url}" style="flex:1;width:100%;border:none;background:#000;" allow="autoplay; fullscreen"></iframe>
+  </div>`;
+}
+
 function render() {
   const root = document.getElementById("app");
   if (activeRoomId && roomState) {
@@ -340,7 +381,7 @@ function render() {
         <div style="font-weight:900;color:#ff6b00;">🎙️ ${r.online || 'LIVE'}</div>
       </div>`;
     });
-    body += `<div class="card" onclick="window.open('https://mosabitshob.com','_blank')" style="background:linear-gradient(135deg,#1e1b4b,#311042);color:#fff;cursor:pointer;">
+    body += `<div class="card" onclick="openGameCenter()" style="background:linear-gradient(135deg,#1e1b4b,#311042);color:#fff;cursor:pointer;">
       <div style="font-weight:900;font-size:15px;">🎮 Game Center (130+ Live Games)</div>
       <div style="font-size:12px;color:#cbd5e1;margin-top:3px;">Balloon Crash, Chicken Road, Lucky Card, Plinko & More →</div>
     </div>`;
