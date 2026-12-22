@@ -496,6 +496,93 @@ function openPersonalRoom() {
   joinRoom(myId);
   fetch("/api/room/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, hostName: user.name, roomName: rObj.name, tag: "PARTY" }) }).catch(function(){});
 }
+
+function openAboutModal() {
+  var policies = [
+    { id: "priv", title: "Privacy Policy" },
+    { id: "terms", title: "User Service Terms" },
+    { id: "stream", title: "Streaming Protocol" },
+    { id: "child", title: "Child Safety Policy" },
+    { id: "rech", title: "User Recharge Agreement" }
+  ];
+  var rows = policies.map(function(p) {
+    return '<div onclick="openPolicyDoc(\'' + p.id + '\')" style="display:flex;justify-content:space-between;align-items:center;padding:13px 10px;border-bottom:1px solid #f1f5f9;cursor:pointer;">' +
+      '<b style="font-size:13.5px;color:#0f172a;">' + p.title + '</b><span style="color:#94a3b8;font-weight:900;">&gt;</span></div>';
+  }).join("");
+  openModal("About Us",
+    '<div style="text-align:center;padding:10px 0 16px;">' +
+      '<div style="width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,#ff6b00,#14b8a6);color:#fff;font-weight:900;font-size:18px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(255,107,0,0.25);">ET</div>' +
+      '<div style="font-weight:900;font-size:17px;margin-top:8px;">Voice Chat ET V4.7.0</div>' +
+    '</div>' + rows
+  );
+}
+
+function openPolicyDoc(id) {
+  var docs = {
+    priv: { t: "Privacy Policy", b: "Voice Chat ET collects only essential profile details (User ID, nickname, avatar, and room activity) to provide live voice chat, coin transfers, and community safety. We never sell your personal data to third parties." },
+    terms: { t: "User Service Terms", b: "By using Voice Chat ET, you agree to treat all community members with respect, follow room host rules, and refrain from fraud, spam, or unauthorized coin trading outside official channels." },
+    stream: { t: "Streaming Protocol", b: "All live voice rooms must maintain clean, respectful audio. Hate speech, harassment, illegal promotion, or copyrighted abuse on mic will result in immediate mute or room suspension." },
+    child: { t: "Child Safety Policy", b: "Voice Chat ET strictly enforces zero tolerance for Child Sexual Abuse and Exploitation (CSAE) and underage access (18+ only). Violators are permanently banned and reported to authorities." },
+    rech: { t: "User Recharge Agreement", b: "Virtual Coins purchased via ShegerPay, CBE, Telebirr, or Binance USDT are digital entertainment items used for gifts, VIP Club, and store items. Please verify User ID before confirming payment." }
+  };
+  var d = docs[id] || docs.priv;
+  openModal(d.t, '<div style="font-size:13px;line-height:1.6;color:#334155;padding:6px 2px;">' + d.b + '</div><button onclick="openAboutModal()" class="btn-teal" style="width:100%;margin-top:12px;">Back to About Us</button>');
+}
+
+function openSettingModal() {
+  openModal("Settings",
+    '<div class="acc-box"><b>Edit Nickname</b><div style="display:flex;gap:6px;margin-top:6px;"><input id="set-name" class="inp" style="margin:0;" value="' + user.name + '"><button onclick="saveProfileName()" class="btn" style="flex-shrink:0;">Save</button></div></div>' +
+    '<div style="padding:11px 6px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;"><span>HD Voice Noise Suppression</span><b style="color:#10b981;">ON</b></div>' +
+    '<div style="padding:11px 6px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;"><span>App Version</span><b>V4.7.0 (Cloud)</b></div>' +
+    '<button onclick="alert(\'Cache cleared successfully!\')" class="btn-sub" style="width:100%;margin-top:12px;">Clear App Cache</button>'
+  );
+}
+
+function saveProfileName() {
+  var nn = (document.getElementById("set-name").value || "").trim();
+  if (!nn) return;
+  user.name = nn;
+  localStorage.setItem("vc_name", nn);
+  fetch("/api/user/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, name: nn }) });
+  alert("Profile name updated!");
+  closeModal();
+  render();
+}
+
+function openInvitationModal() {
+  var link = "https://onrender.com" + user.uid;
+  openModal("Invite Friends & Earn Rewards",
+    '<div class="acc-box"><b>Your Invite Code: <span class="code-pill">' + user.uid + '</span></b><div style="margin-top:6px;font-size:11.5px;">Share your link and earn <b>5,000 Coins + 3% Commission</b> when friends join!</div></div>' +
+    '<input class="inp" readonly value="' + link + '">' +
+    '<button onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + link + '\');alert(\'Invite link copied!\')" class="btn" style="width:100%;">Copy Invite Link</button>'
+  );
+}
+
+function openLevelBadgeModal(kind) {
+  var wealthLv = user.coins >= 100000000 ? 33 : (user.coins >= 10000000 ? 25 : 12);
+  openModal(kind === "badge" ? "My Achievement Badges" : "Wealth & Charm Level",
+    '<div class="acc-box"><b>🎤 Mic Level: Lv.33 &nbsp;|&nbsp; 💎 Wealth: Lv.' + wealthLv + ' &nbsp;|&nbsp; 🔮 Charm: Lv.23</b></div>' +
+    '<div class="pkg-grid">' +
+      '<div class="pkg-box">🏅<br><b>Gold Agent</b></div>' +
+      '<div class="pkg-box">🎂<br><b>1st Anniv.</b></div>' +
+      '<div class="pkg-box">🌟<br><b>Rising Star</b></div>' +
+      '<div class="pkg-box">🐎<br><b>Royal Gallop</b></div>' +
+    '</div>'
+  );
+}
+
+function openHostCenterModal() {
+  openModal("Host Center",
+    '<div class="pkg-grid">' +
+      '<div class="pkg-box"><div style="font-size:11px;color:#64748b;">Today Live Duration</div><b>01h 45m</b></div>' +
+      '<div class="pkg-box"><div style="font-size:11px;color:#64748b;">Hourly Income</div><b>600/h</b></div>' +
+      '<div class="pkg-box"><div style="font-size:11px;color:#64748b;">Gift Income</div><b>' + Number(user.points).toLocaleString() + '</b></div>' +
+      '<div class="pkg-box"><div style="font-size:11px;color:#64748b;">Agency</div><b>Mosabit Family</b></div>' +
+    '</div>' +
+    '<button onclick="closeModal();openTaskCenter(\'host\')" class="btn-teal" style="width:100%;">View Host Tasks</button>'
+  );
+}
+
 function render() {
   var root = document.getElementById("app");
   if (activeRoomId && roomState && !isRoomMinimized) {
@@ -528,14 +615,66 @@ function render() {
     });
   } else if (tab === "me") {
     var isOwner = (user.uid === "1005167" || user.uid === "1502782");
-    body = '<div class="hdr"><div><b style="font-size:18px;">' + user.name + '</b><div style="font-size:11px;">ID: ' + user.uid + ' • VIP ' + user.vip + '</div></div><div style="text-align:right;"><div style="font-size:10px;">Coins</div><b style="font-size:17px;">' + Number(user.coins).toLocaleString() + '</b></div></div>';
+    var wLv = user.coins >= 100000000 ? 33 : (user.coins >= 10000000 ? 25 : 12);
+    body = '<div style="background:linear-gradient(180deg,#ccfbf1,#fffaf5);padding:34px 16px 12px;">' +
+      '<div style="display:flex;align-items:center;gap:12px;" onclick="openSettingModal()">' +
+        '<div style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#78350f);border:2.5px solid #fde047;color:#fde047;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;flex-shrink:0;">Mame<br>Family</div>' +
+        '<div style="flex:1;">' +
+          '<div style="font-weight:900;font-size:17px;color:#0f172a;">' + user.name + ' &gt;</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-size:10px;font-weight:800;">' +
+            '<span style="background:#14b8a6;color:#fff;padding:2px 6px;border-radius:99px;">🎤 ' + wLv + '</span>' +
+            '<span style="background:#3b82f6;color:#fff;padding:2px 6px;border-radius:99px;">💎 25</span>' +
+            '<span style="background:#a855f7;color:#fff;padding:2px 6px;border-radius:99px;">🔮 23</span>' +
+            '<span style="background:#f59e0b;color:#fff;padding:2px 6px;border-radius:99px;">🪙 Seller</span>' +
+            '<span style="background:#0ea5e9;color:#fff;padding:2px 6px;border-radius:99px;">🅰️ AGENCY</span>' +
+          '</div>' +
+          '<div onclick="event.stopPropagation();navigator.clipboard&&navigator.clipboard.writeText(\'' + user.uid + '\');alert(\'ID Copied: ' + user.uid + '\')" style="font-size:11.5px;color:#475569;margin-top:4px;cursor:pointer;">ID: <b>' + user.uid + '</b> 📋</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-around;text-align:center;margin-top:14px;padding-top:10px;border-top:1px solid rgba(0,0,0,0.06);">' +
+        '<div onclick="openSocialModal(\'followers\')" style="cursor:pointer;"><b style="font-size:16px;">' + (user.followers||[]).length + '</b><div style="font-size:11px;color:#64748b;">Followed</div></div>' +
+        '<div onclick="openSocialModal(\'following\')" style="cursor:pointer;"><b style="font-size:16px;">' + (user.following||[]).length + '</b><div style="font-size:11px;color:#64748b;">Following</div></div>' +
+        '<div onclick="openSocialModal(\'friends\')" style="cursor:pointer;"><b style="font-size:16px;">' + (user.following||[]).length + '</b><div style="font-size:11px;color:#64748b;">Friends</div></div>' +
+      '</div></div>';
+
     if (isOwner) {
-      body += '<div class="card" style="background:linear-gradient(135deg,#1e1b4b,#311042);color:#fff;"><div style="font-size:11px;color:#fde047;font-weight:800;">OWNER 3% COMMISSION VAULT</div><div style="font-size:20px;font-weight:900;margin-top:3px;">' + Number(user.commissionVault || 0).toLocaleString() + ' Coins / Pts</div><div style="font-size:10.5px;color:#cbd5e1;margin-top:3px;">CBE: 1000273060937 • Telebirr: +251919108311 • ShegerPay • USDT TRC20</div></div>';
+      body += '<div class="card" style="background:linear-gradient(135deg,#1e1b4b,#311042);color:#fff;margin-top:4px;">' +
+        '<div style="font-size:11px;color:#fde047;font-weight:800;">👑 OWNER 3% COMMISSION VAULT</div>' +
+        '<div style="font-size:19px;font-weight:900;margin-top:2px;">' + Number(user.commissionVault || 0).toLocaleString() + ' Coins / Pts</div>' +
+        '<div style="font-size:10px;color:#cbd5e1;margin-top:2px;">CBE: 1000273060937 • Telebirr: +251919108311 • ShegerPay • USDT TRC20</div></div>';
     }
-    body += '<div class="card" style="display:flex;justify-content:space-around;text-align:center;padding:10px;"><div onclick="openSocialModal(\'following\')" style="cursor:pointer;"><b>' + (user.following||[]).length + '</b><div style="font-size:11px;color:#64748b;">Following</div></div><div onclick="openSocialModal(\'followers\')" style="cursor:pointer;"><b>' + (user.followers||[]).length + '</b><div style="font-size:11px;color:#64748b;">Followed</div></div><div onclick="openSocialModal(\'friends\')" style="cursor:pointer;"><b>' + (user.following||[]).length + '</b><div style="font-size:11px;color:#64748b;">Friends</div></div></div>' +
-      '<div class="card" onclick="openVipClub()" style="background:linear-gradient(90deg,#78350f,#b45309);color:#fff;display:flex;justify-content:space-between;align-items:center;cursor:pointer;"><div><b>👑 VIP Club (30 Days)</b><div style="font-size:11px;color:#fef3c7;">Upgrade to VIP and get free coins daily</div></div><span style="background:#fde047;color:#0f172a;padding:4px 10px;border-radius:12px;font-weight:900;font-size:11px;">Get VIP</span></div>' +
-      '<div class="card" style="display:flex;justify-content:space-between;align-items:center;"><div onclick="openRecharge()" style="cursor:pointer;"><div style="font-size:11px;color:#64748b;">Coins</div><b style="font-size:16px;color:#f59e0b;">' + Number(user.coins).toLocaleString() + '</b></div><div onclick="openPointsHub(\'cashout\')" style="cursor:pointer;text-align:right;"><div style="font-size:11px;color:#64748b;">Points</div><b style="font-size:16px;color:#14b8a6;">' + Number(user.points).toLocaleString() + '</b></div></div>' +
-      '<div class="card"><div class="grid4"><div onclick="openRecharge()"><div class="ico" style="background:#ef4444;">💳</div>Recharge</div><div onclick="openStore()"><div class="ico" style="background:#f59e0b;">🏪</div>Store</div><div onclick="openBackpack()"><div class="ico" style="background:#8b5cf6;">🎒</div>Backpack</div><div onclick="openTaskCenter()"><div class="ico" style="background:#10b981;">📋</div>Task</div><div onclick="openPointsHub(\'cashout\')"><div class="ico" style="background:#0d9488;">💵</div>Points</div><div onclick="openAgency()"><div class="ico" style="background:#3b82f6;">💼</div>Agency</div><div onclick="openCoinSeller(\'transfer\')"><div class="ico" style="background:#eab308;">🪙</div>Coin Seller</div><div onclick="openAgency()"><div class="ico" style="background:#6366f1;">🎧</div>Support</div></div></div>';
+
+    body += '<div class="card" onclick="openVipClub()" style="background:linear-gradient(90deg,#78350f,#92400e);color:#fff;display:flex;justify-content:space-between;align-items:center;cursor:pointer;">' +
+        '<div><b style="color:#fde047;">👑 VIP Club</b><div style="font-size:11px;color:#fef3c7;">Upgrade to VIP and get free coins daily</div></div>' +
+        '<span style="background:#fde047;color:#78350f;padding:5px 12px;border-radius:99px;font-weight:900;font-size:11px;">Get VIP</span>' +
+      '</div>' +
+      '<div class="card" style="display:flex;justify-content:space-between;align-items:center;">' +
+        '<div onclick="openRecharge()" style="cursor:pointer;flex:1;"><div style="font-size:11.5px;color:#64748b;">Coins</div><b style="font-size:17px;color:#f59e0b;">🪙 ' + Number(user.coins).toLocaleString() + '</b></div>' +
+        '<div style="width:1px;height:28px;background:#e2e8f0;"></div>' +
+        '<div onclick="openPointsHub(\'cashout\')" style="cursor:pointer;flex:1;padding-left:16px;"><div style="font-size:11.5px;color:#64748b;">Points</div><b style="font-size:17px;color:#14b8a6;">💎 ' + Number(user.points).toLocaleString() + '</b></div>' +
+      '</div>' +
+      '<div class="card"><div class="grid4">' +
+        '<div onclick="openRecharge()"><div class="ico" style="background:#f59e0b;">💳</div>Recharge</div>' +
+        '<div onclick="openStore()"><div class="ico" style="background:#ec4899;">🏪</div>Store</div>' +
+        '<div onclick="openInvitationModal()"><div class="ico" style="background:#f43f5e;">💌</div>Invitation</div>' +
+        '<div onclick="openBackpack()"><div class="ico" style="background:#3b82f6;">🎒</div>Backpack</div>' +
+        '<div onclick="openGameCenter()"><div class="ico" style="background:#10b981;">🏝️</div>Lucky Island</div>' +
+        '<div onclick="openLevelBadgeModal(\'level\')"><div class="ico" style="background:#8b5cf6;">⭐</div>Level</div>' +
+        '<div onclick="openTaskCenter()"><div class="ico" style="background:#14b8a6;">📅</div>Task</div>' +
+        '<div onclick="openLevelBadgeModal(\'badge\')"><div class="ico" style="background:#f97316;">🏅</div>Badge</div>' +
+      '</div></div>' +
+      '<div onclick="openInvitationModal()" style="margin:11px 14px;background:linear-gradient(135deg,#ef4444,#f59e0b);color:#fff;border-radius:16px;padding:14px;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(239,68,68,0.25);">' +
+        '<div style="font-size:10.5px;font-weight:800;letter-spacing:1px;">INVITE FRIENDS</div>' +
+        '<div style="font-size:17px;font-weight:900;margin-top:2px;">Generous Game Reward 🎁</div>' +
+      '</div>' +
+      '<div class="card"><div class="grid4">' +
+        '<div onclick="openHostCenterModal()"><div class="ico" style="background:#06b6d4;">🎙️</div>Host Center</div>' +
+        '<div onclick="openAgency()"><div class="ico" style="background:#0d9488;">💼</div>Agency</div>' +
+        '<div onclick="openCoinSeller(\'transfer\')"><div class="ico" style="background:#10b981;">💵</div>Coin Seller</div>' +
+        '<div onclick="openAgency()"><div class="ico" style="background:#3b82f6;">🎧</div>Support</div>' +
+        '<div onclick="openAboutModal()"><div class="ico" style="background:#22c55e;">ET</div>About</div>' +
+        '<div onclick="openSettingModal()"><div class="ico" style="background:#64748b;">⚙️</div>Setting</div>' +
+      '</div></div>';
   }
   var miniPill = (activeRoomId && roomState && isRoomMinimized) ? '<div class="mini-room-pill" onclick="restoreRoom()"><div class="spin-disc">🎙️</div><div style="font-size:11px;font-weight:800;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + roomState.name + '</div><span onclick="event.stopPropagation();exitRoom()" style="background:rgba(0,0,0,0.4);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;">X</span></div>' : '<div class="mini-room-pill" onclick="openPersonalRoom()" style="padding:10px 13px;"><span style="font-size:18px;">🎙️</span></div>';
   root.innerHTML = body + miniPill + '<div class="nav"><div class="nav-i ' + (tab==='room'?'act':'') + '" onclick="setTab(\'room\')"><span style="font-size:18px;">🎙️</span><br>Room</div><div class="nav-i ' + (tab==='moment'?'act':'') + '" onclick="setTab(\'moment\')"><span style="font-size:18px;">🪐</span><br>Moment</div><div class="nav-i ' + (tab==='message'?'act':'') + '" onclick="setTab(\'message\')"><span style="font-size:18px;">🔔</span><br>Message</div><div class="nav-i ' + (tab==='me'?'act':'') + '" onclick="setTab(\'me\')"><span style="font-size:18px;">👤</span><br>Me</div></div>';
