@@ -297,18 +297,76 @@ function openTaskCenter(subTab) {
   openModal("Task Center (24h Security)", `<div class="acc-box"><b>Strict Live Verification Active</b><div style="font-size:11px;color:#64748b;">Complete live task before Claim unlocks</div></div><div class="tab-row"><div class="tab-btn ${subTab==='tasks'?'act':''}" onclick="openTaskCenter('tasks')">Tasks</div><div class="tab-btn ${subTab==='host'?'act':''}" onclick="openTaskCenter('host')">Host Tasks</div></div>${rows}`);
 }
 function taskAct(taskId, action, reward, type) { fetch("/api/task/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, taskId: taskId, action: action, reward: reward, type: type }) }).then(r=>r.json()).then(d=>{ if (d.ok) { user = d.user; if (d.msg) alert(d.msg); openTaskCenter(taskId.indexOf("h_") === 0 ? "host" : "tasks"); render(); } else if (d.msg) alert(d.msg); }); }
-function openGiftPicker() {
-  var gifts = [
-    { name: "Ethiopian Jabanaa", icon: "🫖", anim: "roar", cost: 100 },
-    { name: "Cute Walking Cat", icon: "🐱", anim: "drive", cost: 500 },
-    { name: "Golden Crown", icon: "👑", anim: "roar", cost: 2000 },
-    { name: "Roaring Lion King", icon: "🦁", anim: "roar", cost: 15000 },
-    { name: "Royal Supercar", icon: "🏎️", anim: "drive", cost: 50000 },
-    { name: "Dragon Kirin Gold", icon: "🐉", anim: "drive", cost: 100000 }
-  ];
-  openModal("Send Animated Gift", `<div class="pkg-grid">${gifts.map(function(g) { return `<div onclick="sendGiftItem('${g.name}','${g.icon}','${g.anim}',${g.cost})" class="pkg-box"><div style="font-size:28px;">${g.icon}</div><b>${g.name}</b><div style="font-size:11px;color:#ea580c;">${g.cost.toLocaleString()} Coins</div></div>`; }).join("")}</div>`);
+function openGiftPicker(cat) {
+  if (cat) giftTab = cat;
+  var catalog = {
+    Hot: [
+      { name: "Lollipop", icon: "🍭", anim: "roar", cost: 10 },
+      { name: "Ethiopian Jabanaa", icon: "🫖", anim: "roar", cost: 100 },
+      { name: "Heart", icon: "🩷", anim: "roar", cost: 100 },
+      { name: "Cute Walking Cat", icon: "🐱", anim: "drive", cost: 500 },
+      { name: "Coffee", icon: "☕", anim: "roar", cost: 1500 },
+      { name: "Golden Crown", icon: "👑", anim: "roar", cost: 2000 },
+      { name: "Lipstick", icon: "💄", anim: "roar", cost: 3000 },
+      { name: "Gold Bar", icon: "🪙", anim: "roar", cost: 5000 }
+    ],
+    Lucky: [
+      { name: "Lucky Clover", icon: "🍀", anim: "roar", cost: 20 },
+      { name: "Lucky Bag", icon: "🧧", anim: "roar", cost: 100 },
+      { name: "Lucky Box", icon: "🎁", anim: "roar", cost: 1000 },
+      { name: "Balloon Kitty", icon: "🎈", anim: "drive", cost: 2000 },
+      { name: "Dice Jackpot", icon: "🎲", anim: "roar", cost: 5000 },
+      { name: "Treasure Chest", icon: "💎", anim: "roar", cost: 10000 }
+    ],
+    Luxury: [
+      { name: "Roaring Lion King", icon: "🦁", anim: "roar", cost: 15000 },
+      { name: "Royal Supercar", icon: "🏎️", anim: "drive", cost: 50000 },
+      { name: "Dragon Kirin Gold", icon: "🐉", anim: "drive", cost: 100000 },
+      { name: "Titanic Luxury", icon: "🚢", anim: "drive", cost: 1000000 },
+      { name: "Sky Romance", icon: "🏰", anim: "roar", cost: 1299999 },
+      { name: "Love Rocket", icon: "🚀", anim: "drive", cost: 2000000 }
+    ],
+    Intimacy: [
+      { name: "Intimate Heart", icon: "💞", anim: "roar", cost: 188 },
+      { name: "Intimate Rose", icon: "🌹", anim: "roar", cost: 18888 },
+      { name: "CP Bird", icon: "🕊️", anim: "drive", cost: 19999 },
+      { name: "CP Ring", icon: "💍", anim: "roar", cost: 79999 },
+      { name: "Intimate Cable", icon: "🚡", anim: "drive", cost: 288888 },
+      { name: "CP Global", icon: "🌍", anim: "drive", cost: 999999 }
+    ]
+  };
+  var list = catalog[giftTab] || catalog.Hot;
+  var tabs = ["Hot", "Lucky", "Luxury", "Intimacy"].map(function(t) {
+    return `<div class="tab-btn ${giftTab===t?'act':''}" onclick="openGiftPicker('${t}')">${t}</div>`;
+  }).join("");
+
+  var grid = list.map(function(g) {
+    var total = g.cost * giftMult;
+    return `<div onclick="sendGiftItem('${g.name}','${g.icon}','${g.anim}',${total})" class="pkg-box" style="padding:8px;">
+      <div style="font-size:28px;">${g.icon}</div>
+      <b style="font-size:11.5px;">${g.name}</b>
+      <div style="font-size:11px;color:#ea580c;font-weight:900;">🪙 ${total.toLocaleString()}</div>
+    </div>`;
+  }).join("");
+
+  openModal("Send Gift",
+    `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;">
+      <span>To Seat: <select onchange="giftTargetSeat=Number(this.value)" style="padding:3px 6px;border-radius:6px;border:1px solid #cbd5e1;">${[1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}" ${giftTargetSeat===n?'selected':''}>Seat ${n}</option>`).join("")}</select></span>
+      <span>Qty: ${[1, 10, 99].map(m=>`<button onclick="giftMult=${m};openGiftPicker()" style="margin-left:3px;padding:3px 7px;border-radius:6px;border:1px solid #f59e0b;background:${giftMult===m?'#f59e0b':'#fff'};color:${giftMult===m?'#fff':'#0f172a'};font-weight:800;">x${m}</button>`).join("")}</span>
+    </div>
+    <div class="tab-row">${tabs}</div>
+    <div class="pkg-grid">${grid}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid #f1f5f9;font-size:12px;">
+      <span>🪙 <b>${Number(user.coins).toLocaleString()}</b></span>
+      <button onclick="openRecharge()" class="btn" style="padding:5px 12px;font-size:11px;">Recharge &gt;</button>
+    </div>`
+  );
 }
-function sendGiftItem(giftName, giftIcon, giftAnim, cost) { if (user.coins < cost) { alert("Insufficient Coins Balance!"); return; } closeModal(); socket.emit("send_gift", { roomId: activeRoomId, fromUid: user.uid, fromName: user.name, seatNum: mySeat || 1, giftName: giftName, giftIcon: giftIcon, giftAnim: giftAnim, cost: cost }); }
+function sendGiftItem(giftName, giftIcon, giftAnim, cost) {
+  if (user.coins < cost) { alert("Insufficient Coins Balance!"); return; }
+  closeModal();
+  socket.emit("send_gift", { roomId: activeRoomId, fromUid: user.uid, fromName: user.name, seatNum: giftTargetSeat || 1, giftName: giftName, giftIcon: giftIcon, giftAnim: giftAnim, cost: cost });
+}
 
 async function openGameCenter() {
   openModal("Game Center (19 Casino Games)", `<div style="text-align:center;padding:18px;"><div class="mascot-walk">🐱🫖</div><div style="font-weight:800;font-size:13px;color:#ea580c;margin-top:6px;">Loading Your Purchased Games...</div></div>`);
@@ -323,19 +381,22 @@ function exitGameModal() {
   closeModal();
   render();
 }
+var __gameSyncTimer = null;
+function exitGameModal() { if (__gameSyncTimer) { clearInterval(__gameSyncTimer); __gameSyncTimer = null; } closeModal(); render(); }
 function launchGame(title, url) {
   fetch("/api/task/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, taskId: "gamesPlayed", action: "progress", reward: 1 }) }).catch(function(){});
   var startCoins = Number(user.coins || 0);
   var lastDelta = 0;
-
   document.getElementById("modal-root").innerHTML = `<div style="position:fixed;inset:0;background:#0f172a;z-index:4000;display:flex;flex-direction:column;">
     <div style="background:#1e1b4b;color:#fff;padding:28px 14px 10px;display:flex;justify-content:space-between;align-items:center;">
       <div><b>🎮 ${title}</b><div style="font-size:12px;color:#fde047;font-weight:900;">🪙 Coins: <span id="gm-bal">${startCoins.toLocaleString()}</span> <span id="gm-diff" style="font-size:11px;margin-left:6px;"></span></div></div>
-      <button onclick="exitGameModal()" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:800;">Exit Game</button>
+      <div style="display:flex;gap:6px;">
+        <button onclick="startGamePkChallenge('${title}')" style="background:#f59e0b;color:#0f172a;border:none;border-radius:8px;padding:6px 10px;font-weight:900;font-size:11px;">⚔️ PK</button>
+        <button onclick="exitGameModal()" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:800;font-size:11px;">Exit</button>
+      </div>
     </div>
     <iframe id="gm-frame" src="${url}" style="flex:1;width:100%;border:none;background:#000;" allow="autoplay; fullscreen"></iframe>
   </div>`;
-
   var fr = document.getElementById("gm-frame");
   if (__gameSyncTimer) clearInterval(__gameSyncTimer);
   __gameSyncTimer = setInterval(function() {
@@ -343,12 +404,10 @@ function launchGame(title, url) {
       var w = fr.contentWindow;
       if (!w || !w.document || !w.document.body) return;
       var txt = w.document.body.innerText || "";
-      // Match game balance numbers like $1,005.00 or 1050.00 EUR or BALANCE $981
       var m = txt.match(/BALANCE[:\s\$€]*([0-9,]+(?:\.[0-9]+)?)/i) || txt.match(/\$([0-9,]+(?:\.[0-9]+)?)/);
       if (m && m[1]) {
         var gameVal = parseFloat(m[1].replace(/,/g, ""));
         if (!isNaN(gameVal) && gameVal >= 0 && gameVal < 500000) {
-          // 1 game unit ($1 / 1 EUR) = 1,000 Coins
           var deltaCoins = Math.round((gameVal - 1000) * 1000);
           if (deltaCoins !== lastDelta) {
             var stepDiff = deltaCoins - lastDelta;
@@ -357,20 +416,17 @@ function launchGame(title, url) {
             var balEl = document.getElementById("gm-bal");
             var diffEl = document.getElementById("gm-diff");
             if (balEl) balEl.innerText = user.coins.toLocaleString();
-            if (diffEl) {
-              diffEl.style.color = stepDiff >= 0 ? "#4ade80" : "#f87171";
-              diffEl.innerText = (stepDiff >= 0 ? "+" : "") + stepDiff.toLocaleString();
-            }
-            fetch("/api/game/sync-coins", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ uid: user.uid, coins: user.coins })
-            }).catch(function(){});
+            if (diffEl) { diffEl.style.color = stepDiff >= 0 ? "#4ade80" : "#f87171"; diffEl.innerText = (stepDiff >= 0 ? "+" : "") + stepDiff.toLocaleString(); }
+            fetch("/api/game/sync-coins", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, coins: user.coins }) }).catch(function(){});
           }
         }
       }
     } catch (e) {}
   }, 500);
+}
+function startGamePkChallenge(gName) {
+  fetch("/api/task/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, taskId: "pkCount", action: "progress", reward: 1 }) }).catch(function(){});
+  alert(`⚔️ Game PK Challenge Started in ${gName}! Highest score in 3 mins wins +10,000 Coins!`);
 }
 
 async function openStore() {
@@ -441,6 +497,14 @@ function openInvitationModal() {
 })();
 
 function openSocialModal(sub) { sub = sub || "following"; var list = sub === "followers" ? (user.followers || []) : (user.following || []); var rows = list.length ? list.map(function(id) { return `<div style="padding:8px;border-bottom:1px solid #f1f5f9;">User ID: <b>${id}</b></div>`; }).join("") : `<p style="color:#64748b;font-size:12px;">No users yet.</p>`; openModal("Social & Friends", `<div class="tab-row"><div class="tab-btn ${sub==='following'?'act':''}" onclick="openSocialModal('following')">Following (${(user.following||[]).length})</div><div class="tab-btn ${sub==='followers'?'act':''}" onclick="openSocialModal('followers')">Followed (${(user.followers||[]).length})</div><div class="tab-btn ${sub==='friends'?'act':''}" onclick="openSocialModal('friends')">Friends</div></div><div style="display:flex;gap:6px;margin-bottom:10px;"><input id="flw-id" class="inp" style="margin:0;" placeholder="Enter User ID to Follow"><button onclick="var tid=document.getElementById('flw-id').value.trim();if(tid)fetch('/api/social/follow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:user.uid,targetUid:tid})}).then(r=>r.json()).then(d=>{if(d.ok){user=d.user;openSocialModal('following');render();}})" class="btn">Follow</button></div>${rows}`); }
+function startRoomPk() {
+  if (!roomState) return;
+  roomState.pk = { active: true, redScore: 0, blueScore: 0 };
+  socket.emit("start_pk", { roomId: activeRoomId, hostName: user.name });
+  fetch("/api/task/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, taskId: "pkCount", action: "progress", reward: 1 }) }).catch(function(){});
+  render();
+}
+
 function shareCurrentRoom() { var link = window.location.origin + "/?room=" + (activeRoomId || "room_101"); if (navigator.share) navigator.share({ title: roomState ? roomState.name : "Voice Chat ET", url: link }).catch(function(){}); else { if (navigator.clipboard) navigator.clipboard.writeText(link); alert("Room link copied: " + link); } }
 function openRoomSettings() { var is9 = roomState && roomState.isPersonal; openModal("Room Settings", `<div class="pkg-grid"><div onclick="closeModal();vcAsk('Room Title','Enter new title',function(t){roomState.name=t;render();})" class="pkg-box">✏️<br><b>Room Title</b></div><div onclick="closeModal();vcAsk('Announcement','Enter announcement',function(t){roomAnnouncement=t;render();})" class="pkg-box">📢<br><b>Announcement</b></div><div onclick="roomState.isPersonal=!roomState.isPersonal;closeModal();render()" class="pkg-box">🪑<br><b>${is9 ? '30 Seats Mode' : '9 Seats Mode'}</b></div><div onclick="seat9Locked=!seat9Locked;closeModal();render()" class="pkg-box">${seat9Locked ? '🔓' : '🔒'}<br><b>${seat9Locked ? 'Unlock Seat 9' : 'Lock Seat 9'}</b></div><div onclick="roomBgTheme='linear-gradient(180deg,#0f172a,#1e3a8a 55%,#090d16)';closeModal();render()" class="pkg-box">🌌<br><b>Royal Blue BG</b></div><div onclick="roomBgTheme='linear-gradient(180deg,#451a03,#78350f 55%,#1c1917)';closeModal();render()" class="pkg-box">☕<br><b>Coffee Gold BG</b></div><div onclick="toggleMute();closeModal()" class="pkg-box">🎙️<br><b>${muted ? 'Unmute Mic' : 'Mute Mic'}</b></div><div onclick="closeModal();shareCurrentRoom()" class="pkg-box">↗️<br><b>Share Room</b></div></div>`); }
 function openPersonalRoom() { var myId = "room_" + user.uid; roomState = { id: myId, name: user.name + " Live Room", host: user.name, tag: "PARTY", isPersonal: true, seats: {} }; joinRoom(myId); fetch("/api/room/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, hostName: user.name, roomName: roomState.name, tag: "PARTY" }) }).catch(function(){}); }
@@ -480,7 +544,7 @@ function render() {
       }
       seatsArea = `<div class="seats">${seatsHtml}</div>`;
     }
-    root.innerHTML = `<div class="room-fs" style="background:${roomBgTheme};"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:8px;"><div style="width:36px;height:36px;border-radius:10px;background:#f59e0b;color:#0f172a;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;">ET</div><div><div style="font-weight:900;font-size:14px;">${roomState.name}</div><div style="font-size:10.5px;color:#cbd5e1;">ID: ${roomState.id} • ${zegoStatus}</div></div></div><div style="display:flex;gap:6px;"><button onclick="shareCurrentRoom()" style="background:rgba(255,255,255,0.18);color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:14px;">↗️</button><button onclick="minimizeRoom()" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid #fde047;border-radius:50%;width:32px;height:32px;font-size:15px;font-weight:900;">—</button><button onclick="exitRoom()" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:14px;font-weight:900;">✕</button></div></div><div style="display:flex;gap:8px;margin-top:8px;font-size:11px;font-weight:800;"><span onclick="openRecharge()" style="background:rgba(0,0,0,0.35);padding:4px 10px;border-radius:99px;color:#fde047;cursor:pointer;">🪙 ${Number(user.coins).toLocaleString()} &gt;</span><span onclick="openGameCenter()" style="background:rgba(0,0,0,0.35);padding:4px 10px;border-radius:99px;color:#38bdf8;cursor:pointer;">🎮 ${totalGifts.toLocaleString()} &gt;</span></div>${seatsArea}<div style="display:flex;gap:8px;flex:1;margin-top:8px;min-height:130px;"><div style="display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:800;"><div onclick="roomFilterTab='all';render()" style="writing-mode:vertical-rl;padding:8px 4px;border-radius:8px;background:${roomFilterTab==='all'?'#14b8a6':'rgba(255,255,255,0.12)'};">All</div><div onclick="roomFilterTab='room';render()" style="writing-mode:vertical-rl;padding:8px 4px;border-radius:8px;background:${roomFilterTab==='room'?'#14b8a6':'rgba(255,255,255,0.12)'};">Room</div><div onclick="roomFilterTab='chat';render()" style="writing-mode:vertical-rl;padding:8px 4px;border-radius:8px;background:${roomFilterTab==='chat'?'#14b8a6':'rgba(255,255,255,0.12)'};">Chat</div></div><div id="r-chat" style="flex:1;background:rgba(0,0,0,0.32);border-radius:14px;padding:10px;font-size:11.5px;overflow-y:auto;"><div style="color:#fde047;">🔔 <b>System:</b> Welcome! Be respectful on mic.</div><div onclick="vcAsk('Announcement','Enter announcement',function(t){roomAnnouncement=t;render();})" style="background:rgba(255,255,255,0.1);border-radius:10px;padding:7px 9px;margin-top:6px;"><b style="color:#fb923c;">Announcement:</b> ${roomAnnouncement}</div><div style="margin-top:6px;color:#38bdf8;">💎 <b>${user.name}</b> joined</div></div><div style="display:flex;flex-direction:column;gap:8px;justify-content:flex-end;"><div onclick="openTaskCenter('tasks')" style="background:rgba(0,0,0,0.45);border:1px solid #fde047;border-radius:12px;padding:6px;text-align:center;font-size:9.5px;font-weight:800;">📋<br>Task</div><div onclick="openGameCenter()" style="background:rgba(0,0,0,0.45);border:1px solid #f59e0b;border-radius:12px;padding:6px;text-align:center;font-size:9.5px;font-weight:800;">🎁<br>Chest</div></div></div><div style="display:flex;gap:6px;margin-top:10px;align-items:center;"><input id="c-inp" class="inp" style="margin:0;background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:20px;" placeholder="Say Hello..."><button onclick="sendChat()" class="btn" style="border-radius:20px;padding:9px 13px;">Send</button><button onclick="toggleMute()" style="width:36px;height:36px;border-radius:50%;border:none;background:${muted?'#ef4444':'#10b981'};color:#fff;font-size:15px;flex-shrink:0;">${muted?'🔇':'🎙️'}</button><button onclick="openGameCenter()" style="width:36px;height:36px;border-radius:50%;border:none;background:#8b5cf6;color:#fff;font-size:15px;flex-shrink:0;">🎮</button><button onclick="openGiftPicker()" style="width:36px;height:36px;border-radius:50%;border:none;background:#f59e0b;color:#fff;font-size:15px;flex-shrink:0;">🎁</button><button onclick="openRoomSettings()" style="width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,0.22);color:#fff;font-size:15px;flex-shrink:0;">⊞</button></div></div>`;
+    root.innerHTML = `<div class="room-fs" style="background:${roomBgTheme};"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:8px;"><div style="width:36px;height:36px;border-radius:10px;background:#f59e0b;color:#0f172a;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;">ET</div><div><div style="font-weight:900;font-size:14px;">${roomState.name}</div><div style="font-size:10.5px;color:#cbd5e1;">ID: ${roomState.id} • ${zegoStatus}</div></div></div><div style="display:flex;gap:6px;"><button onclick="startRoomPk()" title="Start PK Battle" style="background:linear-gradient(135deg,#ef4444,#3b82f6);color:#fff;border:none;border-radius:99px;padding:0 10px;height:32px;font-size:11px;font-weight:900;">⚔️ PK</button><button onclick="shareCurrentRoom()" style="background:rgba(255,255,255,0.18);color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:14px;">↗️</button><button onclick="minimizeRoom()" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid #fde047;border-radius:50%;width:32px;height:32px;font-size:15px;font-weight:900;">—</button><button onclick="exitRoom()" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:14px;font-weight:900;">✕</button></div></div><div style="display:flex;gap:8px;margin-top:8px;font-size:11px;font-weight:800;"><span onclick="openRecharge()" style="background:rgba(0,0,0,0.35);padding:4px 10px;border-radius:99px;color:#fde047;cursor:pointer;">🪙 ${Number(user.coins).toLocaleString()} &gt;</span><span onclick="openGameCenter()" style="background:rgba(0,0,0,0.35);padding:4px 10px;border-radius:99px;color:#38bdf8;cursor:pointer;">🎮 ${totalGifts.toLocaleString()} &gt;</span></div>${roomState.pk && roomState.pk.active ? `<div style="margin:6px 0;background:rgba(0,0,0,0.45);border-radius:99px;padding:4px 8px;border:1px solid #fde047;"><div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:900;margin-bottom:3px;"><span style="color:#f87171;">🔥 RED: ${Number(roomState.pk.redScore||0).toLocaleString()}</span><span style="color:#fde047;">⚔️ PK LIVE</span><span style="color:#60a5fa;">BLUE: ${Number(roomState.pk.blueScore||0).toLocaleString()} ❄️</span></div><div style="height:6px;background:#3b82f6;border-radius:99px;overflow:hidden;"><div style="height:6px;background:#ef4444;width:${Math.max(10, Math.min(90, Math.round(((roomState.pk.redScore||1)/((roomState.pk.redScore||1)+(roomState.pk.blueScore||1)))*100)))}%;"></div></div></div>` : ''}${seatsArea}<div style="display:flex;gap:8px;flex:1;margin-top:8px;min-height:130px;"><div style="display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:800;"><div onclick="roomFilterTab='all';render()" style="writing-mode:vertical-rl;padding:8px 4px;border-radius:8px;background:${roomFilterTab==='all'?'#14b8a6':'rgba(255,255,255,0.12)'};">All</div><div onclick="roomFilterTab='room';render()" style="writing-mode:vertical-rl;padding:8px 4px;border-radius:8px;background:${roomFilterTab==='room'?'#14b8a6':'rgba(255,255,255,0.12)'};">Room</div><div onclick="roomFilterTab='chat';render()" style="writing-mode:vertical-rl;padding:8px 4px;border-radius:8px;background:${roomFilterTab==='chat'?'#14b8a6':'rgba(255,255,255,0.12)'};">Chat</div></div><div id="r-chat" style="flex:1;background:rgba(0,0,0,0.32);border-radius:14px;padding:10px;font-size:11.5px;overflow-y:auto;"><div style="color:#fde047;">🔔 <b>System:</b> Welcome! Be respectful on mic.</div><div onclick="vcAsk('Announcement','Enter announcement',function(t){roomAnnouncement=t;render();})" style="background:rgba(255,255,255,0.1);border-radius:10px;padding:7px 9px;margin-top:6px;"><b style="color:#fb923c;">Announcement:</b> ${roomAnnouncement}</div><div style="margin-top:6px;color:#38bdf8;">💎 <b>${user.name}</b> joined</div></div><div style="display:flex;flex-direction:column;gap:8px;justify-content:flex-end;"><div onclick="openTaskCenter('tasks')" style="background:rgba(0,0,0,0.45);border:1px solid #fde047;border-radius:12px;padding:6px;text-align:center;font-size:9.5px;font-weight:800;">📋<br>Task</div><div onclick="openGameCenter()" style="background:rgba(0,0,0,0.45);border:1px solid #f59e0b;border-radius:12px;padding:6px;text-align:center;font-size:9.5px;font-weight:800;">🎁<br>Chest</div></div></div><div style="display:flex;gap:6px;margin-top:10px;align-items:center;"><input id="c-inp" class="inp" style="margin:0;background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:20px;" placeholder="Say Hello..."><button onclick="sendChat()" class="btn" style="border-radius:20px;padding:9px 13px;">Send</button><button onclick="toggleMute()" style="width:36px;height:36px;border-radius:50%;border:none;background:${muted?'#ef4444':'#10b981'};color:#fff;font-size:15px;flex-shrink:0;">${muted?'🔇':'🎙️'}</button><button onclick="openGameCenter()" style="width:36px;height:36px;border-radius:50%;border:none;background:#8b5cf6;color:#fff;font-size:15px;flex-shrink:0;">🎮</button><button onclick="openGiftPicker()" style="width:36px;height:36px;border-radius:50%;border:none;background:#f59e0b;color:#fff;font-size:15px;flex-shrink:0;">🎁</button><button onclick="openRoomSettings()" style="width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,0.22);color:#fff;font-size:15px;flex-shrink:0;">⊞</button></div></div>`;
     return;
   }
 
