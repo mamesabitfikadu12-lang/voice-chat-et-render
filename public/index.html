@@ -112,7 +112,14 @@ socket.on("balance_update", function(d) {
 socket.on("moments_update", function(list) { moments = list; if (tab === "moment") render(); });
 socket.on("rooms_list_update", function(list) { roomList = list; if (tab === "room") render(); });
 socket.on("dm_new", function(m) { if (m.toUid === user.uid || m.fromUid === user.uid) { dms.push(m); if (tab === "message") render(); } });
-socket.on("room_state", function(st) { if (activeRoomId === st.id) { roomState = st; render(); } });
+socket.on("room_state", function(st) {
+  if (activeRoomId === st.id) {
+    var keepPers = (roomState && typeof roomState.isPersonal === "boolean") ? roomState.isPersonal : (st.id === "room_" + user.uid);
+    st.isPersonal = keepPers;
+    roomState = st;
+    render();
+  }
+});
 socket.on("room_msg", function(m) {
   var box = document.getElementById("r-chat");
   if (box) { box.innerHTML += `<div style="margin-top:4px;color:${m.type==='gift'?'#38bdf8':'#fff'};"><b>${m.name}:</b> ${m.text}</div>`; box.scrollTop = box.scrollHeight; }
