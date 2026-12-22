@@ -20,7 +20,7 @@ function loadDB() {
   return {
     users: {
       "1005167": {
-        uid: "1005167", name: "Mohammedsabit", coins: 595999753, points: 16813.744, frozenPoints: 0,
+        uid: "1005167", name: "Mohammedsabit", coins: 595999753, points: 0.744, frozenPoints: 0,
         commissionVault: 0, vip: 1, wealthLv: 59, vipExpire: Date.now() + 30 * 86400000, role: "owner",
         agencyName: "Mosabit Family", agencyId: "3712956", whatsapp: "+251919108311", telegram: "@0919108311",
         bag: [
