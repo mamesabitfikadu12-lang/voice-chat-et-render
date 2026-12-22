@@ -419,29 +419,123 @@ function launchGame(title, url) {
 function openTaskCenter(subTab) {
   subTab = subTab || "tasks";
   var tState = user.tasks || {};
-  var wealthLv = user.coins >= 100000000 ? 10 : (user.coins >= 10000000 ? 7 : (user.coins >= 1000000 ? 5 : 2));
+  var wealthLv = user.coins >= 100000000 ? 10 : (user.coins >= 10000000 ? 7 : 4);
+  var todayEarn = 0, weekEarn = 0;
+  Object.keys(tState).forEach(function(k) {
+    if (tState[k] && tState[k].claimed) { todayEarn += Number(tState[k].val || 100); weekEarn += Number(tState[k].val || 100); }
+  });
+
+  var now = new Date();
+  var remH = 23 - now.getHours();
+  var remM = 59 - now.getMinutes();
+  var remS = 59 - now.getSeconds();
+  var timerStr = (remH < 10 ? "0" : "") + remH + ":" + (remM < 10 ? "0" : "") + remM + ":" + (remS < 10 ? "0" : "") + remS + " (GMT+3)";
+
   var dailyTasks = [
-    { id: "t_room5", title: "Stay in a Room for 5 Minutes", reward: 500, type: "coins" },
-    { id: "t_flw5", title: "Follow 5 Hosts", reward: 500, type: "coins" },
-    { id: "t_rc1", title: "Recharge Once", reward: 1000, type: "coins" },
-    { id: "t_wealth", title: "Wealth Level " + wealthLv + " Daily Bonus", reward: wealthLv * 500, type: "coins" }
+    { id: "t_room5", icon: "🎙️", title: "Stay in a Room for 5 Minutes", prog: "5/5", reward: 500, label: "500 EXP", type: "coins" },
+    { id: "t_flw5", icon: "👤", title: "Follow 5 Hosts", prog: (user.following||[]).length + "/5", reward: 500, label: "X7 Days Frame", type: "coins" },
+    { id: "t_rc1", icon: "💳", title: "Recharge Once", prog: "0/1", reward: 100, label: "100 Coins", type: "coins" },
+    { id: "t_gift100", icon: "🫖", title: "Send 100 \"Jabanaa\" Lucky Gifts", prog: "0/100", reward: 10, label: "10 Coins", type: "coins" },
+    { id: "t_game1", icon: "🎡", title: "Playing Money Wheel VIP", prog: "0/1", reward: 300, label: "X10 Days Car", type: "coins" },
+    { id: "t_win500", icon: "🎮", title: "Win 500 Coins in [Casino Games]", prog: "0/500", reward: 10, label: "10 Points", type: "points" },
+    { id: "t_win10k", icon: "⚔️", title: "Win 10,000 Coins in [Royal Battle]", prog: "0/10K", reward: 50, label: "50 Coins", type: "coins" },
+    { id: "t_win100k", icon: "🦁", title: "Win 100,000 Coins in [Jungle Hunt]", prog: "0/100K", reward: 100, label: "100 Coins", type: "coins" },
+    { id: "t_win200k", icon: "🌊", title: "Win 200,000 Coins in [Ocean Hunt]", prog: "0/200K", reward: 300, label: "300 Coins", type: "coins" }
   ];
+
   var hostTasks = [
-    { id: "h_mic2h", title: "On Mic for 2 Hours", reward: 600, type: "points" },
-    { id: "h_gift", title: "Receive 10,000 Gift Coins", reward: 1500, type: "points" }
+    { id: "h_party1h", icon: "👑", title: "Join Party and Crowned for 1 hour", prog: "0/60 mins", reward: 300, label: "300 Points", type: "points" },
+    { id: "h_jabanaa", icon: "🫖", title: "Receive an Ethiopian Jabanaa Gift", prog: "0/1", reward: 10, label: "10 Points", type: "points" },
+    { id: "h_kitty", icon: "🐱", title: "Receive a Cute Walking Cat Gift", prog: "0/1", reward: 20, label: "20 Points", type: "points" }
   ];
-  var list = subTab === "host" ? hostTasks : dailyTasks;
-  var rows = list.map(function(t) {
-    var st = tState[t.id] || { done: false, claimed: false };
-    var btnHtml = st.claimed ? '<button disabled style="background:#e2e8f0;color:#64748b;border:none;border-radius:8px;padding:6px 12px;font-weight:800;">Done</button>' : (st.done ? '<button onclick="taskAct(\'' + t.id + '\',\'claim\',' + t.reward + ',\'' + t.type + '\')" class="btn-teal" style="padding:6px 12px;">Claim</button>' : '<button onclick="taskAct(\'' + t.id + '\',\'complete\',' + t.reward + ',\'' + t.type + '\')" class="btn-sub" style="padding:6px 12px;">Go</button>');
-    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #f1f5f9;border-radius:12px;margin-bottom:8px;"><div><b style="font-size:12.5px;">' + t.title + '</b><div style="font-size:11px;color:#ea580c;">+' + t.reward + ' ' + t.type + '</div></div>' + btnHtml + '</div>';
-  }).join("");
-  openModal("Task Center (24h Security)", '<div class="acc-box"><b>Wealth Level ' + wealthLv + ' • 24h Security Cycle</b></div><div class="tab-row"><div class="tab-btn ' + (subTab==='tasks'?'act':'') + '" onclick="openTaskCenter(\'tasks\')">Tasks</div><div class="tab-btn ' + (subTab==='host'?'act':'') + '" onclick="openTaskCenter(\'host\')">Host Tasks</div></div>' + rows);
+
+  var headerCard = '<div style="background:linear-gradient(135deg,#34d399,#0d9488);color:#fff;padding:13px;border-radius:16px;margin-bottom:10px;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;">' +
+      '<span>🪙 Task Rewards (Wealth Lv.' + wealthLv + ')</span><span>⏱️ ' + timerStr + '</span>' +
+    '</div>' +
+    '<div style="background:rgba(255,255,255,0.95);color:#0f172a;border-radius:12px;padding:10px;margin-top:8px;display:flex;justify-content:space-around;">' +
+      '<div><div style="font-size:10.5px;color:#64748b;">Today\'s Task Earnings</div><b style="font-size:13px;color:#f59e0b;">🪙 ' + todayEarn + '</b> &nbsp; <b style="font-size:13px;color:#0d9488;">💎 0</b></div>' +
+      '<div style="width:1px;background:#e2e8f0;"></div>' +
+      '<div><div style="font-size:10.5px;color:#64748b;">This Week\'s Earnings</div><b style="font-size:13px;color:#f59e0b;">🪙 ' + weekEarn + '</b> &nbsp; <b style="font-size:13px;color:#0d9488;">💎 0</b></div>' +
+    '</div></div>';
+
+  var tabsHtml = '<div class="tab-row">' +
+    '<div class="tab-btn ' + (subTab==='tasks'?'act':'') + '" onclick="openTaskCenter(\'tasks\')">Tasks</div>' +
+    '<div class="tab-btn ' + (subTab==='host'?'act':'') + '" onclick="openTaskCenter(\'host\')">Host Tasks</div>' +
+    '<div class="tab-btn ' + (subTab==='events'?'act':'') + '" onclick="openTaskCenter(\'events\')">Events</div>' +
+  '</div>';
+
+  var bodyHtml = "";
+  if (subTab === "tasks") {
+    var chestHtml = '<div style="background:linear-gradient(135deg,#fef3c7,#ffedd5);border:1px solid #fed7aa;border-radius:14px;padding:12px;margin-bottom:10px;">' +
+      '<b style="color:#9a3412;font-size:14px;">Beginner Rewards</b>' +
+      '<div style="font-size:11px;color:#78350f;margin-bottom:8px;">Complete beginner tasks to claim treasure chests</div>' +
+      '<div style="display:flex;justify-content:space-around;text-align:center;">' +
+        '<div onclick="taskAct(\'chest1\',\'complete\',500,\'coins\')" style="cursor:pointer;"><span style="background:#ef4444;color:#fff;font-size:9px;padding:2px 6px;border-radius:6px;font-weight:800;">Claim</span><div style="font-size:24px;">🎁</div></div>' +
+        '<div onclick="taskAct(\'chest2\',\'complete\',1000,\'coins\')" style="cursor:pointer;"><span style="background:#ef4444;color:#fff;font-size:9px;padding:2px 6px;border-radius:6px;font-weight:800;">Claim</span><div style="font-size:24px;">🎁</div></div>' +
+        '<div onclick="taskAct(\'chest3\',\'complete\',2500,\'coins\')" style="cursor:pointer;"><span style="background:#ef4444;color:#fff;font-size:9px;padding:2px 6px;border-radius:6px;font-weight:800;">Claim</span><div style="font-size:24px;">🎁</div></div>' +
+      '</div></div>';
+
+    var rows = dailyTasks.map(function(t) {
+      var st = tState[t.id] || { done: false, claimed: false };
+      var btn = st.claimed ? '<button disabled style="background:#f1f5f9;color:#94a3b8;border:1px solid #e2e8f0;border-radius:99px;padding:5px 14px;font-weight:800;font-size:12px;">Done</button>' :
+        (st.done ? '<button onclick="taskAct(\'' + t.id + '\',\'claim\',' + t.reward + ',\'' + t.type + '\')" class="btn-teal" style="border-radius:99px;padding:5px 14px;font-size:12px;">Claim</button>' :
+        '<button onclick="taskAct(\'' + t.id + '\',\'complete\',' + t.reward + ',\'' + t.type + '\')" class="btn-teal" style="border-radius:99px;padding:5px 16px;font-size:12px;">Go</button>');
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 6px;border-bottom:1px solid #f1f5f9;">' +
+        '<div style="display:flex;align-items:center;gap:10px;"><span style="font-size:24px;">' + t.icon + '</span>' +
+          '<div><b style="font-size:12.5px;">' + t.title + '</b><div style="font-size:11px;color:#64748b;">(' + (st.done ? 'Completed' : t.prog) + ')</div><div style="font-size:11px;color:#f59e0b;font-weight:800;">🪙 ' + t.label + '</div></div>' +
+        '</div>' + btn + '</div>';
+    }).join("");
+    bodyHtml = chestHtml + rows;
+  } else if (subTab === "host") {
+    var st2h = tState["h_mic2h"] || { done: false, claimed: false };
+    var btn2h = st2h.claimed ? '<button disabled style="background:#f1f5f9;color:#94a3b8;border:none;border-radius:99px;padding:5px 14px;font-weight:800;">Done</button>' :
+      (st2h.done ? '<button onclick="taskAct(\'h_mic2h\',\'claim\',500,\'points\')" class="btn-teal" style="border-radius:99px;padding:5px 14px;">Claim</button>' :
+      '<button onclick="taskAct(\'h_mic2h\',\'complete\',500,\'points\')" class="btn-teal" style="border-radius:99px;padding:5px 16px;">Go</button>');
+
+    var hostOverview = '<div class="acc-box" style="background:#f0fdfa;border-color:#99f6e4;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;"><div><b>🎙️ On mic for 2 hours</b><div style="font-size:11px;color:#64748b;">(0/120 mins) • 💎 500</div></div>' + btn2h + '</div>' +
+      '<div style="background:#fef9c3;border-radius:10px;padding:8px;margin-top:8px;display:flex;justify-content:space-between;font-size:11px;"><span>Already Claimed: <b>💎 0</b></span><span>Upgrade Reward: <b>💎 1,200</b></span></div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:8px;"><span>Gift Income (7d): <b>💎 ' + Number(user.points).toLocaleString() + '</b></span><span>Hourly income: <b>💎 0/h</b></span></div>' +
+      '<div style="font-size:10.5px;color:#0f766e;margin-top:6px;">Upgrade to: <b>600/h → 1200/h → 3000/h → 5000/h</b></div>' +
+    '</div><div style="font-weight:900;font-size:13px;margin:8px 0;color:#0f766e;">| Daily Host Tasks</div>';
+
+    var hRows = hostTasks.map(function(t) {
+      var st = tState[t.id] || { done: false, claimed: false };
+      var btn = st.claimed ? '<button disabled style="background:#f1f5f9;color:#94a3b8;border:none;border-radius:99px;padding:5px 14px;font-weight:800;">Done</button>' :
+        (st.done ? '<button onclick="taskAct(\'' + t.id + '\',\'claim\',' + t.reward + ',\'' + t.type + '\')" class="btn-teal" style="border-radius:99px;padding:5px 14px;">Claim</button>' :
+        '<button onclick="taskAct(\'' + t.id + '\',\'complete\',' + t.reward + ',\'' + t.type + '\')" class="btn-teal" style="border-radius:99px;padding:5px 16px;">Go</button>');
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 6px;border-bottom:1px solid #f1f5f9;">' +
+        '<div style="display:flex;align-items:center;gap:10px;"><span style="font-size:24px;">' + t.icon + '</span>' +
+          '<div><b style="font-size:12.5px;">' + t.title + '</b><div style="font-size:11px;color:#64748b;">(' + t.prog + ')</div><div style="font-size:11px;color:#0d9488;font-weight:800;">💎 ' + t.label + '</div></div>' +
+        '</div>' + btn + '</div>';
+    }).join("");
+    bodyHtml = hostOverview + hRows;
+  } else {
+    var evSt = tState["ev_vip_daily"] || { done: false, claimed: false };
+    var evBtn = evSt.claimed ? '<button disabled style="background:#e2e8f0;color:#64748b;border:none;border-radius:99px;padding:6px 14px;font-weight:800;">Done</button>' :
+      (evSt.done ? '<button onclick="taskAct(\'ev_vip_daily\',\'claim\',5000,\'coins\')" class="btn-teal" style="border-radius:99px;padding:6px 14px;">Claim</button>' :
+      '<button onclick="taskAct(\'ev_vip_daily\',\'complete\',5000,\'coins\')" class="btn-teal" style="border-radius:99px;padding:6px 16px;">Go</button>');
+    bodyHtml = '<div style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1px solid #6ee7b7;border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center;">' +
+      '<div style="display:flex;align-items:center;gap:10px;"><span style="font-size:32px;">💎</span><div><b style="color:#065f46;font-size:14px;">VIP Daily Rewards</b><div style="font-size:11.5px;color:#047857;">Unlock with VIP ' + user.vip + '</div><div style="font-size:12px;color:#f59e0b;font-weight:900;">🪙 185,000</div></div></div>' + evBtn + '</div>';
+  }
+
+  openModal("Task Center", headerCard + tabsHtml + bodyHtml);
 }
+
 function taskAct(taskId, action, reward, type) {
   fetch("/api/task/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, taskId: taskId, action: action, reward: reward, type: type }) })
-    .then(function(r) { return r.json(); }).then(function(d) { if (d.ok) { user = d.user; if (d.msg) alert(d.msg); openTaskCenter(taskId.indexOf("h_") === 0 ? "host" : "tasks"); render(); } else if (d.msg) alert(d.msg); });
+    .then(function(r) { return r.json(); }).then(function(d) {
+      if (d.ok) {
+        user = d.user;
+        if (d.msg) alert(d.msg);
+        var nextTab = taskId.indexOf("h_") === 0 ? "host" : (taskId.indexOf("ev_") === 0 ? "events" : "tasks");
+        openTaskCenter(nextTab);
+        render();
+      } else if (d.msg) alert(d.msg);
+    });
 }
+
 function openVipClub() {
   var tiers = [
     { lv: 1, name: "VIP 1 Baron", cost: 10000, perks: "VIP1 Frame + 500 Daily Coins (30d)" },
