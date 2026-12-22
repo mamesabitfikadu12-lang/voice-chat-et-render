@@ -317,9 +317,47 @@ async function openGameCenter() {
   if (!Array.isArray(games) || !games.length) games = [{ name: "Money Wheel", url: "/games/CASINO_BUNDLE/Money-Wheel/Main/index.html" }];
   openModal(`Game Center (${games.length} Games)`, `<div class="pkg-grid">${games.map(function(g) { var t = (g.name || "Game").replace(/'/g, ""); return `<div onclick="launchGame('${t}','${g.url}')" class="pkg-box"><div style="font-size:24px;">🎮</div><b>${t}</b></div>`; }).join("")}</div>`);
 }
+var __gameSyncTimer = null;
+function exitGameModal() {
+  if (__gameSyncTimer) { clearInterval(__gameSyncTimer); __gameSyncTimer = null; }
+  closeModal();
+  render();
+}
 function launchGame(title, url) {
   fetch("/api/task/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, taskId: "gamesPlayed", action: "progress", reward: 1 }) }).catch(function(){});
-  document.getElementById("modal-root").innerHTML = `<div style="position:fixed;inset:0;background:#0f172a;z-index:4000;display:flex;flex-direction:column;"><div style="background:#1e1b4b;color:#fff;padding:28px 14px 10px;display:flex;justify-content:space-between;align-items:center;"><b>🎮 ${title}</b><button onclick="closeModal()" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:5px 12px;font-weight:800;">Exit Game</button></div><iframe src="${url}" style="flex:1;width:100%;border:none;background:#000;" allow="autoplay; fullscreen"></iframe></div>`;
+  ["balance", "coins", "user_balance", "casino_balance", "credit", "money"].forEach(function(k) {
+    try { localStorage.setItem(k, String(user.coins)); } catch (e) {}
+  });
+  document.getElementById("modal-root").innerHTML = `<div style="position:fixed;inset:0;background:#0f172a;z-index:4000;display:flex;flex-direction:column;"><div style="background:#1e1b4b;color:#fff;padding:28px 14px 10px;display:flex;justify-content:space-between;align-items:center;"><div><b>🎮 ${title}</b><div style="font-size:11px;color:#fde047;">Coins: <span id="gm-bal">${Number(user.coins).toLocaleString()}</span></div></div><button onclick="exitGameModal()" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:800;">Exit Game</button></div><iframe id="gm-frame" src="${url}" style="flex:1;width:100%;border:none;background:#000;" allow="autoplay; fullscreen"></iframe></div>`;
+  var fr = document.getElementById("gm-frame");
+  fr.onload = function() {
+    try {
+      var w = fr.contentWindow;
+      ["balance", "coins", "user_balance", "casino_balance", "credit", "money"].forEach(function(k) { w.localStorage.setItem(k, String(user.coins)); });
+      var doms = w.document.querySelectorAll("*");
+      for (var i = 0; i < doms.length; i++) {
+        if (doms[i].children.length === 0 && (doms[i].textContent.trim() === "$1,000" || doms[i].textContent.trim() === "1000" || doms[i].textContent.trim() === "1,000")) {
+          doms[i].textContent = Number(user.coins).toLocaleString();
+        }
+      }
+    } catch (e) {}
+  };
+  if (__gameSyncTimer) clearInterval(__gameSyncTimer);
+  __gameSyncTimer = setInterval(function() {
+    try {
+      var w = fr.contentWindow;
+      if (!w) return;
+      ["balance", "coins", "user_balance", "casino_balance", "credit", "money"].forEach(function(k) {
+        var v = Number(w.localStorage.getItem(k));
+        if (!isNaN(v) && v >= 0 && v !== user.coins && v !== 1000) {
+          user.coins = Math.floor(v);
+          var el = document.getElementById("gm-bal");
+          if (el) el.innerText = user.coins.toLocaleString();
+          fetch("/api/game/sync-coins", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, coins: user.coins }) }).catch(function(){});
+        }
+      });
+    } catch (e) {}
+  }, 1500);
 }
 
 async function openStore() {
@@ -415,7 +453,7 @@ function render() {
     if (isOwner) {
       body += `<div class="card" style="background:linear-gradient(135deg,#1e1b4b,#311042);color:#fff;margin-top:4px;"><div style="font-size:11px;color:#fde047;font-weight:800;">👑 OWNER 3% COMMISSION VAULT</div><div style="font-size:19px;font-weight:900;margin-top:2px;">${Number(user.commissionVault || 0).toLocaleString()} Coins / Pts</div><div style="font-size:10px;color:#cbd5e1;margin-top:2px;">CBE: 1000273060937 • Telebirr: +251919108311 • ShegerPay • USDT TRC20</div></div>`;
     }
-    body += `<div class="card" onclick="openVipClub()" style="background:linear-gradient(90deg,#78350f,#92400e);color:#fff;display:flex;justify-content:space-between;align-items:center;cursor:pointer;"><div><b style="color:#fde047;">👑 VIP Club</b><div style="font-size:11px;color:#fef3c7;">Upgrade to VIP and get free coins daily</div></div><span style="background:#fde047;color:#78350f;padding:5px 12px;border-radius:99px;font-weight:900;font-size:11px;">Get VIP</span></div><div class="card" style="display:flex;justify-content:space-between;align-items:center;"><div onclick="openRecharge()" style="cursor:pointer;flex:1;"><div style="font-size:11.5px;color:#64748b;">Coins</div><b style="font-size:17px;color:#f59e0b;">🪙 ${Number(user.coins).toLocaleString()}</b></div><div style="width:1px;height:28px;background:#e2e8f0;"></div><div onclick="openPointsHub('cashout')" style="cursor:pointer;flex:1;padding-left:16px;"><div style="font-size:11.5px;color:#64748b;">Points</div><b style="font-size:17px;color:#14b8a6;">💎 ${Number(user.points).toLocaleString()}</b></div></div><div class="card"><div class="grid4"><div onclick="openRecharge()"><div class="ico" style="background:#f59e0b;">💳</div>Recharge</div><div onclick="openStore()"><div class="ico" style="background:#ec4899;">🏪</div>Store</div><div onclick="openSocialModal('following')"><div class="ico" style="background:#f43f5e;">💌</div>Invitation</div><div onclick="openBackpack()"><div class="ico" style="background:#3b82f6;">🎒</div>Backpack</div><div onclick="openGameCenter()"><div class="ico" style="background:#10b981;">🏝️</div>Lucky Island</div><div onclick="openHostCenterModal()"><div class="ico" style="background:#8b5cf6;">⭐</div>Level</div><div onclick="openTaskCenter()"><div class="ico" style="background:#14b8a6;">📅</div>Task</div><div onclick="openBackpack()"><div class="ico" style="background:#f97316;">🏅</div>Badge</div></div></div><div class="card"><div class="grid4"><div onclick="openHostCenterModal()"><div class="ico" style="background:#06b6d4;">🎙️</div>Host Center</div><div onclick="openAgency()"><div class="ico" style="background:#0d9488;">💼</div>Agency</div><div onclick="openCoinSeller('transfer')"><div class="ico" style="background:#10b981;">💵</div>Coin Seller</div><div onclick="openAgency()"><div class="ico" style="background:#3b82f6;">🎧</div>Support</div><div onclick="openAboutModal()"><div class="ico" style="background:#22c55e;">ET</div>About</div><div onclick="openSettingModal()"><div class="ico" style="background:#64748b;">⚙️</div>Setting</div></div></div>`;
+    body += `<div class="card" onclick="openVipClub()" style="background:linear-gradient(90deg,#78350f,#92400e);color:#fff;display:flex;justify-content:space-between;align-items:center;cursor:pointer;"><div><b style="color:#fde047;">👑 VIP Club</b><div style="font-size:11px;color:#fef3c7;">Upgrade to VIP and get free coins daily</div></div><span style="background:#fde047;color:#78350f;padding:5px 12px;border-radius:99px;font-weight:900;font-size:11px;">Get VIP</span></div><div class="card" style="display:flex;justify-content:space-between;align-items:center;"><div onclick="openCoinSeller('transfer')" style="cursor:pointer;flex:1;"><div style="font-size:11.5px;color:#64748b;">Coins (Transfer &gt;)</div><b style="font-size:17px;color:#f59e0b;">🪙 ${Number(user.coins).toLocaleString()}</b></div><div style="width:1px;height:28px;background:#e2e8f0;"></div><div onclick="openPointsHub('cashout')" style="cursor:pointer;flex:1;padding-left:16px;"><div style="font-size:11.5px;color:#64748b;">Points</div><b style="font-size:17px;color:#14b8a6;">💎 ${Number(user.points).toLocaleString()}</b></div></div><div class="card"><div class="grid4"><div onclick="openRecharge()"><div class="ico" style="background:#f59e0b;">💳</div>Recharge</div><div onclick="openStore()"><div class="ico" style="background:#ec4899;">🏪</div>Store</div><div onclick="openSocialModal('following')"><div class="ico" style="background:#f43f5e;">💌</div>Invitation</div><div onclick="openBackpack()"><div class="ico" style="background:#3b82f6;">🎒</div>Backpack</div><div onclick="openGameCenter()"><div class="ico" style="background:#10b981;">🏝️</div>Lucky Island</div><div onclick="openHostCenterModal()"><div class="ico" style="background:#8b5cf6;">⭐</div>Level</div><div onclick="openTaskCenter()"><div class="ico" style="background:#14b8a6;">📅</div>Task</div><div onclick="openBackpack()"><div class="ico" style="background:#f97316;">🏅</div>Badge</div></div></div><div class="card"><div class="grid4"><div onclick="openHostCenterModal()"><div class="ico" style="background:#06b6d4;">🎙️</div>Host Center</div><div onclick="openAgency()"><div class="ico" style="background:#0d9488;">💼</div>Agency</div><div onclick="openCoinSeller('transfer')"><div class="ico" style="background:#10b981;">💵</div>Coin Seller</div><div onclick="openAgency()"><div class="ico" style="background:#3b82f6;">🎧</div>Support</div><div onclick="openAboutModal()"><div class="ico" style="background:#22c55e;">ET</div>About</div><div onclick="openSettingModal()"><div class="ico" style="background:#64748b;">⚙️</div>Setting</div></div></div>`;
   }
 
   var miniPill = (activeRoomId && roomState && isRoomMinimized) ?

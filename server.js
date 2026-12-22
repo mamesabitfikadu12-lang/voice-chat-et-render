@@ -225,6 +225,18 @@ app.post("/api/recharge/submit", (req, res) => {
   res.json({ ok: true, msg: `Recharge order for ${Number(coins).toLocaleString()} Coins via ${method} submitted! Ref: ${txRef}` });
 });
 
+
+app.post("/api/game/sync-coins", (req, res) => {
+  const { uid, coins } = req.body || {};
+  const u = db.users[uid];
+  const val = Math.max(0, Math.floor(Number(coins || 0)));
+  if (!u || isNaN(val)) return res.json({ ok: false });
+  u.coins = val;
+  saveDB();
+  io.emit("balance_update", { uid, coins: u.coins, points: u.points, commissionVault: u.commissionVault || 0 });
+  res.json({ ok: true, coins: u.coins });
+});
+
 app.post("/api/coins/transfer", (req, res) => {
   const { fromUid, toUid, amount } = req.body || {};
   const amt = Number(amount || 0);
@@ -266,7 +278,10 @@ app.post("/api/points/action", (req, res) => {
     return res.json({ ok: true, user: u, msg: `Exchanged ${pts.toLocaleString()} Points into +${coinsAdded.toLocaleString()} Coins!` });
   }
   if (mode === "transfer") {
-    if (!toUid || !db.users[toUid]) return res.json({ ok: false, msg: "Target User ID not found." });
+    if (!toUid) return res.json({ ok: false, msg: "Please enter recipient User ID." });
+    if (!db.users[toUid]) {
+      db.users[toUid] = { uid: toUid, name: "Member_" + toUid.slice(-4), coins: 0, points: 0, frozenPoints: 0, commissionVault: 0, vip: 1, vipExpire: 0, role: "user", bag: [], equippedFrame: "", equippedTheme: "", badges: [], following: [], followers: [], loan: 0, tasks: {}, lastTaskReset: Date.now(), stats: { roomMins: 0, micMins: 0, giftsSent: 0, giftsRecv: 0, gamesPlayed: 0, recharged: 0 } };
+    }
     u.points -= pts;
     db.users[toUid].points += netPts;
     saveDB();
