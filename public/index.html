@@ -541,7 +541,20 @@ function render() {
   root.innerHTML = body + miniPill + '<div class="nav"><div class="nav-i ' + (tab==='room'?'act':'') + '" onclick="setTab(\'room\')"><span style="font-size:18px;">🎙️</span><br>Room</div><div class="nav-i ' + (tab==='moment'?'act':'') + '" onclick="setTab(\'moment\')"><span style="font-size:18px;">🪐</span><br>Moment</div><div class="nav-i ' + (tab==='message'?'act':'') + '" onclick="setTab(\'message\')"><span style="font-size:18px;">🔔</span><br>Message</div><div class="nav-i ' + (tab==='me'?'act':'') + '" onclick="setTab(\'me\')"><span style="font-size:18px;">👤</span><br>Me</div></div>';
 }
 function setTab(t) { tab = t; navHistory.push(t); render(); }
-function joinRoom(id) { activeRoomId = id; isRoomMinimized = false; mySeat = 1; socket.emit("join_room", { roomId: id, user: user }); socket.emit("take_seat", { roomId: id, seatNum: 1, user: user }); startZego(id); }
+function joinRoom(id) {
+  activeRoomId = id;
+  isRoomMinimized = false;
+  mySeat = 1;
+  var found = roomList.find(function(x) { return x.id === id; });
+  if (!roomState || roomState.id !== id) {
+    roomState = found ? { id: found.id, name: found.name, host: found.host, tag: found.tag, seats: {} } : { id: id, name: user.name + "'s Live Room", host: user.name, tag: "PARTY", seats: {} };
+  }
+  roomState.seats[1] = { uid: user.uid, name: user.name, gifts: 0 };
+  render();
+  socket.emit("join_room", { roomId: id, user: user });
+  socket.emit("take_seat", { roomId: id, seatNum: 1, user: user });
+  startZego(id);
+}
 function minimizeRoom() { isRoomMinimized = true; render(); }
 function restoreRoom() { isRoomMinimized = false; render(); }
 function exitRoom() { stopMic(); if (activeRoomId) socket.emit("take_seat", { roomId: activeRoomId, seatNum: 0, user: user }); activeRoomId = null; isRoomMinimized = false; roomState = null; mySeat = 0; render(); }
