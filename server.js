@@ -21,7 +21,7 @@ function loadDB() {
     users: {
       "1005167": {
         uid: "1005167", name: "Mohammedsabit", coins: 595999753, points: 16813.744, frozenPoints: 0,
-        commissionVault: 0, vip: 5, wealthLv: 59, vipExpire: Date.now() + 30 * 86400000, role: "owner",
+        commissionVault: 0, vip: 1, wealthLv: 59, vipExpire: Date.now() + 30 * 86400000, role: "owner",
         agencyName: "Mosabit Family", agencyId: "3712956", whatsapp: "+251919108311", telegram: "@0919108311",
         bag: [
           { name: "Golden Crown Frame", type: "Frame", expire: Date.now() + 30 * 86400000 },
@@ -34,7 +34,7 @@ function loadDB() {
       },
       "1502782": {
         uid: "1502782", name: "Admin_ET", coins: 595999753, points: 5000, frozenPoints: 0,
-        commissionVault: 0, vip: 5, wealthLv: 45, vipExpire: Date.now() + 30 * 86400000, role: "owner",
+        commissionVault: 0, vip: 1, wealthLv: 45, vipExpire: Date.now() + 30 * 86400000, role: "owner",
         agencyName: "Ethio VIP Agency", agencyId: "3712957", whatsapp: "+251919108311", telegram: "@0919108311",
         bag: [], equippedFrame: "", following: ["1005167"], followers: ["1005167"],
         loan: 0, tasks: {}, lastTaskReset: Date.now(), sellerHistory: [], pointHistory: []
