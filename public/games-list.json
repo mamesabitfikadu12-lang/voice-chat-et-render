@@ -2,5 +2,61 @@
   {
     "name": "Money Wheel",
     "url": "/games/CASINO_BUNDLE/Money-Wheel/Main/index.html"
+  },
+  {
+    "name": "Rps",
+    "url": "/games/rps/index.html"
+  },
+  {
+    "name": "Astrodice 3D",
+    "url": "/games/Astrodice_3D/Main/index.html"
+  },
+  {
+    "name": "Balloon Crash",
+    "url": "/games/Balloon-Crash/Main/index.html"
+  },
+  {
+    "name": "Chicken Road",
+    "url": "/games/Chicken-Road/Main/index.html"
+  },
+  {
+    "name": "Fx Casino",
+    "url": "/games/FX_Casino/Main/index.html"
+  },
+  {
+    "name": "Jungle Crash",
+    "url": "/games/Jungle_Crash/Main/index.html"
+  },
+  {
+    "name": "Lucky Card",
+    "url": "/games/Lucky_Card/Main/index.html"
+  },
+  {
+    "name": "Orbit Crash",
+    "url": "/games/Orbit-Crash/Main/index.html"
+  },
+  {
+    "name": "Royal Step Casino",
+    "url": "/games/Royal-step-Casino/Main/index.html"
+  },
+  {
+    "name": "Royal Under Over7",
+    "url": "/games/Royal_Under_Over7/Main/index.html"
+  },
+  {
+    "name": "Chick Thimble",
+    "url": "/games/chick-thimble/Main/index.html"
+  },
+  {
+    "name": "Mini Rullet",
+    "url": "/games/mini-rullet/Main/index.html"
+  },
+  {
+    "name": "Plinko",
+    "url": "/games/plinko/Main/index.html"
+  },
+  {
+    "name": "Stairway To Wealth",
+    "url": "/games/stairway-to-wealth/Main/index.html"
   }
 ]

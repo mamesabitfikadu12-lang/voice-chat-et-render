@@ -565,15 +565,21 @@ function buyVip(level, cost) {
   fetch("/api/vip/buy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, level: level, cost: cost }) })
     .then(function(r) { return r.json(); }).then(function(d) { if (d.ok) { user = d.user; alert(d.msg); closeModal(); render(); } else alert(d.msg); });
 }
-function openStore() {
-  var items = [
-    { name: "Star of Fortune Frame", cat: "Frame", cost: 30000, icon: "🌟" },
-    { name: "Shark Moto Entry", cat: "Entry", cost: 300000, icon: "🦈" },
-    { name: "Dragon-Kirin Gold Car", cat: "Entry", cost: 450000, icon: "🏎️" },
-    { name: "DreamyNest Theme", cat: "Theme", cost: 5000, icon: "🌅" }
+async function openStore() {
+  var dynAssets = [];
+  try { var r = await fetch("/assets-list.json"); dynAssets = await r.json(); } catch (e) {}
+  var baseItems = [
+    { name: "Star of Fortune Frame", cat: "Frame", cost: 30000, icon: "🌟", img: "" },
+    { name: "Shark Moto Entry", cat: "Entry", cost: 300000, icon: "🦈", img: "" },
+    { name: "Dragon-Kirin Gold Car", cat: "Entry", cost: 450000, icon: "🏎️", img: "" },
+    { name: "DreamyNest Theme", cat: "Theme", cost: 5000, icon: "🌅", img: "" }
   ];
-  openModal("VIP Store (30 Days)", items.map(function(it) {
-    return '<div class="acc-box" style="display:flex;justify-content:space-between;align-items:center;"><div><span style="font-size:20px;">' + it.icon + '</span> <b>' + it.name + '</b><div style="font-size:11px;color:#ea580c;">' + it.cost.toLocaleString() + ' Coins (30d)</div></div><button onclick="buyItem(\'' + it.name + '\',\'' + it.cat + '\',' + it.cost + ')" class="btn" style="padding:7px 12px;">Buy</button></div>';
+  dynAssets.filter(function(a) { return a.name.length > 2 && !a.name[0].isdigit(); }).slice(0, 30).forEach(function(a, idx) {
+    baseItems.push({ name: a.name, cat: "VIP Asset", cost: 10000 + (idx * 2500), icon: "✨", img: a.url });
+  });
+  openModal("VIP Store (" + baseItems.length + " Items)", baseItems.map(function(it) {
+    var media = it.img ? '<img src="' + it.img + '" style="width:36px;height:36px;border-radius:8px;object-fit:contain;background:#0f172a;padding:2px;margin-right:8px;">' : '<span style="font-size:22px;margin-right:8px;">' + it.icon + '</span>';
+    return '<div class="acc-box" style="display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;">' + media + '<div><b>' + it.name + '</b><div style="font-size:11px;color:#ea580c;">' + it.cost.toLocaleString() + ' Coins (30d)</div></div></div><button onclick="buyItem(\'' + it.name.replace(/'/g,"") + '\',\'' + it.cat + '\',' + it.cost + ')" class="btn" style="padding:7px 12px;">Buy</button></div>';
   }).join(""));
 }
 function buyItem(item, category, cost) {

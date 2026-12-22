@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Royal Steps Casino - Complete documentation for HTML5 casino-style climbing game">
+    <title>Royal Steps Casino Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c10;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: #e2e8f0;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: #0f1117;
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            border: 1px solid #2d2f3a;
+        }
+
+        /* header */
+        .doc-header {
+            background: linear-gradient(135deg, #11131f 0%, #0b0d15 100%);
+            padding: 2.5rem 2rem;
+            border-bottom: 2px solid #7c3aed;
+            text-align: center;
+        }
+
+        .doc-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #c084fc, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #1e1b2e;
+            padding: 0.25rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #c084fc;
+            border: 1px solid #3b2c5e;
+            margin-top: 0.5rem;
+        }
+
+        /* content */
+        .doc-content {
+            padding: 2rem 2rem 3rem;
+        }
+
+        /* headings */
+        h1 {
+            font-size: 2rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            border-left: 5px solid #a855f7;
+            padding-left: 1rem;
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            border-bottom: 2px solid #2d3748;
+            padding-bottom: 0.5rem;
+            color: #f1f5f9;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        h4 {
+            font-size: 1.1rem;
+            margin-top: 1.2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #a0aec0;
+        }
+
+        /* paragraphs and lists */
+        p {
+            margin-bottom: 1rem;
+            color: #e2e8f0;
+        }
+
+        ul, ol {
+            margin: 1rem 0 1rem 1.8rem;
+        }
+
+        li {
+            margin-bottom: 0.4rem;
+        }
+
+        /* code blocks */
+        pre, code:not([class]) {
+            background: #0a0c12;
+            padding: 0.2rem 0.4rem;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+
+        pre {
+            padding: 1rem;
+            overflow-x: auto;
+            border-left: 4px solid #a855f7;
+            margin: 1.2rem 0;
+            background: #080b10;
+            border-radius: 12px;
+        }
+
+        code {
+            background: #1a1e2a;
+            border-radius: 6px;
+            padding: 0.2rem 0.4rem;
+            font-size: 0.85rem;
+        }
+
+        /* tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: #11141c;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #1e1f2c;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #c084fc;
+            border-bottom: 1px solid #2d2f3a;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #232530;
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* not applicable highlight */
+        .not-applicable {
+            background: #1e1a2b;
+            border-left: 4px solid #f97316;
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            font-style: italic;
+            color: #facc15;
+            margin: 1rem 0;
+        }
+
+        .highlight-na {
+            background: #2a1f2c;
+            display: inline-block;
+            padding: 0.1rem 0.4rem;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        /* section cards and spacing */
+        section {
+            margin-bottom: 2rem;
+        }
+
+        hr {
+            margin: 2rem 0;
+            border: none;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #7c3aed, transparent);
+        }
+
+        .footer-note {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            text-align: center;
+            border-top: 1px solid #262836;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        @media (max-width: 680px) {
+            .doc-content {
+                padding: 1.2rem;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+            h2 {
+                font-size: 1.3rem;
+            }
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+            th, td {
+                display: block;
+                width: 100%;
+            }
+            th {
+                background: #1f2230;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="doc-header">
+        <h1>🎲 Royal Steps Casino</h1>
+        <div class="badge">Complete Documentation • CodeCanyon • v1.0.0</div>
+        <p style="margin-top: 0.75rem; opacity: 0.8;">High‑stakes climbing game | 3D WebGL | Provably Fair</p>
+    </div>
+    <div class="doc-content">
+        
+        <!-- 1. Product Overview -->
+        <section>
+            <h2>1. Product Overview</h2>
+            <p><strong>Name:</strong> Royal Steps Casino<br>
+            <strong>Version:</strong> 1.0.0<br>
+            <strong>Type:</strong> HTML5 Casino‑Style Clicker/Crash Game<br>
+            <strong>Author:</strong> ImpressDev</p>
+            <p><strong>Description:</strong> Royal Steps Casino is a high‑stakes climbing game that combines risk management with exponential multiplier mechanics. Players place bets, then click "Climb" to ascend a staircase. Each successful step increases the multiplier, while each step carries a calculated risk of falling. Players can "Collect" winnings at any time to secure their payout. The game features 3D visual effects, WebGL rendering, and provably fair game mechanics.</p>
+            <p><strong>Target Users:</strong> Casino game enthusiasts, Browser game developers, Content creators, Educational institutions.</p>
+            <p><strong>Use Cases:</strong> Entertainment websites, Casino affiliate marketing, Gaming communities, Probability theory demonstrations, Client projects.</p>
+            <p><strong>Platform Compatibility:</strong> Desktop (Chrome, Firefox, Safari, Edge), Mobile (iOS Safari, Chrome for Android), Progressive Web Apps, Embedded web views.</p>
+        </section>
+
+        <!-- 2. Key Features -->
+        <section>
+            <h2>2. Key Features</h2>
+            <ul>
+                <li><strong>Gameplay Mechanics:</strong> Exponential multiplier (1.15^step), provably fair RNG (crypto.getRandomValues), 4% house edge, cash‑out any time.</li>
+                <li><strong>3D Visual Effects:</strong> WebGL Three.js scene, animated RobotExpressive model, procedural stair glow, particle systems, shard explosion, dynamic camera.</li>
+                <li><strong>Audio System:</strong> Web Audio API, procedural SFX (jump, land, win, crash), mute toggle with visual indicator.</li>
+                <li><strong>User Interface:</strong> Responsive glass‑morphism design, real‑time balance, bet controls (min/half/double/max), history sidebar/modal, localStorage persistence.</li>
+                <li><strong>Performance:</strong> Loading screen, object disposal, WebGL context recovery, requestAnimationFrame loop.</li>
+                <li><strong>Customization:</strong> Bet limits ($1–$30), CSS variables for themes, modifiable multiplier formula, adjustable house edge.</li>
+            </ul>
+        </section>
+
+        <!-- 3. Demo & Preview -->
+        <section>
+            <h2>3. Demo & Preview</h2>
+            <p><strong>Testing the Game:</strong> Splash screen → 3D character wave → "Enter Casino" → betting panel → "Deal Hand" → "Climb" steps → multiplier grows → "Collect" to secure winnings. Crash results in loss and visual shatter effect.</p>
+            <p><strong>Expected Behavior:</strong> Starting balance $1,000. Bet $1–$30. Multiplier progression: 1.00x, 1.15x, 1.32x, 1.52x… Crash probability rises each step. History records all wins/losses. “Reset Balance” button restores $1,000.</p>
+            <p><strong>Edge Cases:</strong> Bet > wallet shows warning; insufficient funds disables start; game state resets after crash/cashout automatically.</p>
+        </section>
+
+        <!-- 4. Folder & File Structure -->
+        <section>
+            <h2>4. Folder & File Structure</h2>
+            <pre>
+royal-steps-casino/
+├── index.html              # Main entry point, DOM elements
+├── css/
+│   └── style.css          # All styling, animations, glass effects
+├── js/
+│   ├── main.js            # App entry, loading sequence, WebGL fallback
+│   ├── game.js            # Core logic, AudioService, RNG, Storage
+│   ├── scene.js           # Three.js 3D scene, animations, particles
+│   ├── ui.js              # UI events, DOM updates, modals
+│   └── character.js       # Splash screen 3D character animation
+└── license.txt            # Envato CodeCanyon license terms
+            </pre>
+            <p><strong>Key files:</strong> <code>game.js</code> (game state & RNG), <code>scene.js</code> (WebGL rendering), <code>ui.js</code> (interface coordination).</p>
+        </section>
+
+        <!-- 5. Installation Guide -->
+        <section>
+            <h2>5. Installation Guide</h2>
+            <p><strong>Requirements:</strong> Modern browser with WebGL, local web server recommended.</p>
+            <p><strong>Local Setup (no server):</strong> Open <code>index.html</code> directly (some browsers may restrict localStorage/file protocol). For best experience:</p>
+            <ul>
+                <li>Python: <code>python -m http.server 8000</code></li>
+                <li>Node: <code>npx http-server</code></li>
+                <li>VS Code Live Server extension</li>
+            </ul>
+            <p><strong>Server Deployment:</strong> Upload all files to your web server (FTP), ensure read permissions (644 for files, 755 for folders). No build step required; all libraries are CDN-based (Tailwind, Three.js, GSAP).</p>
+            <p><strong>Running:</strong> Navigate to URL → splash screen → "Enter Casino". Game data persists in localStorage.</p>
+        </section>
+
+        <!-- 6. Configuration & Customization -->
+        <section>
+            <h2>6. Configuration & Customization</h2>
+            <h3>Game Parameters (game.js)</h3>
+            <ul>
+                <li><strong>House Edge:</strong> <code>RNGService.calculateOutcome()</code> → default 0.04 (4%)</li>
+                <li><strong>Bet Limits:</strong> <code>GameCore.setBet()</code> → min 1, max 30</li>
+                <li><strong>Multiplier Progression:</strong> <code>RNGService.getNextMultiplier()</code> → <code>Math.pow(1.15, step)</code></li>
+                <li><strong>Initial Balance:</strong> 1000 (modify <code>GameCore.wallet</code>)</li>
+            </ul>
+            <h3>Visual Customization (style.css)</h3>
+            <pre>:root {
+    --color-accent: #7e22ce;
+    --glass-bg: rgba(2, 6, 23, 0.8);
+    --glass-blur: blur(20px);
+}</pre>
+            <h3>3D Scene (scene.js)</h3>
+            <ul><li>Character scale: <code>character.scale.set(0.3,0.3,0.3)</code></li><li>Camera position: <code>camera.position.set(6,7,8)</code></li><li>Replace model URL in <code>loadCharacter()</code> for custom GLTF.</li></ul>
+            <h3>Audio Customization (AudioService)</h3>
+            <p>Modify frequencies/durations in <code>playTone()</code> or <code>playJump()</code> methods.</p>
+            <div class="not-applicable"><strong>ℹ️ Environment Variables:</strong> Not applicable — no server-side dependencies.</div>
+        </section>
+
+        <!-- 7. Code Architecture & Logic -->
+        <section>
+            <h2>7. Code Architecture & Logic</h2>
+            <p><strong>High-Level Flow:</strong> <code>main.js</code> initializes modules → <code>GameCore</code> (state, bet, RNG) ↔ <code>UIManager</code> (UI updates) ↔ <code>SceneManager</code> (3D animations).</p>
+            <p><strong>State Machine:</strong> IDLE → PLAYING (startGame) → JUMPING (handleJump) → PLAYING (success) or CRASHED (crash) → CASHOUT (cashout) → reset to IDLE.</p>
+            <p><strong>Randomness:</strong> <code>RNGService.getSecureRandom()</code> uses <code>crypto.getRandomValues</code>; outcome probability = (currentMultiplier * (1 - houseEdge)) / nextMultiplier.</p>
+            <p><strong>Data Persistence:</strong> localStorage keys: <code>royal_wallet</code>, <code>royal_history</code>. Loaded on startup.</p>
+            <p><strong>Key Classes:</strong> <code>GameCore</code> (game logic), <code>AudioService</code> (Web Audio), <code>SceneManager</code> (Three.js), <code>UIManager</code> (event handlers).</p>
+        </section>
+
+        <!-- 8. Performance & Optimization -->
+        <section>
+            <h2>8. Performance & Optimization</h2>
+            <ul>
+                <li><strong>Frame Rate:</strong> 60 FPS target with <code>requestAnimationFrame</code>.</li>
+                <li><strong>Memory Management:</strong> <code>disposeObject()</code> cleans geometries/materials; stairs/shards limited to last 10 stairs; particle lifespan auto-removal.</li>
+                <li><strong>Optimizations:</strong> Shadow map resolution (2048), fog for distant objects, pixel ratio capped at 2, recycling geometries.</li>
+                <li><strong>Loading:</strong> Preconnect to CDNs, loading screen with cycling messages, Three.js LoadingManager.</li>
+                <li><strong>Production Tips:</strong> Minify CSS/JS, self-host libraries for fewer requests, compress custom models.</li>
+            </ul>
+        </section>
+
+        <!-- 9. Compatibility & Requirements -->
+        <section>
+            <h2>9. Compatibility & Requirements</h2>
+            <table>
+                <thead><tr><th>Browser</th><th>Min Version</th><th>WebGL</th></tr></thead>
+                <tbody>
+                    <tr><td>Chrome</td><td>56+</td><td>Yes</td></tr>
+                    <tr><td>Firefox</td><td>52+</td><td>Yes</td></tr>
+                    <tr><td>Safari</td><td>11+ (iOS 12+)</td><td>Yes</td></tr>
+                    <tr><td>Edge</td><td>79+</td><td>Yes</td></tr>
+                </tbody>
+            </table>
+            <p><strong>System Requirements:</strong> Dual-core 2GHz, 2GB RAM, WebGL GPU with hardware acceleration. Touch devices fully supported.</p>
+            <p><strong>Limitations:</strong> WebGL must be enabled; ad blockers may affect CDN resources; audio requires user interaction first (autoplay policies).</p>
+        </section>
+
+        <!-- 10. Common Issues & Troubleshooting -->
+        <section>
+            <h2>10. Common Issues & Troubleshooting</h2>
+            <ul>
+                <li><strong>Black screen / WebGL error:</strong> Update browser, enable hardware acceleration, retry button.</li>
+                <li><strong>Audio not playing:</strong> Click anywhere on page to initialize AudioContext (user gesture required).</li>
+                <li><strong>Balance resets after refresh:</strong> Disable private/incognito mode; check browser doesn’t clear localStorage.</li>
+                <li><strong>Lag/performance:</strong> Close other tabs, reduce shadow map resolution in <code>scene.js</code> if needed.</li>
+                <li><strong>Character invisible:</strong> Model loading CORS/network error → fallback cube appears; check console.</li>
+                <li><strong>Bet input issues:</strong> Use values between 1 and 30, ensure no decimals beyond two places.</li>
+            </ul>
+            <p><strong>FAQs:</strong> Q: Can I change house edge? A: Yes, modify HOUSE_EDGE constant in game.js. Q: Is game provably fair? A: Yes, uses crypto.getRandomValues. Q: How to reset game? A: Clear localStorage or click reset balance button.</p>
+        </section>
+
+        <!-- 11. Security & Best Practices -->
+        <section>
+            <h2>11. Security & Best Practices</h2>
+            <ul>
+                <li><strong>Input Validation:</strong> Bet sanitized, wallet check before deduction, min/max enforced.</li>
+                <li><strong>Anti-Tampering:</strong> Client-side only — not suitable for real-money without server validation.</li>
+                <li><strong>RNG:</strong> Cryptographically secure via <code>crypto.getRandomValues</code>, fallback with warning.</li>
+                <li><strong>Deployment Best Practices:</strong> Use HTTPS, add CSP headers, avoid exposing sensitive logic, keep libraries updated.</li>
+                <li><strong>Ethical:</strong> Intended for entertainment/educational use; house edge displayed in rules modal.</li>
+            </ul>
+        </section>
+
+        <!-- 12. Update & Maintenance -->
+        <section>
+            <h2>12. Update & Maintenance</h2>
+            <p><strong>Safe Update:</strong> Backup custom modifications, compare new version with diff tools, preserve your bet limits/color overrides. Overwrite core files if unchanged. Test after update.</p>
+            <p><strong>Versioning:</strong> Current 1.0.0. Maintain changelog for custom tweaks.</p>
+            <p><strong>Maintenance Tasks:</strong> Update CDN URLs if libraries become deprecated; monitor WebGL deprecation; review localStorage quota.</p>
+        </section>
+
+        <!-- 13. License & Usage -->
+        <section>
+            <h2>13. License & Usage</h2>
+            <p>This product follows Envato CodeCanyon license: Regular License (single end product free for users) or Extended License (commercial/paid access).</p>
+            <p><strong>Allowed:</strong> Modify and integrate, use in client projects, embed, customize appearance.</p>
+            <p><strong>Disallowed:</strong> Resell source code, share publicly, use in multiple projects with one license, remove copyright notices, illegal gambling operations.</p>
+            <p><strong>Third-party credits:</strong> Three.js (MIT), Tailwind (MIT), GSAP (commercial via CDN), Phosphor Icons (MIT), RobotExpressive model (Three.js examples).</p>
+            <p>Full terms: <a href="https://codecanyon.net/licenses" target="_blank" style="color:#a855f7;">https://codecanyon.net/licenses</a></p>
+        </section>
+
+        <!-- 14. Support -->
+        <section>
+            <h2>14. Support</h2>
+            <p><strong>How to Request Help:</strong> Email <strong>khondokarragib@gmail.com</strong> with license code, browser/OS details, steps to reproduce, console errors, and screenshots.</p>
+            <p><strong>Response Time:</strong> 24–48 hours business days.</p>
+            <p><strong>Support Includes:</strong> Installation assistance, bug fixes for unmodified code, compatibility guidance.</p>
+            <p><strong>Not Covered:</strong> Custom development, third-party libraries, hosting/server config, modifications.</p>
+            <p><strong>Before Contacting:</strong> Read documentation, test incognito, disable extensions, verify WebGL and CDN access.</p>
+            <p><strong>Professional Policy:</strong> Provide license proof, be respectful, allow reasonable time.</p>
+        </section>
+
+        <hr>
+        <div class="footer-note">
+            Royal Steps Casino Documentation — Version 1.0 | ImpressDev | Built for CodeCanyon<br>
+            All product details and specifications reflect the source code provided.
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Royal Under-Over 7 | Grand Casino</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind Play CDN for layout and responsive sizing -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        cinzel: ['Cinzel', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Custom CSS styles, keyframes, and 3D dice physics overrides -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splashScreen" class="splash-screen">
+        <div class="absolute inset-0 casino-felt opacity-40"></div>
+        <div class="absolute inset-0" style="background: linear-gradient(to top, black, transparent, black);"></div>
+        <div class="relative flex flex-col items-center animate-in fade-in zoom-in" style="animation-duration: 1000ms;">
+            <!-- Logo -->
+            <div class="relative mb-8" style="animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;">
+                <div class="absolute inset-0" style="background: #f59e0b; filter: blur(3rem); opacity: 0.2;"></div>
+                <div class="relative" style="width: 8rem; height: 8rem; border-radius: 2rem; background: linear-gradient(to bottom right, #fde68a, #f59e0b, #78350f); padding: 2px; box-shadow: 0 0 50px rgba(245,158,11,0.3); transform: rotate(45deg); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                    <div class="w-full h-full" style="background: #020617; border-radius: 1.9rem; display: flex; align-items: center; justify-content: center;">
+                        <div style="transform: rotate(-45deg); display: flex; flex-direction: column; align-items: center;">
+                            <svg class="w-12 h-12 text-amber-500 mb-1" style="filter: drop-shadow(0 0 10px rgba(245,158,11,0.5));" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+                            <div class="flex gap-1"><div class="w-2 h-2 rounded-full bg-amber-500"></div><div class="w-2 h-2 rounded-full bg-amber-500"></div><div class="w-2 h-2 rounded-full bg-amber-500"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Title -->
+            <h1 class="text-4xl font-black text-center mb-2 font-cinzel gold-text" style="letter-spacing: 0.2em;">ROYAL</h1>
+            <div class="flex items-center gap-4 mb-4">
+                <div style="height: 2px; width: 3rem; background: linear-gradient(to right, transparent, #f59e0b);"></div>
+                <h2 class="text-xl font-bold text-amber-500 font-cinzel" style="letter-spacing: 0.4em;">UNDER-OVER 7</h2>
+                <div style="height: 2px; width: 3rem; background: linear-gradient(to left, transparent, #f59e0b);"></div>
+            </div>
+            <!-- Loading -->
+            <div class="mt-12 flex flex-col items-center gap-2">
+                <div class="w-48 h-1 rounded-full overflow-hidden relative splash-loading-bar" style="background: #0f172a;"></div>
+                <p class="text-xs text-amber-500 font-black uppercase" style="font-size: 0.625rem; opacity: 0.5; letter-spacing: 0.3em;">Loading Casino Floor...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Container -->
+    <div id="gameContainer" class="game-container">
+        <!-- Header -->
+        <header class="game-header">
+            <div class="header-controls">
+                <button id="rulesButton" class="header-button" title="How to Play">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </button>
+                <div style="width: 1px; height: 1rem; background: rgba(245, 158, 11, 0.1); margin: 0 0.125rem;"></div>
+                <button id="historyButton" class="header-button" title="History">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </button>
+            </div>
+            <!-- Balance -->
+            <button id="balanceButton" class="balance-button">
+                <svg class="text-amber-400 w-4 h-4" style="transition: transform 0.2s;" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"/></svg>
+                <span id="balanceDisplay" class="balance-display">1,000</span>
+                <svg class="text-amber-500 w-3 h-3 ml-1" style="opacity: 0.5;" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </button>
+        </header>
+
+        <!-- Main Game Area -->
+        <main class="game-main">
+            <div class="game-board casino-felt">
+                <!-- Status -->
+                <div id="statusMessage" class="status-message">PLACE YOUR BETS</div>
+                <!-- Dice -->
+                <div class="dice-area">
+                    <div class="dice-container"><div id="dice1" class="dice-cube"></div><div class="dice-shadow"></div></div>
+                    <div class="dice-container"><div id="dice2" class="dice-cube"></div><div class="dice-shadow"></div></div>
+                </div>
+                <!-- Betting Zone -->
+                <div id="bettingZone" class="betting-zone font-sans"></div>
+                <!-- Bet Sectors -->
+                <div class="bet-sectors">
+                    <button id="underButton" class="bet-button btn">
+                        <span class="bet-label">UNDER 7</span>
+                        <span class="bet-multiplier">x2.3</span>
+                    </button>
+                    <button id="equalButton" class="bet-button btn">
+                        <span class="bet-label">7 SEVEN</span>
+                        <span class="bet-multiplier">x5.8</span>
+                    </button>
+                    <button id="overButton" class="bet-button btn">
+                        <span class="bet-label">OVER 7</span>
+                        <span class="bet-multiplier">x2.3</span>
+                    </button>
+                </div>
+                <!-- Chip Selector -->
+                <div class="chip-selector">
+                    <button data-chip="5" class="chip-button chip-5 btn"><span class="chip-value">5</span></button>
+                    <button data-chip="10" class="chip-button chip-10 btn"><span class="chip-value">10</span></button>
+                    <button data-chip="25" class="chip-button chip-25 btn"><span class="chip-value">25</span></button>
+                    <button data-chip="50" class="chip-button chip-50 btn"><span class="chip-value">50</span></button>
+                    <button data-chip="100" class="chip-button chip-100 btn"><span class="chip-value">100</span></button>
+                </div>
+                <!-- Controls -->
+                <div class="game-controls">
+                    <button id="resetButton" class="control-button reset-button btn">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    </button>
+                    <div class="bet-display">
+                        <span class="bet-label-small">BET</span>
+                        <div id="betAmountDisplay" class="bet-amount bet-amount-display">0</div>
+                        <button id="clearBetButton" class="clear-bet-button btn">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </button>
+                    </div>
+                    <button id="rollButton" class="roll-button btn"><span>DEAL</span></button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- History Modal -->
+    <div id="historyModal" class="modal-overlay">
+        <div class="modal-content glass-panel zoom-in-95">
+            <div class="modal-header"><h2 class="modal-title">Game History</h2><button id="closeHistoryModal" class="modal-close"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></button></div>
+            <div id="historyContent" class="modal-body space-y-3 font-sans"></div>
+        </div>
+    </div>
+    <!-- Rules Modal -->
+    <div id="rulesModal" class="modal-overlay">
+        <div class="modal-content glass-panel zoom-in-95 font-sans">
+            <div class="modal-header"><h2 class="modal-title">How to Play</h2><button id="closeRulesModal" class="modal-close"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></button></div>
+            <div class="modal-body space-y-6">
+                <p class="text-sm">Royal Under-Over 7 is a fast-paced grand casino dice game. Place your bet on the outcome of a roll of two dice.</p>
+                <div class="space-y-3">
+                    <h3 style="color: #f59e0b; font-weight: 950; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.2rem;">Sectors & Payouts</h3>
+                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem;">
+                        <div class="p-3 bg-slate-900/60 rounded-xl border border-slate-800 text-center">
+                            <div style="font-size: 0.6rem; color: #64748b; font-weight: 900; text-transform: uppercase; margin-bottom: 0.25rem;">Under 7</div>
+                            <div style="font-size: 1.25rem; font-weight: 900; color: white;">x2.3</div>
+                        </div>
+                        <div class="p-3 bg-slate-900/60 rounded-xl border border-slate-800 text-center">
+                            <div style="font-size: 0.6rem; color: #64748b; font-weight: 900; text-transform: uppercase; margin-bottom: 0.25rem;">Over 7</div>
+                            <div style="font-size: 1.25rem; font-weight: 900; color: white;">x2.3</div>
+                        </div>
+                        <div class="p-3 bg-amber-500 rounded-xl border border-amber-500" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.4); grid-column: span 2; text-align: center;">
+                            <div style="font-size: 0.6rem; color: #f59e0b; font-weight: 900; text-transform: uppercase; margin-bottom: 0.25rem;">Lucky Seven</div>
+                            <div style="font-size: 1.35rem; font-weight: 900; color: #f59e0b;">x5.8</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="background: rgba(15, 23, 42, 0.5); padding: 1rem; border-radius: 1rem; border: 1px solid #1e293b;">
+                    <h3 style="color: #f59e0b; font-weight: 900; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.2rem; margin-bottom: 0.5rem;">Instructions</h3>
+                    <ul style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8rem; line-height: 1.4;">
+                        <li style="display: flex; gap: 0.5rem; align-items: flex-start;"><span style="color: #f59e0b; font-weight: 900;">1.</span> <span>Pick a winning sector (Under, Seven, or Over).</span></li>
+                        <li style="display: flex; gap: 0.5rem; align-items: flex-start;"><span style="color: #f59e0b; font-weight: 900;">2.</span> <span>Tap chips to build your wager amount.</span></li>
+                        <li style="display: flex; gap: 0.5rem; align-items: flex-start;"><span style="color: #f59e0b; font-weight: 900;">3.</span> <span>Hit 'DEAL' and watch the dice tumble!</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Balance Modal -->
+    <div id="balanceModal" class="modal-overlay">
+        <div class="modal-content glass-panel zoom-in-95 font-sans">
+            <div class="modal-header"><h2 class="modal-title">Bankroll Management</h2><button id="closeBalanceModal" class="modal-close"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></button></div>
+            <div class="modal-body space-y-6">
+                <div class="text-center" style="background: rgba(0, 0, 0, 0.4); padding: 1.25rem; border-radius: 1rem; border: 1px solid rgba(245, 158, 11, 0.2);">
+                    <div style="font-size: 0.65rem; color: #64748b; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.25rem;">Current Balance</div>
+                    <div id="modalBalanceDisplay" style="font-size: 1.875rem; font-weight: 900; color: white;">1,000 <span style="color: #f59e0b; font-size: 0.875rem;">EUR</span></div>
+                </div>
+                <div class="space-y-3">
+                    <h3 style="color: #f59e0b; font-weight: 900; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.2em;">Quick Refill</h3>
+                    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem;">
+                        <button data-refill="500" class="refill-button btn font-sans" style="background: #0f172a; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid #1e293b; color: white; font-weight: 900; font-size: 0.875rem; cursor: pointer;">+500</button>
+                        <button data-refill="1000" class="refill-button btn font-sans" style="background: #0f172a; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid #1e293b; color: white; font-weight: 900; font-size: 0.875rem; cursor: pointer;">+1000</button>
+                        <button data-refill="5000" class="refill-button btn font-sans" style="background: #0f172a; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid #1e293b; color: white; font-weight: 900; font-size: 0.875rem; cursor: pointer;">+5000</button>
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <h3 style="color: #f59e0b; font-weight: 900; text-transform: uppercase; font-size: 0.65rem; letter-spacing: 0.2em;">Custom Amount</h3>
+                    <div class="flex gap-2">
+                        <input id="customRefillInput" type="number" placeholder="0.00" style="flex: 1; background: rgba(0, 0, 0, 0.6); border: 1px solid #334155; border-radius: 0.75rem; padding: 0.75rem 1rem; color: white; font-weight: 700;">
+                        <button id="customRefillButton" class="btn font-sans" style="background: #d97706; padding: 0 1.5rem; border-radius: 0.75rem; color: #020617; font-weight: 900; font-size: 0.875rem; cursor: pointer;">ADD</button>
+                    </div>
+                </div>
+                <button id="resetBalanceButton" class="btn font-sans">
+                    <svg style="width: 0.75rem; height: 0.75rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>RESET BALANCE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Game Controllers -->
+    <script src="/js/game-state.js"></script>
+    <script src="/js/game-logic.js"></script>
+    <script src="/js/ui-controller.js"></script>
+</body>
+</html>

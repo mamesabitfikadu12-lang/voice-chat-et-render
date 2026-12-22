@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Plinko — Claymorphism</title>
+
+    <!-- ── Google Fonts ──────────────────────────────────────────────────── -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- ── Physics Engine (Matter.js) ───────────────────────────────── -->
+    <script src="js/matter.min.js"></script>
+
+    <!-- ── Stylesheets (modular) ────────────────────────────────────────── -->
+    <!-- Load order matters: base vars first, then component layers -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/controls.css">
+    <link rel="stylesheet" href="css/modals.css">
+</head>
+<body>
+
+    <!-- Root container — UI module injects all game HTML here -->
+    <div id="game-container"></div>
+
+    <!-- ── JavaScript Modules (dependency order) ────────────────────────── -->
+    <!--
+        Load order:
+          1. state.js   — global gameState object (no dependencies)
+          2. physics.js — Matter.js wrapper (reads gameState, writes to canvas)
+          3. logic.js   — game rules (depends on gameState + Physics + UI)
+          4. ui.js      — DOM layer (depends on all of the above)
+          5. main.js    — bootstraps everything on DOMContentLoaded
+    -->
+    <script src="js/state.js"></script>
+    <script src="js/physics.js"></script>
+    <script src="js/logic.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+
+</body>
+</html>

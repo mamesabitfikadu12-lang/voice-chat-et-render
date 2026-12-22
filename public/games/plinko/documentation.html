@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plinko — Claymorphism | Documentation</title>
+<style>
+  /* ── Reset & Base ───────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:          #f4f5fb;
+    --surface:     #ffffff;
+    --border:      #e4e6f0;
+    --primary:     #6c47ff;
+    --primary-lt:  #ede9ff;
+    --accent:      #ff3870;
+    --accent-lt:   #fff0f4;
+    --green:       #1baa72;
+    --green-lt:    #e8faf3;
+    --orange:      #f59e0b;
+    --orange-lt:   #fffbeb;
+    --text:        #1e1b3a;
+    --muted:       #6b6888;
+    --code-bg:     #f0f1f8;
+    --radius:      12px;
+    --radius-sm:   7px;
+    --shadow:      0 2px 16px rgba(46,43,100,0.08);
+    --shadow-md:   0 6px 30px rgba(46,43,100,0.11);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--bg);
+  }
+
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ── Layout ─────────────────────────────────────────────────────────── */
+  .page-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── Doc Header ─────────────────────────────────────────────────────── */
+  .doc-header {
+    background: linear-gradient(135deg, #6c47ff 0%, #b245ff 60%, #ff3870 100%);
+    border-radius: var(--radius);
+    padding: 44px 40px 40px;
+    color: #fff;
+    margin-bottom: 40px;
+    box-shadow: var(--shadow-md);
+  }
+  .doc-header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 20px;
+    padding: 3px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .doc-header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .doc-header p {
+    opacity: 0.88;
+    font-size: 1rem;
+    max-width: 560px;
+  }
+  .doc-header .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 24px;
+    font-size: 13px;
+    opacity: 0.85;
+  }
+  .doc-header .meta-row span { display: flex; align-items: center; gap: 6px; }
+
+  /* ── TOC ────────────────────────────────────────────────────────────── */
+  .toc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 40px;
+    box-shadow: var(--shadow);
+  }
+  .toc-card h2 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 6px 20px;
+    list-style: none;
+  }
+  .toc-grid li a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--muted);
+    padding: 4px 0;
+    transition: color .15s;
+  }
+  .toc-grid li a:hover { color: var(--primary); text-decoration: none; }
+  .toc-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--primary-lt);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* ── Section Cards ──────────────────────────────────────────────────── */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px 40px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 20px;
+  }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--primary);
+    background: var(--primary-lt);
+    border-radius: 20px;
+    padding: 4px 12px;
+    margin-bottom: 14px;
+  }
+
+  .section h2 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 20px;
+    line-height: 1.3;
+  }
+
+  .section h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 24px 0 10px;
+  }
+
+  .section p { color: var(--muted); margin-bottom: 14px; }
+  .section p:last-child { margin-bottom: 0; }
+
+  /* ── Lists ──────────────────────────────────────────────────────────── */
+  .doc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+  }
+  .doc-list li {
+    position: relative;
+    padding: 6px 0 6px 22px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .doc-list li:last-child { border-bottom: none; }
+  .doc-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--primary);
+    opacity: 0.55;
+  }
+  .doc-list li strong { color: var(--text); }
+
+  .ol-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+    counter-reset: step;
+  }
+  .ol-list li {
+    counter-increment: step;
+    position: relative;
+    padding: 10px 0 10px 46px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .ol-list li:last-child { border-bottom: none; }
+  .ol-list li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ol-list li strong { color: var(--text); }
+
+  /* ── Code Blocks ────────────────────────────────────────────────────── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    overflow-x: auto;
+    margin: 14px 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #3a3472;
+  }
+  code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 13px;
+    color: var(--primary);
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+  }
+
+  /* ── File Tree ──────────────────────────────────────────────────────── */
+  .file-tree {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 20px 24px;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 2;
+    color: #3a3472;
+    margin: 14px 0;
+  }
+  .tree-dir  { color: var(--primary); font-weight: 700; }
+  .tree-file { color: var(--muted); }
+  .tree-note { color: #a0a0c0; font-style: italic; margin-left: 4px; }
+
+  /* ── Callout Boxes ──────────────────────────────────────────────────── */
+  .callout {
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .callout-info    { background: var(--primary-lt); color: #3b2b9e; border-left: 3px solid var(--primary); }
+  .callout-warning { background: var(--orange-lt);  color: #7c4a00; border-left: 3px solid var(--orange);  }
+  .callout-success { background: var(--green-lt);   color: #0a5438; border-left: 3px solid var(--green);   }
+  .callout-danger  { background: var(--accent-lt);  color: #8b0026; border-left: 3px solid var(--accent);  }
+
+  /* ── Feature Grid ───────────────────────────────────────────────────── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .feature-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+  }
+  .feature-card .fc-title {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+  .feature-card .fc-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  /* ── Table ──────────────────────────────────────────────────────────── */
+  .doc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin: 14px 0;
+  }
+  .doc-table th {
+    background: var(--primary-lt);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+  }
+  .doc-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    vertical-align: top;
+  }
+  .doc-table tr:last-child td { border-bottom: none; }
+  .doc-table td strong { color: var(--text); }
+
+  /* ── FAQ ────────────────────────────────────────────────────────────── */
+  .faq-item { margin-bottom: 16px; }
+  .faq-q {
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 5px;
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .faq-q::before {
+    content: 'Q';
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .faq-a {
+    padding-left: 30px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+
+  /* ── Multiplier Table Visual ────────────────────────────────────────── */
+  .mlt-row { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0; }
+  .mlt-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .mlt-high   { background: #ffecef; color: #c20036; }
+  .mlt-mid    { background: #fff4e0; color: #9a5700; }
+  .mlt-normal { background: #f0edff; color: #5a3bbf; }
+  .mlt-low    { background: #e8faf3; color: #0a5438; }
+  .mlt-center { background: #f3f0ff; color: #6c47ff; }
+
+  /* ── Divider ────────────────────────────────────────────────────────── */
+  hr.section-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 28px 0;
+  }
+
+  /* ── Footer ─────────────────────────────────────────────────────────── */
+  .doc-footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding-top: 20px;
+  }
+  .doc-footer a { color: var(--primary); }
+
+  /* ── Responsive ─────────────────────────────────────────────────────── */
+  @media (max-width: 600px) {
+    .section { padding: 24px 20px; }
+    .doc-header { padding: 30px 22px; }
+    .doc-header h1 { font-size: 1.6rem; }
+    .toc-card { padding: 20px; }
+    .feature-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="doc-header">
+    <div class="badge">CodeCanyon Documentation</div>
+    <h1>Plinko — Claymorphism</h1>
+    <p>A fully browser-based Plinko casino game built with vanilla JavaScript, Matter.js physics, and a distinctive Claymorphism visual style.</p>
+    <div class="meta-row">
+      <span>&#9679; Version 1.0</span>
+      <span>&#9679; HTML5 / Vanilla JS</span>
+      <span>&#9679; No build tools required</span>
+      <span>&#9679; &copy;2026 ImpressDev</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       TABLE OF CONTENTS
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="toc-card">
+    <h2>Table of Contents</h2>
+    <ul class="toc-grid">
+      <li><a href="#s1"><span class="toc-num">1</span> Product Overview</a></li>
+      <li><a href="#s2"><span class="toc-num">2</span> Key Features</a></li>
+      <li><a href="#s3"><span class="toc-num">3</span> Demo &amp; Preview</a></li>
+      <li><a href="#s4"><span class="toc-num">4</span> Folder &amp; File Structure</a></li>
+      <li><a href="#s5"><span class="toc-num">5</span> Installation Guide</a></li>
+      <li><a href="#s6"><span class="toc-num">6</span> Configuration &amp; Customization</a></li>
+      <li><a href="#s7"><span class="toc-num">7</span> Code Architecture &amp; Logic</a></li>
+      <li><a href="#s8"><span class="toc-num">8</span> Performance &amp; Optimization</a></li>
+      <li><a href="#s9"><span class="toc-num">9</span> Compatibility &amp; Requirements</a></li>
+      <li><a href="#s10"><span class="toc-num">10</span> Troubleshooting &amp; FAQ</a></li>
+      <li><a href="#s11"><span class="toc-num">11</span> Security &amp; Best Practices</a></li>
+      <li><a href="#s12"><span class="toc-num">12</span> Update &amp; Maintenance</a></li>
+      <li><a href="#s13"><span class="toc-num">13</span> License &amp; Usage</a></li>
+      <li><a href="#s14"><span class="toc-num">14</span> Support Information</a></li>
+    </ul>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECTION 1 — PRODUCT OVERVIEW
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="s1">
+    <div class="section-label">01</div>
+    <h2>Product Overview</h2>
+
+    <p><strong>Plinko — Claymorphism</strong> is a complete, production-ready browser-based Plinko casino game. It is written entirely in vanilla JavaScript with zero framework dependencies and uses the <strong>Matter.js</strong> 2D rigid-body physics engine to simulate realistic ball movement through a triangular peg grid.</p>
+    <p>The visual design follows the <em>Claymorphism</em> aesthetic — soft, inflated shapes with layered inner highlights, pastel gradients, and deep drop shadows — rendered entirely via the HTML5 Canvas API and CSS custom properties. No external image assets are required for the core game rendering.</p>
+
+    <h3>Target Users</h3>
+    <ul class="doc-list">
+      <li>Web developers who want a polished, ready-to-integrate casino mini-game</li>
+      <li>Game portal owners adding a Plinko game to an existing platform</li>
+      <li>Agencies building entertainment or promotional web applications for clients</li>
+      <li>Independent developers learning physics-driven browser game architecture</li>
+      <li>Beginners who need a clean, well-documented single-file-friendly codebase</li>
+    </ul>
+
+    <h3>Use Cases</h3>
+    <ul class="doc-list">
+      <li>Social casino or free-to-play gaming websites</li>
+      <li>Promotional campaigns with a gamification mechanic</li>
+      <li>Educational demonstrations of browser physics simulation</li>
+      <li>Template starting point for custom casino game development</li>
+    </ul>
+
+    <h3>Platform Compatibility</h3>
+    <ul class="doc-list">
+      <li><strong>Platform:</strong> Any modern web browser — desktop and mobile</li>
+      <li><strong>Operating Systems:</strong> Windows, macOS, Linux, Android, iOS</li>
+      <li><strong>Delivery:</strong> Static HTML files — no server-side language required</li>
+      <li><strong>Hosting:</strong> Works on any static host, CDN, or shared hosting</li>
+    </ul>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECTION 2 — KEY FEATURES
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="s2">
+    <div class="section-label">02</div>
+    <h2>Key Features</h2>
+
+    <div class="feature-grid">
+
+      <div class="feature-card">
+        <div class="fc-title">Real Physics Simulation</div>
+        <div class="fc-desc">Powered by Matter.js with gravity, bounciness, friction, and air resistance. Each ball interacts authentically with the peg grid.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="fc-title">9 Row Configurations</div>
+        <div class="fc-desc">Players choose between 8 and 16 peg rows. More rows mean more deflections and wider, more varied multiplier distributions.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="fc-title">Three Risk Levels</div>
+        <div class="fc-desc">Low, Normal, and High risk modes each carry their own multiplier table — from stable, lower payouts to extreme high-variance outcomes.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="fc-title">House-Edge Probability Engine</div>
+        <div class="fc-desc">A weighted random slot resolver (exponential decay from centre) pre-determines each outcome before the ball is dropped, giving the house a controlled edge.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="fc-title">Slot-Steering Physics</div>
+        <div class="fc-desc">A progressive lateral force invisibly steers each ball toward its pre-resolved slot as it descends, keeping the visual result consistent with the predetermined outcome.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="fc-title">Auto-Play System</div>
+        <div class="fc-desc">Supports both infinite auto-play (toggle switch) and fixed-round sessions (5, 10, 20, 50, 100 rounds, or infinite). Auto-play stops automatically on insufficient balance.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="fc-title">Bet &amp; Balance Modals</div>
+        <div class="fc-desc">Full-featured modal dialogs for setting the bet amount (with quick-add presets) and resetting the play balance (with preset amounts: 500–50,000 BDT).</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="fc-title">Animated Splash Screen</div>
+        <div class="fc-desc">A smooth progress-bar loading screen plays on first load before the game interface is mounted, giving a polished first impression.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="fc-title">Web Audio Peg Sounds</div>
+        <div class="fc-desc">Sine-wave tick sounds (Web Audio API, no external audio files) play on every peg collision with randomised pitch for natural variety.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="fc-title">Claymorphism Canvas Renderer</div>
+        <div class="fc-desc">All game objects — pegs, balls, multiplier slots, the dropper — are drawn on an HTML5 Canvas with radial gradients, inner highlights, and soft drop shadows.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="fc-title">Responsive Layout</div>
+        <div class="fc-desc">The game container fills the viewport on mobile and presents as an elevated card on wider screens (500 px+), fully styled via CSS media queries.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="fc-title">Modular CSS Architecture</div>
+        <div class="fc-desc">Styles are split into four purpose-specific CSS files (base, header, controls, modals) making customization straightforward and targeted.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="fc-title">No Build Tools Required</div>
+        <div class="fc-desc">Drop the files on any web server or open locally. No npm, no bundlers, no compilation step needed.</div>
+      </div>
+
+      <div class="feature-card">
+        <div class="fc-title">Balance Cap &amp; Bet Limits</div>
+        <div class="fc-desc">Hard-coded minimum bet (20 BDT), maximum bet (10,000 BDT), and balance ceiling (50,000 BDT) prevent runaway edge cases in extended play sessions.</div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECTION 3 — DEMO & PREVIEW
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="s3">
+    <div class="section-label">03</div>
+    <h2>Demo &amp; Preview Information</h2>
+
+    <h3>Running the Demo Locally</h3>
+    <p>Because the game loads JavaScript modules from relative paths, opening <code>index.html</code> directly from the file system may trigger browser CORS restrictions on some browsers. The recommended method is to serve the files through a local HTTP server. See <a href="#s5">Section 5 — Installation</a> for instructions.</p>
+
+    <h3>Expected Startup Behaviour</h3>
+    <ol class="ol-list">
+      <li>The browser loads <code>index.html</code>. The animated splash screen appears with a "PLINKO" title and a filling progress bar.</li>
+      <li>After approximately 1.4 seconds the splash fades out and the main game UI is mounted.</li>
+      <li>The Matter.js physics engine initialises and the peg board renders on the canvas.</li>
+      <li>The game is immediately playable — the default state is 1,000 BDT balance, 20 BDT bet, 8 rows, Normal risk.</li>
+    </ol>
+
+    <h3>Player Interaction Flow</h3>
+    <ul class="doc-list">
+      <li>Tap or click the <strong>balance button</strong> (top-left) to open the Set Balance modal and add funds.</li>
+      <li>Tap the <strong>coin icon</strong> in the bet capsule to open the Bet Amount modal; enter a value or use quick-add buttons (+20, +50, +100, +500).</li>
+      <li>Use the <strong>risk buttons</strong> (high / regular / low) in the top-right to change the risk level; the multiplier slots on the canvas update immediately.</li>
+      <li>Use the <strong>row selector</strong> (8–16) to change peg depth; the board rebuilds instantly.</li>
+      <li>Press the central <strong>play button</strong> to drop a single ball.</li>
+      <li>Use the <strong>auto sync icon</strong> to open the rounds picker, or use the <strong>slide toggle</strong> for infinite auto-play.</li>
+      <li>A toast notification appears after every ball landing, showing the multiplier and win amount.</li>
+    </ul>
+
+    <h3>How-To-Play Modal</h3>
+    <p>Players can tap the <strong>"?" button</strong> in the top-left header to open the How-To-Play modal, which walks through the four steps: placing a bet, selecting rows and risk, dropping the ball, and using automation.</p>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECTION 4 — FOLDER & FILE STRUCTURE
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="s4">
+    <div class="section-label">04</div>
+    <h2>Folder &amp; File Structure</h2>
+
+    <div class="file-tree">
+<span class="tree-dir">plinko-claymorphism/</span><br>
+├── <span class="tree-file">index.html</span>         <span class="tree-note">— Entry point; loads all CSS and JS</span><br>
+├── <span class="tree-file">LICENSE.txt</span>        <span class="tree-note">— Envato CodeCanyon license terms</span><br>
+│<br>
+├── <span class="tree-dir">css/</span><br>
+│   ├── <span class="tree-file">base.css</span>       <span class="tree-note">— CSS custom properties, reset, body + container layout</span><br>
+│   ├── <span class="tree-file">header.css</span>     <span class="tree-note">— Top bar, balance button, risk selector styles</span><br>
+│   ├── <span class="tree-file">controls.css</span>   <span class="tree-note">— Bottom controls: bet capsule, play button, auto toggle</span><br>
+│   └── <span class="tree-file">modals.css</span>     <span class="tree-note">— Overlay, modal content, input, quick-select, how-to cards</span><br>
+│<br>
+└── <span class="tree-dir">js/</span><br>
+    ├── <span class="tree-file">matter.min.js</span>  <span class="tree-note">— Matter.js 2D physics engine (bundled, no CDN dependency)</span><br>
+    ├── <span class="tree-file">state.js</span>       <span class="tree-note">— Global gameState object (single source of truth)</span><br>
+    ├── <span class="tree-file">physics.js</span>     <span class="tree-note">— Physics engine wrapper, canvas renderer, probability engine</span><br>
+    ├── <span class="tree-file">logic.js</span>       <span class="tree-note">— Bet validation, win resolution, auto-play lifecycle</span><br>
+    ├── <span class="tree-file">ui.js</span>          <span class="tree-note">— DOM layer, splash screen, modals, event listeners</span><br>
+    └── <span class="tree-file">main.js</span>        <span class="tree-note">— Bootstrap: fires UI.init() on DOMContentLoaded</span>
+    </div>
+
+    <h3>File Descriptions</h3>
+    <table class="doc-table">
+      <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><strong>index.html</strong></td><td>Minimal shell — sets viewport, loads Google Fonts (Outfit), links CSS files, includes all JS modules in dependency order. Contains a single <code>&lt;div id="game-container"&gt;</code> into which the UI module injects all game HTML at runtime.</td></tr>
+        <tr><td><strong>css/base.css</strong></td><td>Defines all CSS custom properties (design tokens), global box-model reset, body gradient background, and the game container layout including the elevated card style on wider screens.</td></tr>
+        <tr><td><strong>css/header.css</strong></td><td>Styles the top navigation bar: "?" how-to button, balance display button with the "+" icon, and the three-button risk selector (high / regular / low).</td></tr>
+        <tr><td><strong>css/controls.css</strong></td><td>Styles all bottom-panel controls: the rows selector scrollable bar, the bet capsule, the circular play button, the auto-play sync icon button, and the slide toggle switch.</td></tr>
+        <tr><td><strong>css/modals.css</strong></td><td>Styles the full-screen overlay backdrop and all three modal types: Bet Amount, Set Balance (Refill), and How-To-Play. Includes quick-select grid, input field, and how-to step cards.</td></tr>
+        <tr><td><strong>js/matter.min.js</strong></td><td>The bundled, minified Matter.js library. Bundling it locally avoids CDN availability issues and network latency.</td></tr>
+        <tr><td><strong>js/state.js</strong></td><td>Declares the global <code>gameState</code> object. Every other module reads from and writes to this single object. No imports required — loaded first in the script chain.</td></tr>
+        <tr><td><strong>js/physics.js</strong></td><td>Largest module. Owns the Matter.js engine, the canvas renderer (drawn every frame via <code>requestAnimationFrame</code>), the multiplier table, the weighted random probability engine, peg grid construction, and Web Audio peg-hit sounds.</td></tr>
+        <tr><td><strong>js/logic.js</strong></td><td>Pure game-rules layer. Validates bets, deducts stakes, calls <code>Physics.dropBall()</code>, resolves win amounts, and manages the auto-play interval timer lifecycle.</td></tr>
+        <tr><td><strong>js/ui.js</strong></td><td>Manages all DOM interactions: injects the full game HTML scaffold, creates and removes modals dynamically, synchronises DOM elements with <code>gameState</code> via <code>updateUI()</code>, and handles all button/input event listeners.</td></tr>
+        <tr><td><strong>js/main.js</strong></td><td>Single-line bootstrap. Listens for <code>DOMContentLoaded</code> and calls <code>UI.init()</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECTION 5 — INSTALLATION GUIDE
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="s5">
+    <div class="section-label">05</div>
+    <h2>Installation Guide</h2>
+
+    <h3>Method A — Local Development Server (Recommended for Testing)</h3>
+    <ol class="ol-list">
+      <li><strong>Extract the archive.</strong> Unzip the downloaded package. You should see the folder structure described in Section 4.</li>
+      <li><strong>Choose a local server tool.</strong> Any of the following work: VS Code Live Server extension, Python's built-in HTTP server, or Node.js <code>http-server</code>.</li>
+      <li>
+        <strong>Start the server.</strong> Navigate to the project root in a terminal and run one of these commands:
+        <pre><code># Python 3
+python -m http.server 8080
+
+# Node.js (install once with: npm install -g http-server)
+http-server . -p 8080</code></pre>
+      </li>
+      <li><strong>Open in browser.</strong> Visit <code>http://localhost:8080</code>. The splash screen should appear within a second.</li>
+    </ol>
+
+    <h3>Method B — Web Hosting / Shared Hosting Upload</h3>
+    <ol class="ol-list">
+      <li><strong>Extract the archive</strong> on your local machine.</li>
+      <li><strong>Upload all files</strong> via FTP or your hosting control panel's file manager. Maintain the exact folder structure (<code>css/</code>, <code>js/</code>, <code>index.html</code>) in your chosen directory (e.g., <code>public_html/plinko/</code>).</li>
+      <li><strong>Verify paths.</strong> Confirm that <code>index.html</code> correctly resolves <code>css/base.css</code> and <code>js/state.js</code> etc. from the root of the uploaded folder.</li>
+      <li><strong>Access in browser.</strong> Open <code>https://yourdomain.com/plinko/</code> (or wherever you uploaded the files).</li>
+    </ol>
+
+    <h3>Method C — Embedding Inside an Existing Page (iframe)</h3>
+    <p>The game can be embedded in an existing website using an <code>&lt;iframe&gt;</code>:</p>
+    <pre><code>&lt;iframe
+  src="https://yourdomain.com/plinko/"
+  width="480"
+  height="700"
+  style="border:none; border-radius:20px;"
+  allowfullscreen&gt;
+&lt;/iframe&gt;</code></pre>
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;</span>
+      <span>No server-side language (PHP, Node, Python) is required. The project is 100% static. Any host that can serve <code>.html</code>, <code>.css</code>, and <code>.js</code> files will work, including GitHub Pages, Netlify, Vercel, and standard shared hosting.</span>
+    </div>
+
+    <h3>Required Tools</h3>
+    <ul class="doc-list">
+      <li>A modern web browser (Chrome 90+, Firefox 88+, Safari 14+, Edge 90+)</li>
+      <li>A text editor (VS Code, Sublime Text, or similar) for customization</li>
+      <li>A local HTTP server or web host for deployment — direct file:// access may trigger CORS warnings in some browsers</li>
+    </ul>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECTION 6 — CONFIGURATION & CUSTOMIZATION
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="s6">
+    <div class="section-label">06</div>
+    <h2>Configuration &amp; Customization</h2>
+
+    <h3>Changing Colors and Visual Theme</h3>
+    <p>Open <code>css/base.css</code>. All visual tokens are defined as CSS custom properties at the top of the file under <code>:root</code>:</p>
+    <pre><code>:root {
+    /* Page background gradient */
+    --bg-radial: radial-gradient(circle at 50% 25%, #ffeef2 0%, #e8eaff 50%, #ccd2ff 100%);
+
+    /* Card surface and text */
+    --clay-bg:         #fdfbff;
+    --clay-text-dark:  #3a3350;
+    --clay-text-muted: #8e87ad;
+
+    /* Claymorphism shadow presets */
+    --clay-inset: inset 3px 3px 8px rgba(121,110,187,0.28), inset -3px -3px 8px #ffffff;
+    --clay-out:   0 16px 36px rgba(46,43,84,0.08), ...;
+}</code></pre>
+    <p>Changing these values will update all UI elements that reference the tokens. No other files need to be edited for global colour changes.</p>
+
+    <h3>Changing the Font</h3>
+    <p>The game uses the <strong>Outfit</strong> typeface from Google Fonts. To substitute a different font:</p>
+    <ol class="ol-list">
+      <li>Replace the two <code>&lt;link&gt;</code> preconnect tags and the Google Fonts <code>&lt;link&gt;</code> in <code>index.html</code> with the font of your choice.</li>
+      <li>In <code>css/base.css</code>, change <code>font-family: 'Outfit', sans-serif;</code> to your new font name.</li>
+    </ol>
+
+    <h3>Adjusting Bet Limits and Balance Cap</h3>
+    <p>Open <code>js/logic.js</code>. Near the top of the <code>Logic</code> object, three constants control the financial guardrails:</p>
+    <pre><code>MIN_BET:  20,       // Minimum allowed stake
+MAX_BET:  10000,    // Maximum allowed stake
+MAX_BAL:  50000,    // Balance ceiling (prevents infinite accumulation)</code></pre>
+    <p>Change these numeric values to suit your use case.</p>
+
+    <h3>Adjusting Starting Balance and Bet</h3>
+    <p>Open <code>js/state.js</code> and edit the initial values of the <code>gameState</code> object:</p>
+    <pre><code>const gameState = {
+    balance:   1000.00,   // Starting wallet balance
+    betAmount:   20.00,   // Default bet on first load
+    riskLevel: 'normal',  // 'low' | 'normal' | 'high'
+    lines:           8,   // Default row count (8–16)
+    ...
+};</code></pre>
+
+    <h3>Changing the Currency Label</h3>
+    <p>The currency label "BDT" appears in several places. Search the project for the string <code>BDT</code> and replace it with your preferred currency code or symbol. Occurrences are in <code>js/logic.js</code> (notification strings) and <code>js/ui.js</code> (display templates).</p>
+
+    <h3>Editing Multiplier Values</h3>
+    <p>All payout multipliers are stored in the <code>Physics.MULTIPLIERS</code> object at the top of <code>js/physics.js</code>. The structure is <code>MULTIPLIERS[rows][riskLevel]</code> — an array of slot values, symmetrical from the edges to the centre:</p>
+    <pre><code>8: {
+    low:    [2.0, 1.5, 1.2, 1.0, 0.8, 1.0, 1.2, 1.5, 2.0],
+    normal: [6,   3,   1.7, 1.1, 0.5, 1.1, 1.7, 3,   6  ],
+    high:   [15,  6,   2,   0.7, 0.2, 0.7, 2,   6,   15 ]
+},</code></pre>
+    <p>Edit any value to change the payout for that slot. Ensure the array length always equals <code>rows + 1</code>.</p>
+
+    <h3>Adjusting Physics Parameters</h3>
+    <p>In <code>js/physics.js</code>, inside the <code>init()</code> method:</p>
+    <pre><code>this.engine.gravity.y = 1.45;   // Gravity strength (default 1.0 in Matter.js)</code></pre>
+    <p>Ball properties are set inside <code>dropBall()</code>:</p>
+    <pre><code>restitution: 0.35,   // Bounciness of the ball (0 = no bounce, 1 = fully elastic)
+friction:    0.02,   // Surface friction
+frictionAir: 0.045   // Air resistance (higher = slower fall)</code></pre>
+    <p>Peg bounciness is set in <code>resetBoard()</code>:</p>
+    <pre><code>restitution: 0.85,   // Peg bounce factor
+friction:    0.05</code></pre>
+
+    <h3>Changing the Auto-Play Interval</h3>
+    <p>In <code>js/logic.js</code>, the <code>_startAutoPlayInterval()</code> method uses a 500 ms tick:</p>
+    <pre><code>this.autoPlayInterval = setInterval(() => { ... }, 500);</code></pre>
+    <p>Reduce the value for faster auto-play, or increase it for slower drops.</p>
+
+    <h3>Customizing Modal Presets</h3>
+    <p>The quick-select preset amounts in the Set Balance modal are defined in <code>js/ui.js</code> inside <code>showRefillModal()</code>:</p>
+    <pre><code>[500, 1000, 2500, 5000, 10000, 50000].map(amt => ...)</code></pre>
+    <p>Replace the values in this array with your preferred preset amounts.</p>
+
+    <h3>Replacing the Splash Screen Title</h3>
+    <p>In <code>js/ui.js</code>, inside <code>showSplashScreen()</code>, change the text "PLINKO" in the <code>innerHTML</code> template string to your own game name.</p>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECTION 7 — CODE ARCHITECTURE & LOGIC OVERVIEW
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="s7">
+    <div class="section-label">07</div>
+    <h2>Code Architecture &amp; Logic Overview</h2>
+
+    <h3>Module Overview</h3>
+    <p>The project uses a flat, global-module pattern — each <code>.js</code> file declares a single named object on the window (<code>gameState</code>, <code>Physics</code>, <code>Logic</code>, <code>UI</code>). Modules communicate through direct property references on these objects, and all shared state flows through <code>gameState</code>. There is no module bundler, import/export syntax, or framework.</p>
+
+    <h3>Startup Sequence</h3>
+    <pre><code>main.js         → DOMContentLoaded fires
+UI.init()       → mounts the splash screen
+  ↓ 1.4 s
+UI.showMainGame()  → injects full game HTML, wires event listeners
+Physics.init()     → creates Matter.js engine, attaches collision events,
+                      calls resetBoard(), then startGameLoop()</code></pre>
+
+    <h3>State Management</h3>
+    <p>All mutable game data lives in the <code>gameState</code> object (declared in <code>state.js</code>). Every module reads and writes this object directly. After any state change, the module responsible calls <code>UI.updateUI()</code> to synchronise the DOM with the new state.</p>
+
+    <h3>Physics Engine</h3>
+    <p>The <code>Physics</code> module wraps Matter.js. It is responsible for:</p>
+    <ul class="doc-list">
+      <li><strong>Peg grid construction</strong> (<code>resetBoard()</code>) — builds a triangular arrangement of static circular bodies. Row <em>i</em> has <em>i + 3</em> pegs. Board geometry scales to fit the canvas.</li>
+      <li><strong>Ball spawning</strong> (<code>dropBall()</code>) — creates a dynamic circular body with a small random X offset, just above the grid.</li>
+      <li><strong>Slot pre-determination</strong> (<code>getPredeterminedSlot()</code>) — before the ball is even spawned, a target slot is chosen using an exponentially weighted probability distribution centred on the middle slot. This gives the house a long-term statistical edge.</li>
+      <li><strong>Steering force</strong> (inside <code>render()</code>) — as each ball descends, a small lateral velocity correction is applied each frame, proportional to the horizontal distance from the target slot and the ball's progress down the board. This keeps outcomes consistent with the pre-resolved slot without making the movement look unnatural.</li>
+      <li><strong>Collision detection and landing</strong> — when a ball's Y position crosses the multiplier-slot row, its actual horizontal position is snapped to the nearest slot index, the win is resolved through <code>Logic.handleWin()</code>, the slot is briefly highlighted, and the ball body is removed from the world.</li>
+      <li><strong>Canvas rendering</strong> — every frame, the canvas is cleared and all elements are repainted: background, pegs (with contact-highlight glow), multiplier slot pills, and each active ball (with drop shadow and specular highlight).</li>
+    </ul>
+
+    <h3>Game Logic Layer</h3>
+    <p>The <code>Logic</code> module is the rules enforcer. It does not touch the DOM or the physics world directly — it delegates upward to <code>UI</code> and downward to <code>Physics</code>:</p>
+    <ul class="doc-list">
+      <li><code>handlePlay()</code> — validates the current bet against limits, deducts the stake from <code>gameState.balance</code>, calls <code>Physics.dropBall()</code>.</li>
+      <li><code>handleWin()</code> — called by <code>Physics</code> after landing; calculates <code>originalBet × multiplier</code>, adds it to balance (capped at <code>MAX_BAL</code>), shows a toast notification.</li>
+      <li><code>toggleAutoPlay()</code> / <code>startAutoRounds()</code> — manage the <code>setInterval</code> that repeatedly calls <code>handlePlay()</code> at 500 ms intervals, counting down finite rounds or running indefinitely.</li>
+    </ul>
+
+    <h3>UI Layer</h3>
+    <p>The <code>UI</code> module owns all DOM work. It generates the game HTML as a template string and injects it once after the splash screen. All three modal dialogs are created dynamically (<code>document.createElement</code>) and removed on close. <code>updateUI()</code> is a single function that reads <code>gameState</code> and updates every relevant DOM element (balance display, bet display, active row/risk buttons, auto-play button states).</p>
+
+    <h3>Data Flow Summary</h3>
+    <pre><code>User clicks Play
+  → UI event listener
+    → Logic.handlePlay()
+      → gameState.balance -= betAmount
+      → Physics.dropBall(bet, targetSlot)
+        → Ball falls, steering force applied each frame
+        → Ball crosses slot row
+          → Logic.handleWin(bet, multiplier)
+            → gameState.balance += winAmount
+            → UI.showNotification()
+            → UI.updateUI()</code></pre>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECTION 8 — PERFORMANCE & OPTIMIZATION
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="s8">
+    <div class="section-label">08</div>
+    <h2>Performance &amp; Optimization Notes</h2>
+
+    <h3>Canvas Rendering</h3>
+    <ul class="doc-list">
+      <li>The canvas is fully repainted every frame via <code>requestAnimationFrame</code>. This is the standard approach for canvas-based games and is well-optimised in all modern browsers.</li>
+      <li>Each peg is drawn as a simple circle. The total number of peg bodies at 16 rows is 152 pegs — well within real-time render budgets.</li>
+      <li>Gradient objects (<code>createRadialGradient</code>, <code>createLinearGradient</code>) are created per-frame but are lightweight operations for the object counts involved.</li>
+    </ul>
+
+    <h3>Physics Engine</h3>
+    <ul class="doc-list">
+      <li>All peg bodies are <code>isStatic: true</code>, meaning they have no velocity and do not participate in the full constraint solver — this is a significant performance optimisation in Matter.js.</li>
+      <li>Balls use <code>collisionFilter: { group: -1 }</code>, which prevents ball-to-ball collision checks entirely. Multiple concurrent balls incur no additional collision pair overhead.</li>
+      <li>When a ball lands, its body is immediately removed from the world with <code>Matter.World.remove()</code>, keeping the active body count minimal.</li>
+    </ul>
+
+    <h3>DOM Updates</h3>
+    <ul class="doc-list">
+      <li><code>UI.updateUI()</code> performs targeted property updates (e.g., <code>textContent</code>, <code>className</code>) rather than rebuilding large DOM subtrees, preventing layout thrash.</li>
+      <li>Modals are created and destroyed on demand using <code>createElement</code> / <code>remove()</code> rather than being kept hidden in the DOM at all times.</li>
+    </ul>
+
+    <h3>Audio</h3>
+    <ul class="doc-list">
+      <li>The Web Audio API context is lazy-initialised on the first peg hit, not at page load, respecting browser autoplay policies.</li>
+      <li>Each tick sound uses a short oscillator node (40 ms duration) that is discarded after use — no audio buffer accumulation.</li>
+    </ul>
+
+    <h3>Production Recommendations</h3>
+    <ul class="doc-list">
+      <li>Serve files with appropriate cache headers (<code>Cache-Control: max-age=31536000</code> for CSS/JS, shorter for HTML).</li>
+      <li>Enable gzip or Brotli compression on your web server — the JS files will compress well.</li>
+      <li>The bundled <code>matter.min.js</code> is already minified. Avoid replacing it with an unminified build in production.</li>
+      <li>If hosting behind a CDN, ensure the <code>js/</code> and <code>css/</code> paths resolve correctly relative to <code>index.html</code>.</li>
+    </ul>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECTION 9 — COMPATIBILITY & REQUIREMENTS
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="s9">
+    <div class="section-label">09</div>
+    <h2>Compatibility &amp; Requirements</h2>
+
+    <h3>Supported Browsers</h3>
+    <table class="doc-table">
+      <thead><tr><th>Browser</th><th>Minimum Version</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Google Chrome</strong></td><td>90+</td><td>Fully supported, recommended</td></tr>
+        <tr><td><strong>Mozilla Firefox</strong></td><td>88+</td><td>Fully supported</td></tr>
+        <tr><td><strong>Microsoft Edge</strong></td><td>90+</td><td>Fully supported (Chromium-based)</td></tr>
+        <tr><td><strong>Apple Safari</strong></td><td>14+</td><td>Fully supported; audio requires a user gesture before first sound</td></tr>
+        <tr><td><strong>Opera</strong></td><td>76+</td><td>Fully supported (Chromium-based)</td></tr>
+        <tr><td><strong>Internet Explorer</strong></td><td>Not supported</td><td>ES6+ syntax is not compatible with IE</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Supported Devices</h3>
+    <ul class="doc-list">
+      <li><strong>Desktop:</strong> Windows, macOS, Linux — all modern browsers</li>
+      <li><strong>Mobile (touch):</strong> iOS Safari 14+, Android Chrome 90+ — the layout is fully responsive and all controls are touch-friendly</li>
+      <li><strong>Tablet:</strong> Renders as the elevated card variant on viewports wider than 500 px</li>
+    </ul>
+
+    <h3>Minimum System Requirements</h3>
+    <ul class="doc-list">
+      <li>Any device capable of running a modern browser released after 2020</li>
+      <li>Hardware acceleration recommended for canvas rendering on lower-end devices</li>
+      <li>No minimum screen resolution required; the layout adapts to the viewport</li>
+    </ul>
+
+    <h3>External Dependencies</h3>
+    <ul class="doc-list">
+      <li><strong>Matter.js</strong> — bundled locally as <code>js/matter.min.js</code>; no CDN required</li>
+      <li><strong>Outfit (Google Fonts)</strong> — loaded via <code>&lt;link&gt;</code> in <code>index.html</code>; requires an internet connection on first load unless self-hosted</li>
+    </ul>
+
+    <div class="callout callout-info">
+      <span class="callout-icon">&#8505;</span>
+      <span><strong>Offline / Self-Hosted Fonts:</strong> If the game must run without internet access, download the Outfit font files, place them in a <code>fonts/</code> folder, and replace the Google Fonts link in <code>index.html</code> with a <code>@font-face</code> declaration in <code>css/base.css</code>. The game will still function without the font — the browser will substitute a system sans-serif.</span>
+    </div>
+
+    <h3>Known Limitations</h3>
+    <ul class="doc-list">
+      <li>Audio is silent until the user has interacted with the page at least once (browser autoplay policy — cannot be overridden).</li>
+      <li>The canvas does not scale by device pixel ratio (DPR), so on high-DPI screens the canvas may appear slightly soft. This can be addressed by multiplying canvas dimensions by <code>window.devicePixelRatio</code> and scaling the context, if required.</li>
+      <li>Balance and settings are not persisted between page reloads — the game resets to defaults on every load.</li>
+    </ul>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECTION 10 — TROUBLESHOOTING & FAQ
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="s10">
+    <div class="section-label">10</div>
+    <h2>Common Issues &amp; Troubleshooting</h2>
+
+    <div class="faq-item">
+      <div class="faq-q">The game does not load when I open index.html directly from my file system.</div>
+      <div class="faq-a">This is caused by browser CORS security restrictions on <code>file://</code> origins. Serve the files through a local HTTP server instead. See <a href="#s5">Section 5</a> for server setup instructions.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">The canvas is blank after the splash screen.</div>
+      <div class="faq-a">The most common cause is a JavaScript error preventing Physics.init() from running. Open your browser's Developer Tools (F12), check the Console tab for red error messages, and verify that all files in the <code>js/</code> folder are present and correctly named.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">There is no sound when the ball hits pegs.</div>
+      <div class="faq-a">Web Audio API requires a prior user gesture before audio can play. Click or tap anywhere on the game first, then drop a ball. On Safari and some mobile browsers, this is a strict requirement that cannot be bypassed.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">The "matter.min.js" file is not found (404 error).</div>
+      <div class="faq-a">Ensure the <code>js/</code> folder contains the <code>matter.min.js</code> file and that your web server is serving files from the correct root directory. The path in <code>index.html</code> is <code>js/matter.min.js</code> — relative to where <code>index.html</code> lives.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Balls fall through the pegs or the board looks incorrect.</div>
+      <div class="faq-a">This can occur if the canvas dimensions do not match the container. Try clearing your browser cache (Ctrl+Shift+R / Cmd+Shift+R) and reloading. Also verify that the <code>width="500" height="650"</code> attributes on the <code>&lt;canvas&gt;</code> element in the HTML generated by <code>ui.js</code> have not been modified.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">I changed the multiplier values but the old values are still displayed.</div>
+      <div class="faq-a">The browser may be serving a cached version of <code>physics.js</code>. Perform a hard reload: Ctrl+Shift+R (Windows/Linux) or Cmd+Shift+R (macOS). Alternatively, clear browser cache via Developer Tools &gt; Application &gt; Clear Storage.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">The Google Fonts (Outfit) do not load.</div>
+      <div class="faq-a">Google Fonts requires an active internet connection. If the device is offline or the font is blocked, the game falls back to the system sans-serif font. The game will remain fully functional — only the typeface will change.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Auto-play stops unexpectedly.</div>
+      <div class="faq-a">Auto-play is designed to stop automatically when the balance falls below the current bet amount. Increase the balance using the "+" balance button and then restart auto-play.</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">The layout looks broken on a very small screen.</div>
+      <div class="faq-a">The game is optimised for a minimum width of approximately 320 px. On extremely narrow viewports (below 300 px) some controls may overlap. The target canvas width is 500 px on larger screens and fills the viewport width on mobile devices.</div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECTION 11 — SECURITY & BEST PRACTICES
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="s11">
+    <div class="section-label">11</div>
+    <h2>Security &amp; Best Practices</h2>
+
+    <div class="callout callout-warning">
+      <span class="callout-icon">&#9888;</span>
+      <span><strong>Client-Side Only:</strong> This is a front-end browser game. All game logic, balance, and outcomes run entirely in the user's browser. There is no server-side validation. For any real-money or competitive application, server-side outcome verification is mandatory.</span>
+    </div>
+
+    <h3>Balance and Bet Limits</h3>
+    <p>The <code>Logic</code> module enforces minimum bet, maximum bet, and balance ceiling constants. These are safeguards for the simulated play experience. Because the code runs in the browser, a technically sophisticated user could modify these values via Developer Tools. This is expected behaviour for a client-side demo game.</p>
+
+    <h3>Anti-Tampering Considerations</h3>
+    <p>If integrating this game into a platform where outcomes must be tamper-proof, the predetermined slot resolution (<code>Physics.getPredeterminedSlot()</code>) and win calculation (<code>Logic.handleWin()</code>) should be moved to a server-side API endpoint. The client would only submit the bet and receive a signed outcome response.</p>
+
+    <h3>Content Security Policy</h3>
+    <p>If deploying with a strict <code>Content-Security-Policy</code> header, note the following requirements:</p>
+    <ul class="doc-list">
+      <li><code>script-src</code> — must allow the local <code>js/</code> files; no inline scripts are present in <code>index.html</code></li>
+      <li><code>style-src</code> — must allow the local <code>css/</code> files</li>
+      <li><code>font-src</code> — must allow <code>https://fonts.gstatic.com</code> if using Google Fonts</li>
+      <li><code>connect-src</code> — must allow <code>https://fonts.googleapis.com</code> for the font stylesheet</li>
+    </ul>
+
+    <h3>Safe Deployment Practices</h3>
+    <ul class="doc-list">
+      <li>Serve over HTTPS in production to prevent man-in-the-middle modification of JS files.</li>
+      <li>Keep the <code>matter.min.js</code> file local (already bundled) to avoid supply-chain risk from CDN compromise.</li>
+      <li>Do not expose this project's source directory root as a browsable file listing — disable directory indexing on your web server.</li>
+    </ul>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECTION 12 — UPDATE & MAINTENANCE
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="s12">
+    <div class="section-label">12</div>
+    <h2>Update &amp; Maintenance Guide</h2>
+
+    <h3>How to Apply an Update Safely</h3>
+    <ol class="ol-list">
+      <li><strong>Back up your current installation.</strong> Copy the entire project folder to a safe location before overwriting any files.</li>
+      <li><strong>Identify what changed.</strong> Review the update changelog (provided with each release) to understand which files were modified.</li>
+      <li><strong>Overwrite only the changed files.</strong> Replace only the files listed in the changelog. Do not overwrite files you have customized unless you intend to re-apply your customizations.</li>
+      <li><strong>Re-apply customizations.</strong> If you modified values in <code>state.js</code>, <code>logic.js</code>, or <code>physics.js</code> (e.g., starting balance, bet limits, multipliers), re-enter those changes in the updated file.</li>
+      <li><strong>Test in the browser.</strong> Open the game in a local server, open Developer Tools, and verify there are no console errors.</li>
+    </ol>
+
+    <h3>Versioning Recommendation</h3>
+    <p>Add a version comment to the top of <code>index.html</code> and to <code>main.js</code> when you make changes. For example:</p>
+    <pre><code>/* Plinko Claymorphism — v1.2.0 — 2026-06-10 */</code></pre>
+    <p>This makes it easy to track which version is deployed, especially if multiple environments are in use.</p>
+
+    <h3>Updating Matter.js</h3>
+    <p>The bundled <code>js/matter.min.js</code> is a stable, tested version. Only replace it with a newer Matter.js build if you have a specific reason to do so, and always test thoroughly after updating, as API changes in Matter.js can affect physics behaviour.</p>
+
+    <h3>CSS Maintenance</h3>
+    <p>Because CSS is split into four purpose-specific files, updates to individual UI sections will typically only touch one file. The load order in <code>index.html</code> (<code>base.css</code> → <code>header.css</code> → <code>controls.css</code> → <code>modals.css</code>) must be maintained, as later files depend on tokens defined in <code>base.css</code>.</p>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECTION 13 — LICENSE & USAGE
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="s13">
+    <div class="section-label">13</div>
+    <h2>License &amp; Usage Information</h2>
+
+    <p>This product is licensed through Envato's CodeCanyon marketplace. The specific rights granted to you depend on the license tier you purchased at the time of purchase.</p>
+
+    <h3>Regular License</h3>
+    <ul class="doc-list">
+      <li>You may use the product in <strong>one end product</strong> — personal, client, or educational — provided the end product is <strong>free for end users</strong>.</li>
+      <li>You may customize and modify the code for your own use or on behalf of a client.</li>
+      <li>You may <strong>not</strong> sell or distribute the source code in its original or modified form.</li>
+      <li>You may <strong>not</strong> use this product in paid applications, SaaS products, or subscription-based services.</li>
+    </ul>
+
+    <h3>Extended License</h3>
+    <ul class="doc-list">
+      <li>You may use the product in <strong>one end product</strong> — including applications, websites, SaaS, or commercial platforms — that <strong>charges users</strong> for access or generates direct revenue.</li>
+      <li>You may modify, integrate, and use the code in a commercial product.</li>
+      <li>You may <strong>not</strong> resell or redistribute the source code in its original or modified form as a standalone product.</li>
+    </ul>
+
+    <h3>Restrictions Applicable to All Licenses</h3>
+    <div class="callout callout-danger">
+      <span class="callout-icon">&#9888;</span>
+      <div>
+        <strong>The following actions are not permitted under any license:</strong>
+        <ul style="margin-top:8px; padding-left:18px; color:inherit;">
+          <li>Reselling, sharing, or redistributing the source code publicly or privately</li>
+          <li>Using the same license purchase across multiple separate projects (one license = one project)</li>
+          <li>Removing or altering copyright notices or claiming original authorship of this code</li>
+        </ul>
+      </div>
+    </div>
+
+    <p>For the complete, authoritative license terms, refer to the official Envato CodeCanyon license page: <a href="https://codecanyon.net/licenses" target="_blank" rel="noopener">https://codecanyon.net/licenses</a></p>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       SECTION 14 — SUPPORT INFORMATION
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="section" id="s14">
+    <div class="section-label">14</div>
+    <h2>Support Information</h2>
+
+    <h3>How to Request Support</h3>
+    <p>Support is provided exclusively through the CodeCanyon item comments page or via direct email. Before contacting support, please:</p>
+    <ol class="ol-list">
+      <li>Read this documentation from beginning to end, including the Troubleshooting section.</li>
+      <li>Open your browser's Developer Tools (F12) and check the Console for error messages.</li>
+      <li>Verify that your installation matches the expected file structure in Section 4.</li>
+    </ol>
+
+    <h3>Contact</h3>
+    <p>Support email: <a href="mailto:khondokarragib@gmail.com">khondokarragib@gmail.com</a></p>
+
+    <h3>Information to Include in Your Support Request</h3>
+    <p>To receive a prompt and accurate response, please include the following in every support message:</p>
+    <ul class="doc-list">
+      <li>Your CodeCanyon purchase code (found in your Envato downloads page)</li>
+      <li>The browser name and version you are using</li>
+      <li>The operating system and device type</li>
+      <li>A clear description of the issue, including what you expected to happen versus what actually happened</li>
+      <li>Any error messages from the browser console (copy and paste the full text)</li>
+      <li>The steps required to reproduce the issue</li>
+    </ul>
+
+    <h3>Support Policy</h3>
+    <ul class="doc-list">
+      <li>Support is available for <strong>6 months</strong> from the date of purchase, in line with Envato's standard support period.</li>
+      <li>Support covers installation questions, confirmed bugs, and clarifications about documented features.</li>
+      <li>Support does <strong>not</strong> cover custom feature development, third-party integration assistance, or issues caused by modifications made to the original source code outside the scope of this documentation.</li>
+      <li>Response times are typically within 2 business days.</li>
+    </ul>
+
+    <div class="callout callout-success">
+      <span class="callout-icon">&#10003;</span>
+      <span>Feature requests and bug reports are always welcome. If you discover a reproducible bug, please report it with the information listed above and it will be addressed in a future update.</span>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="doc-footer">
+    <p><strong>Plinko — Claymorphism</strong> &nbsp;&middot;&nbsp; Documentation v1.0 &nbsp;&middot;&nbsp; &copy; 2026 ImpressDev &nbsp;&middot;&nbsp; <a href="https://codecanyon.net/licenses" target="_blank" rel="noopener">CodeCanyon License Terms</a></p>
+  </div>
+
+</div><!-- .page-wrap -->
+</body>
+</html>

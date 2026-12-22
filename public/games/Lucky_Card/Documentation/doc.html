@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucky Card · Complete Documentation</title>
+    <!-- same fonts & subtle style, but clean reading design -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #1a0a05;
+            font-family: 'Inter', sans-serif;
+            color: #f3e5db;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+        }
+        .documentation-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(26, 10, 5, 0.95);
+            backdrop-filter: blur(2px);
+            border: 2px solid #d4af37;
+            border-radius: 2rem;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.8), inset 0 1px 4px rgba(212, 175, 55, 0.3);
+            position: relative;
+        }
+        .doc-ornament {
+            position: absolute;
+            color: #d4af37;
+            font-size: 2.5rem;
+            opacity: 0.2;
+            pointer-events: none;
+            font-family: 'Cinzel', serif;
+        }
+        .orn1 { top: 0.5rem; left: 1rem; transform: rotate(-15deg); }
+        .orn2 { top: 0.5rem; right: 1rem; transform: rotate(75deg); }
+        .orn3 { bottom: 0.5rem; left: 1rem; transform: rotate(-60deg); }
+        .orn4 { bottom: 0.5rem; right: 1rem; transform: rotate(120deg); }
+
+        h1, h2, h3, h4 {
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            color: #d4af37;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+            padding-bottom: 0.3rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+        h1 {
+            font-size: 2.5rem;
+            text-align: center;
+            border-bottom: 3px solid #d4af37;
+            padding-bottom: 0.8rem;
+            margin-top: 0.2rem;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.8);
+        }
+        h1 small {
+            font-size: 1rem;
+            display: block;
+            color: #f3e5ab;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            margin-top: 0.3rem;
+        }
+        h2 {
+            font-size: 1.8rem;
+            border-left: 6px solid #d4af37;
+            padding-left: 1rem;
+            background: linear-gradient(90deg, rgba(212,175,55,0.1) 0%, transparent 80%);
+        }
+        h3 {
+            font-size: 1.4rem;
+            border-bottom: 1px dashed #d4af37;
+            padding-bottom: 0.3rem;
+            margin-top: 2rem;
+        }
+        h4 {
+            font-size: 1.2rem;
+            border-bottom: none;
+            margin-top: 1.5rem;
+        }
+        p, li, .desc {
+            color: #f3e5db;
+            margin-bottom: 1rem;
+        }
+        .card-note, pre, .file-block {
+            background: #2c130c;
+            border: 1px solid #d4af37;
+            border-radius: 20px;
+            padding: 1.2rem 1.5rem;
+            margin: 1.5rem 0;
+            box-shadow: inset 0 4px 12px rgba(0,0,0,0.6), 0 6px 8px rgba(0,0,0,0.5);
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #f0e6d2;
+        }
+        .file-tree {
+            background: #221008;
+            border-radius: 20px;
+            padding: 1.2rem 2rem;
+            border: 1px solid #b49450;
+            list-style-type: none;
+        }
+        .file-tree li {
+            font-family: monospace;
+            margin-bottom: 0.3rem;
+        }
+        .badge {
+            display: inline-block;
+            background: #d4af37;
+            color: #1a0a05;
+            font-weight: bold;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            letter-spacing: 0.1rem;
+            margin-right: 0.8rem;
+            border: 1px solid #f3e5ab;
+        }
+        hr {
+            border: none;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4af37, #d4af37, transparent);
+            margin: 2rem 0;
+        }
+        ul, ol {
+            padding-left: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        li {
+            margin-bottom: 0.3rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: #2f1710;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #d4af37;
+        }
+        th {
+            background: #4a281e;
+            color: #d4af37;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            padding: 0.8rem 0.5rem;
+            border-bottom: 2px solid #b49450;
+        }
+        td {
+            padding: 0.8rem;
+            border-bottom: 1px solid #5a3e2b;
+        }
+        td:first-child { font-weight: 600; color: #f3e5ab; }
+        .note {
+            background: #251008;
+            border-left: 8px solid #d4af37;
+            padding: 1.2rem;
+            border-radius: 12px;
+            margin: 1.8rem 0;
+        }
+        .note strong { color: #d4af37; }
+        .version {
+            text-align: right;
+            opacity: 0.8;
+            font-size: 0.85rem;
+            margin-top: 2rem;
+            border-top: 1px solid #5a3e2b;
+            padding-top: 1rem;
+        }
+        a {
+            color: #f3e5ab;
+            text-decoration: underline wavy #d4af37 1px;
+        }
+        .kbd {
+            background: #2c130c;
+            border: 1px solid #b49450;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            font-family: monospace;
+        }
+        @media (max-width: 600px) {
+            .documentation-wrapper { padding: 1.5rem 1rem; }
+            h1 { font-size: 1.8rem; }
+            h2 { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="documentation-wrapper">
+    <div class="doc-ornament orn1">♠</div>
+    <div class="doc-ornament orn2">♥</div>
+    <div class="doc-ornament orn3">♣</div>
+    <div class="doc-ornament orn4">♦</div>
+
+    <h1>Lucky Card <small>HTML5 Casino Game · Complete Documentation</small></h1>
+    
+    <!-- ============ 1. PRODUCT OVERVIEW ============ -->
+    <h2>1. Product Overview</h2>
+    
+    <h3>Product Name</h3>
+    <p>Lucky Card - HTML5 Casino Game</p>
+    
+    <h3>Short Professional Description</h3>
+    <p>Lucky Card is a premium HTML5 casino-style card game where players predict the color or suit of a randomly drawn card. Built with vanilla JavaScript and Tailwind CSS, this mobile-optimized game features a rich visual interface, smooth card flip animations, sound effects, and an engaging user experience. The game simulates a complete betting system with balance management, multiple bet options, and visual feedback for wins and losses.</p>
+    
+    <h3>Target Users</h3>
+    <ul>
+        <li>Web developers seeking ready-to-deploy casino-style game code</li>
+        <li>Agencies building gambling or entertainment websites</li>
+        <li>Beginners learning JavaScript game development</li>
+        <li>Non-developers who can deploy the game as-is on any web server</li>
+        <li>Game enthusiasts wanting a customizable card prediction game</li>
+    </ul>
+    
+    <h3>Use Cases</h3>
+    <ul>
+        <li>Casino or gambling websites</li>
+        <li>Entertainment portals</li>
+        <li>Mobile web applications</li>
+        <li>Game development learning resource</li>
+        <li>Browser-based casual gaming</li>
+    </ul>
+    
+    <h3>Platform Compatibility</h3>
+    <ul>
+        <li>Browsers: Chrome, Firefox, Safari, Edge, Opera (latest versions)</li>
+        <li>Mobile: iOS Safari, Android Chrome (fully responsive)</li>
+        <li>Desktop: Windows, macOS, Linux</li>
+        <li>OS: Any operating system with a modern web browser</li>
+        <li>Technology: Pure HTML5, CSS3, JavaScript (no server-side requirements)</li>
+    </ul>
+    <hr>
+    
+    <!-- ============ 2. KEY FEATURES ============ -->
+    <h2>2. Key Features</h2>
+    
+    <h3>Core Game Features</h3>
+    <ul>
+        <li>Card Prediction Gameplay: Players predict either color (red/black) or specific suit (spades, clubs, hearts, diamonds)</li>
+        <li>Dynamic Betting System: Adjustable bet amounts from 1 to 30 EUR</li>
+        <li>Balance Management: Starting balance of 100 EUR with refill options</li>
+        <li>Win Multipliers: Color prediction pays 2x, suit prediction pays 4x</li>
+        <li>Realistic Card Mechanics: Random card drawing from standard 52-card deck</li>
+    </ul>
+    
+    <h3>Visual & Interactive Features</h3>
+    <ul>
+        <li>3D Card Flip Animation: Smooth rotateY transition revealing drawn cards</li>
+        <li>Visual Prediction Feedback: Yellow rings highlight selected predictions</li>
+        <li>Multiplier Highlighting: Dynamic opacity changes on multiplier display</li>
+        <li>Win Banner Animation: Animated victory banner with shimmer effect</li>
+        <li>Coin Rain Effect: Spinning coins animation on wins and refills</li>
+        <li>Custom Card Design: Elegant card front with rank, suit symbols, and decorative elements</li>
+        <li>Splash Screen: Animated loading screen with progress bar and enter button</li>
+        <li>Responsive Scaling: Automatic scaling to fit any screen size</li>
+    </ul>
+    
+    <h3>User Interface Elements</h3>
+    <ul>
+        <li>Balance Display: Prominent central balance with refill button</li>
+        <li>Status Message Bar: Real-time game state feedback</li>
+        <li>Mute Toggle: Sound on/off control</li>
+        <li>Rules Modal: Game instructions and payout information</li>
+        <li>Bet Settings Modal: Custom bet input with quick-select buttons</li>
+        <li>Refill Modal: Multiple balance top-up options</li>
+        <li>Play Button: Centered action button with visual states</li>
+    </ul>
+    
+    <h3>Performance & Technical Features</h3>
+    <ul>
+        <li>Vanilla JavaScript: No framework dependencies</li>
+        <li>Tailwind CSS: Utility-first styling for rapid customization</li>
+        <li>Optimized Animations: GPU-accelerated transforms for smooth performance</li>
+        <li>Sound Preloading: Audio files loaded with error fallbacks</li>
+        <li>Touch Optimized: Mobile-friendly tap targets and gestures</li>
+        <li>Viewport Handling: Uses visualViewport API for accurate mobile scaling</li>
+        <li>Will-change Optimizations: CSS hints for performance-critical elements</li>
+    </ul>
+    
+    <h3>Customization Capabilities</h3>
+    <ul>
+        <li>Configurable Constants: Bet limits, payout odds, deck composition in game.js</li>
+        <li>CSS Theming: Tailwind classes and custom CSS for visual changes</li>
+        <li>Asset Replacement: Easy swapping of sounds and background images</li>
+        <li>Modular Structure: Clear separation of HTML, CSS, and JavaScript</li>
+    </ul>
+    <hr>
+    
+    <!-- ============ 3. DEMO & PREVIEW INFORMATION ============ -->
+    <h2>3. Demo & Preview Information</h2>
+    
+    <h3>How the Demo Works</h3>
+    <p>The project includes a fully functional demo that runs directly in any web browser. When you open the index.html file, you will see:</p>
+    <ol>
+        <li>Splash Screen: A loading screen with a progress bar simulating deck shuffling</li>
+        <li>Enter Button: Click "ENTER The GAME" to access the main interface</li>
+        <li>Game Interface: Full casino-style layout with balance, card, and controls</li>
+        <li>Interactive Gameplay: Select predictions, place bets, and play</li>
+    </ol>
+    
+    <h3>How Users Can Test or Preview</h3>
+    <p><strong>Option 1: Local Testing</strong></p>
+    <ul>
+        <li>Download all project files</li>
+        <li>Open index.html in any modern web browser</li>
+        <li>No web server or internet connection required (except for external font/Tailwind CDN)</li>
+    </ul>
+    <p><strong>Option 2: Web Server Preview</strong></p>
+    <ul>
+        <li>Upload all files to any web hosting service</li>
+        <li>Access via domain or subdomain</li>
+        <li>Works immediately with no configuration</li>
+    </ul>
+    <p><strong>Option 3: Mobile Testing</strong></p>
+    <ul>
+        <li>Transfer files to mobile device or use local server</li>
+        <li>Open in mobile browser to test responsive behavior</li>
+        <li>Touch interactions are fully supported</li>
+    </ul>
+    
+    <h3>Expected Behavior and User Interaction</h3>
+    <table>
+        <thead><tr><th>Action</th><th>Expected Result</th></tr></thead>
+        <tbody>
+            <tr><td>Click any prediction button</td><td>Button highlights with yellow ring, status updates</td></tr>
+            <tr><td>Click play button</td><td>Card flips, sound plays, balance adjusts</td></tr>
+            <tr><td>Win prediction</td><td>Win banner appears, coins fall, balance increases</td></tr>
+            <tr><td>Loss prediction</td><td>Lose sound plays, no win, balance remains decreased</td></tr>
+            <tr><td>Click mute button</td><td>Sound icon changes, all audio disabled</td></tr>
+            <tr><td>Click bet settings</td><td>Modal opens with bet input and quick options</td></tr>
+            <tr><td>Click refill button</td><td>Modal opens with balance top-up choices</td></tr>
+            <tr><td>Click rules button</td><td>Game instructions modal appears</td></tr>
+            <tr><td>Insufficient balance</td><td>Refill modal automatically opens with warning</td></tr>
+        </tbody>
+    </table>
+    <hr>
+    
+    <!-- ============ 4. FOLDER & FILE STRUCTURE EXPLANATION ============ -->
+    <h2>4. Folder & File Structure Explanation</h2>
+    
+    <h3>Complete Project Structure</h3>
+    <pre class="file-tree">
+lucky-card-game/
+│
+├── index.html              # Main HTML file containing game structure and modals
+├── game.js                 # Core game logic, state management, and event handlers
+├── styles.css              # Custom CSS animations and responsive styling
+├── LICENSE.txt             # CodeCanyon license information and terms
+│
+└── sounds/                 # Audio files directory
+    ├── click.mp3           # Button click sound
+    ├── card-reveal.mp3     # Card flip sound
+    ├── win.mp3             # Winning celebration sound
+    └── lose.mp3            # Losing sound
+    </pre>
+    
+    <h3>File Descriptions</h3>
+    <p><strong>index.html</strong></p>
+    <ul>
+        <li>Entry point for the game</li>
+        <li>Contains complete HTML structure including:
+            <ul>
+                <li>Splash screen with loading animation</li>
+                <li>Main game interface (header, card area, prediction controls)</li>
+                <li>Footer with bet controls and multiplier display</li>
+                <li>All modal dialogs (bet settings, rules, refill)</li>
+                <li>CDN links for Tailwind CSS and Google Fonts</li>
+                <li>Embedded CSS keyframe animations</li>
+                <li>Script reference to game.js</li>
+            </ul>
+        </li>
+    </ul>
+    
+    <p><strong>game.js</strong></p>
+    <ul>
+        <li>Core JavaScript file with all game logic</li>
+        <li>Contains:
+            <ul>
+                <li>Game constants (SUITS, RANKS, PAYOUT_ODDS, bet limits)</li>
+                <li>State variables (balance, bet, gameState, drawnCard)</li>
+                <li>Sound management and preloading</li>
+                <li>DOM element references</li>
+                <li>All event listener attachments</li>
+                <li>Game flow functions (card drawing, win/loss handling)</li>
+                <li>UI update functions</li>
+                <li>Responsive scaling logic</li>
+                <li>Modal show/hide functions</li>
+            </ul>
+        </li>
+    </ul>
+    
+    <p><strong>styles.css</strong></p>
+    <ul>
+        <li>Custom CSS extending Tailwind</li>
+        <li>Contains:
+            <ul>
+                <li>Base HTML/Body reset for mobile</li>
+                <li>Font imports and utility classes</li>
+                <li>Card flip 3D transformations</li>
+                <li>Coin animation keyframes</li>
+                <li>Modal transition effects</li>
+                <li>Splash screen exit animation</li>
+                <li>Win banner animations</li>
+                <li>GPU acceleration hints</li>
+                <li>Viewport scaling foundation</li>
+            </ul>
+        </li>
+    </ul>
+    
+    <p><strong>sounds/ (directory)</strong></p>
+    <ul>
+        <li>Contains four MP3 files for audio feedback</li>
+        <li>Each sound is loaded with error handling in game.js</li>
+        <li>If sounds fail to load, silent fallbacks prevent console errors</li>
+    </ul>
+    <hr>
+    
+    <!-- ============ 5. INSTALLATION GUIDE ============ -->
+    <h2>5. Installation Guide (Step-by-Step)</h2>
+    
+    <h3>Local Installation (No Server Required)</h3>
+    <p><strong>Step 1: Download Files</strong></p>
+    <ul>
+        <li>Download the complete project package from CodeCanyon</li>
+        <li>Extract the ZIP file to a folder on your computer</li>
+    </ul>
+    <p><strong>Step 2: Verify File Structure</strong><br>Ensure you have all files:</p>
+    <pre>
+your-folder/
+  ├── index.html
+  ├── game.js
+  ├── styles.css
+  ├── LICENSE.txt
+  └── sounds/
+      ├── click.mp3
+      ├── card-reveal.mp3
+      ├── win.mp3
+      └── lose.mp3
+    </pre>
+    <p><strong>Step 3: Open in Browser</strong></p>
+    <ul>
+        <li>Double-click index.html</li>
+        <li>The game will open in your default web browser</li>
+        <li>No internet connection required for core functionality (external CDNs may fail offline)</li>
+    </ul>
+    
+    <h3>Web Server / Hosting Installation</h3>
+    <p><strong>Required Tools</strong></p>
+    <ul>
+        <li>FTP client (FileZilla, Cyberduck) or hosting control panel</li>
+        <li>Web hosting account (any shared hosting works)</li>
+        <li>Domain name (optional)</li>
+    </ul>
+    <p><strong>Step 1: Upload Files</strong></p>
+    <ol>
+        <li>Connect to your web server via FTP</li>
+        <li>Navigate to public_html or www directory</li>
+        <li>Upload all files maintaining folder structure:
+            <ul>
+                <li>Upload index.html, game.js, styles.css to root</li>
+                <li>Create "sounds" folder and upload all MP3 files inside</li>
+            </ul>
+        </li>
+    </ol>
+    <p><strong>Step 2: Set Permissions</strong></p>
+    <ul>
+        <li>Ensure files have 644 permissions (read/write for owner, read for others)</li>
+        <li>Folders should have 755 permissions</li>
+    </ul>
+    <p><strong>Step 3: Access Your Game</strong></p>
+    <ul>
+        <li>Visit your domain (e.g., www.yoursite.com)</li>
+        <li>The game loads automatically from index.html</li>
+    </ul>
+    
+    <h3>Running the Project Successfully</h3>
+    <p><strong>Verification Steps</strong></p>
+    <ol>
+        <li>Splash screen appears with animated progress bar</li>
+        <li>Progress reaches 100% and Enter button appears</li>
+        <li>Click Enter to access main game</li>
+        <li>All prediction buttons respond to clicks</li>
+        <li>Play button enables after prediction selection</li>
+        <li>Sound plays on interactions (unless muted)</li>
+    </ol>
+    
+    <p><strong>Troubleshooting Initial Launch</strong></p>
+    <ul>
+        <li>If game doesn't load: Check browser console (F12) for errors</li>
+        <li>If Tailwind styles missing: Internet connection required for CDN</li>
+        <li>If sounds don't play: Browser may block autoplay; user interaction required</li>
+    </ul>
+    <hr>
+    
+    <!-- ============ 6. CONFIGURATION & CUSTOMIZATION ============ -->
+    <h2>6. Configuration & Customization</h2>
+    
+    <h3>Changing Colors and Styles</h3>
+    <p><strong>Using Tailwind Classes (index.html)</strong></p>
+    <ul>
+        <li>Most colors use Tailwind utility classes</li>
+        <li>Example: Change balance button from green to blue</li>
+    </ul>
+    <pre class="card-note">
+&lt;!-- Original --&gt;
+&lt;button class="bg-gradient-to-r from-[#1b5e20] via-[#2e7d32] to-[#1b5e20]"&gt;
+  
+&lt;!-- Modified to blue --&gt;
+&lt;button class="bg-gradient-to-r from-[#0d47a1] via-[#1976d2] to-[#0d47a1]"&gt;
+    </pre>
+    
+    <p><strong>Modifying Custom CSS (styles.css)</strong></p>
+    <ul>
+        <li>Edit animation timings, keyframes, or effects</li>
+        <li>Change coin appearance:</li>
+    </ul>
+    <pre class="card-note">
+.coin {
+  background: radial-gradient(circle at 30% 30%, #ffd700, #b8860b);
+  /* Modify colors for different coin style */
+}
+    </pre>
+    
+    <h3>Gameplay Logic Customization</h3>
+    <p><strong>Adjust Game Constants (game.js)</strong><br>Locate the CONSTANTS section at the top of game.js:</p>
+    <pre class="card-note">
+const PAYOUT_ODDS = { color:2, suit:4 };    // Change multipliers
+const MIN_BET = 1, MAX_BET = 30;             // Adjust bet limits
+const SUITS = ['spades', 'clubs', 'diamonds', 'hearts']; // Modify available suits
+const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K']; // Card ranks
+    </pre>
+    
+    <p><strong>Modify Game Behavior</strong></p>
+    <ul>
+        <li>Change starting balance: let balance = 100; (line in game.js)</li>
+        <li>Adjust animation timings: Modify setTimeout durations</li>
+        <li>Change win banner display time: Look for 2200 ms delay in handleReset</li>
+    </ul>
+    
+    <h3>Asset Replacement</h3>
+    <p><strong>Images</strong></p>
+    <ul>
+        <li>The game uses CSS patterns and Tailwind gradients, no external images</li>
+        <li>To add custom background: Modify background-image URLs in index.html</li>
+    </ul>
+    <pre class="card-note">
+&lt;div class="absolute inset-0 bg-[url('your-image.jpg')] opacity-5"&gt;&lt;/div&gt;
+    </pre>
+    
+    <p><strong>Sounds</strong></p>
+    <ol>
+        <li>Prepare new MP3 files with same names or update soundUrls object</li>
+        <li>Replace existing files in /sounds folder</li>
+        <li>Ensure new files have similar volume levels</li>
+    </ol>
+    
+    <p><strong>Fonts</strong></p>
+    <ul>
+        <li>Currently using Google Fonts "Cinzel"</li>
+        <li>To change: Modify href in index.html and update font-family references</li>
+    </ul>
+    
+    <h3>Text and Content Customization</h3>
+    <p><strong>Game Messages (game.js)</strong></p>
+    <ul>
+        <li>Edit status messages like statusMessage = "SELECT TO PLAY";</li>
+        <li>Change win/loss text in game logic</li>
+    </ul>
+    
+    <p><strong>Modal Content (index.html)</strong></p>
+    <ul>
+        <li>Update rules text in rules-modal section</li>
+        <li>Modify refill amounts by changing data-amount attributes</li>
+        <li>Edit button labels throughout HTML</li>
+    </ul>
+    
+    <h3>Responsive Behavior Configuration</h3>
+    <p><strong>Scale Factor (game.js)</strong><br>Modify the scaling function to adjust how the game fits screens:</p>
+    <pre class="card-note">
+// Change base dimensions (currently 400x800)
+const baseWidth = 400;
+const baseHeight = 800;
+
+// Adjust scale multiplier (currently 0.95)
+scale = scale * 0.95;
+    </pre>
+    <hr>
+    
+    <!-- ============ 7. CODE ARCHITECTURE & LOGIC OVERVIEW ============ -->
+    <h2>7. Code Architecture & Logic Overview</h2>
+    
+    <h3>High-Level System Architecture</h3>
+    <p>The game follows a simple Model-View-Controller pattern:</p>
+    <ul>
+        <li>Model: State variables (balance, bet, gameState, drawnCard)</li>
+        <li>View: DOM elements updated via updateUI() function</li>
+        <li>Controller: Event handlers that respond to user interactions</li>
+    </ul>
+    
+    <h3>Core Logic Flow</h3>
+    <pre>
+User selects prediction → User sets bet → User clicks Play
+        ↓
+    Validate balance
+        ↓
+    Deduct bet amount
+        ↓
+    Draw random card
+        ↓
+    Compare prediction vs drawn card
+        ↓
+    Calculate win/loss
+        ↓
+    Update balance
+        ↓
+    Display result (win banner/coins/sound)
+        ↓
+    Reset for next round
+    </pre>
+    
+    <h3>Important Functions</h3>
+    <p><strong>updateUI()</strong></p>
+    <ul>
+        <li>Central function that refreshes all visual elements</li>
+        <li>Updates balance display, status message, win banner</li>
+        <li>Manages prediction button rings</li>
+        <li>Controls play button enabled/disabled state</li>
+        <li>Handles multiplier highlighting</li>
+    </ul>
+    
+    <p><strong>drawRandomCard()</strong></p>
+    <ul>
+        <li>Generates full deck using generateDeck()</li>
+        <li>Returns random card object: {suit, rank, color}</li>
+    </ul>
+    
+    <p><strong>updateCard(card)</strong></p>
+    <ul>
+        <li>Populates card-front div with HTML for rank and suit</li>
+        <li>Sets appropriate colors (red for hearts/diamonds)</li>
+        <li>Triggers card flip animation via CSS class</li>
+    </ul>
+    
+    <p><strong>handleReset()</strong></p>
+    <ul>
+        <li>Called after result display timeout</li>
+        <li>Resets gameState to 'betting'</li>
+        <li>Clears drawn card and hides card</li>
+        <li>Prepares for next round</li>
+    </ul>
+    
+    <p><strong>playSound(key)</strong></p>
+    <ul>
+        <li>Checks mute state before playing</li>
+        <li>Resets audio to beginning and plays</li>
+        <li>Includes error catching for failed playback</li>
+    </ul>
+    
+    <h3>State Management</h3>
+    <p>Game states flow sequentially:</p>
+    <ol>
+        <li>betting: Player can select predictions and adjust bet</li>
+        <li>revealing: Card flip animation playing, no input allowed</li>
+        <li>result: Win/loss determined, displaying outcome</li>
+    </ol>
+    
+    <h3>Data Flow</h3>
+    <ol>
+        <li>User clicks prediction → lastPrediction object created</li>
+        <li>User clicks play → balance decreased, card drawn</li>
+        <li>Win calculation uses lastPrediction and drawnCard</li>
+        <li>UI updates reflect new balance</li>
+        <li>Timeout triggers reset to betting state</li>
+    </ol>
+    
+    <h3>Event-Driven Architecture</h3>
+    <p>All user interactions trigger events:</p>
+    <ul>
+        <li>Prediction buttons → set lastPrediction, updateUI</li>
+        <li>Bet settings → open modal, validate input</li>
+        <li>Play button → start game sequence</li>
+        <li>Refill → add balance, spawn coins</li>
+    </ul>
+    <hr>
+    
+    <!-- ============ 8. PERFORMANCE & OPTIMIZATION NOTES ============ -->
+    <h2>8. Performance & Optimization Notes</h2>
+    
+    <h3>Performance Optimizations</h3>
+    <p><strong>GPU Acceleration</strong></p>
+    <ul>
+        <li>CSS class .gpu-accelerated applies will-change: transform, opacity</li>
+        <li>Used on prediction panels and win banner</li>
+        <li>Ensures smooth animations on mobile devices</li>
+    </ul>
+    
+    <p><strong>Transform-based Animations</strong></p>
+    <ul>
+        <li>Card flip uses transform: rotateY() instead of width/height changes</li>
+        <li>Coin animation uses transform: translateY() and rotate()</li>
+        <li>All animations avoid layout thrashing</li>
+    </ul>
+    
+    <p><strong>VisualViewport API</strong></p>
+    <ul>
+        <li>Uses window.visualViewport for accurate mobile dimensions</li>
+        <li>Handles browser UI (address bar, toolbars) properly</li>
+        <li>Prevents content cutoff on mobile devices</li>
+    </ul>
+    
+    <p><strong>Efficient DOM Updates</strong></p>
+    <ul>
+        <li>updateUI() modifies classes and text content only</li>
+        <li>No unnecessary re-renders or DOM manipulation</li>
+        <li>Conditional updates prevent redundant changes</li>
+    </ul>
+    
+    <p><strong>Sound Error Handling</strong></p>
+    <ul>
+        <li>Each audio element has error event listener</li>
+        <li>Falls back to silent object if sound fails to load</li>
+        <li>Prevents console spam and broken audio experiences</li>
+    </ul>
+    
+    <h3>FPS and Memory Management</h3>
+    <ul>
+        <li>Animation Performance: 60fps target on modern devices</li>
+        <li>Memory Usage: Minimal; only one card object in memory at a time</li>
+        <li>Garbage Collection: Coins removed from DOM after animation completes</li>
+        <li>Event Listener Cleanup: No memory leaks; all listeners on static elements</li>
+    </ul>
+    
+    <h3>Best Practices Used</h3>
+    <ul>
+        <li>Vanilla JavaScript: No framework overhead</li>
+        <li>CSS Transforms: Hardware-accelerated properties only</li>
+        <li>Debounced Resize: Efficient scaling on orientation change</li>
+        <li>Touch Optimization: Removed tap highlights, proper button sizing</li>
+        <li>Progressive Enhancement: Core functionality works without sounds or certain CSS</li>
+    </ul>
+    
+    <h3>Production Recommendations</h3>
+    <p><strong>Enable Compression</strong></p>
+    <ul>
+        <li>Enable GZIP/Brotli on your web server for HTML, CSS, JS</li>
+        <li>Compress MP3 files if needed (maintain quality)</li>
+    </ul>
+    
+    <p><strong>CDN Usage</strong></p>
+    <ul>
+        <li>Keep Tailwind CDN for production or host locally</li>
+        <li>Consider self-hosting fonts to reduce external requests</li>
+    </ul>
+    
+    <p><strong>Cache Control</strong></p>
+    <ul>
+        <li>Set proper cache headers for static assets</li>
+        <li>sounds/ folder can have long cache duration</li>
+    </ul>
+    <hr>
+    
+    <!-- ============ 9. COMPATIBILITY & REQUIREMENTS ============ -->
+    <h2>9. Compatibility & Requirements</h2>
+    
+    <h3>Supported Browsers</h3>
+    <table>
+        <thead><tr><th>Browser</th><th>Minimum Version</th><th>Notes</th></tr></thead>
+        <tbody>
+            <tr><td>Google Chrome</td><td>60+</td><td>Full support</td></tr>
+            <tr><td>Mozilla Firefox</td><td>55+</td><td>Full support</td></tr>
+            <tr><td>Apple Safari</td><td>13+</td><td>Full support</td></tr>
+            <tr><td>Microsoft Edge</td><td>79+</td><td>Full support</td></tr>
+            <tr><td>Opera</td><td>50+</td><td>Full support</td></tr>
+            <tr><td>Samsung Internet</td><td>10+</td><td>Full support</td></tr>
+            <tr><td>iOS Safari</td><td>13+</td><td>Touch optimized</td></tr>
+            <tr><td>Android Chrome</td><td>85+</td><td>Touch optimized</td></tr>
+        </tbody>
+    </table>
+    
+    <h3>Supported Devices</h3>
+    <p><strong>Desktop</strong></p>
+    <ul>
+        <li>Windows PCs (all versions)</li>
+        <li>Mac computers (all models)</li>
+        <li>Linux desktops</li>
+    </ul>
+    <p><strong>Mobile</strong></p>
+    <ul>
+        <li>iPhone (all models with iOS 13+)</li>
+        <li>iPad (all models with iPadOS 13+)</li>
+        <li>Android phones (screen sizes 320px and above)</li>
+        <li>Android tablets</li>
+    </ul>
+    
+    <h3>Screen Resolutions</h3>
+    <ul>
+        <li>Minimum width: 320px (iPhone SE)</li>
+        <li>Maximum: Any size (scales up gracefully)</li>
+        <li>Orientation: Portrait and landscape (optimized for portrait)</li>
+    </ul>
+    
+    <h3>Minimum System Requirements</h3>
+    <p><strong>Hardware</strong></p>
+    <ul>
+        <li>CPU: 1 GHz single-core or better</li>
+        <li>RAM: 512 MB minimum</li>
+        <li>Storage: 5 MB free space</li>
+        <li>Graphics: Any GPU supporting CSS transforms</li>
+    </ul>
+    <p><strong>Software</strong></p>
+    <ul>
+        <li>Modern web browser with JavaScript enabled</li>
+        <li>Audio support (for sound effects)</li>
+        <li>Internet connection (for external CDN fonts)</li>
+    </ul>
+    
+    <h3>Known Limitations</h3>
+    <p><strong>Sound Autoplay</strong></p>
+    <ul>
+        <li>Browsers may block sounds until user interaction</li>
+        <li>First click will enable audio playback</li>
+    </ul>
+    <p><strong>External Dependencies</strong></p>
+    <ul>
+        <li>Requires Tailwind CDN for styles (can be self-hosted)</li>
+        <li>Requires Google Fonts CDN for Cinzel font</li>
+    </ul>
+    <p><strong>Mobile Browser UI</strong></p>
+    <ul>
+        <li>Address bar may appear/disappear on scroll</li>
+        <li>VisualViewport API handles most cases</li>
+    </ul>
+    <p><strong>Offline Functionality</strong></p>
+    <ul>
+        <li>Core game works offline</li>
+        <li>Fonts and Tailwind may fail without internet</li>
+    </ul>
+    <hr>
+    
+    <!-- ============ 10. COMMON ISSUES & TROUBLESHOOTING ============ -->
+    <h2>10. Common Issues & Troubleshooting</h2>
+    
+    <h3>Installation Issues</h3>
+    <p><strong>Q: Game doesn't load, blank screen appears</strong><br>A: Check browser console (F12) for errors. Common causes:</p>
+    <ul>
+        <li>Missing files: Ensure all files uploaded correctly</li>
+        <li>Path issues: Sounds folder must be in same directory as index.html</li>
+        <li>JavaScript errors: Verify game.js loads properly</li>
+    </ul>
+    
+    <p><strong>Q: Styles look broken or missing</strong><br>A: Tailwind CDN may be blocked. Solutions:</p>
+    <ul>
+        <li>Check internet connection</li>
+        <li>Replace CDN link with local Tailwind file</li>
+        <li>Use alternative CDN</li>
+    </ul>
+    
+    <p><strong>Q: Sound effects don't play</strong><br>A: Browser autoplay policies. Solutions:</p>
+    <ul>
+        <li>Click any button first to enable audio</li>
+        <li>Check mute button state</li>
+        <li>Verify MP3 files exist and are not corrupted</li>
+    </ul>
+    
+    <h3>Gameplay Issues</h3>
+    <p><strong>Q: Play button stays disabled</strong><br>A: You must select a prediction first (color or suit). Yellow ring indicates selection.</p>
+    
+    <p><strong>Q: Balance doesn't update correctly</strong><br>A: Check browser console for JavaScript errors. Verify no modifications to updateUI() function.</p>
+    
+    <p><strong>Q: Card flip animation not working</strong><br>A: Ensure CSS transitions not overridden. Check that .card-flip-inner.revealed class is applied.</p>
+    
+    <p><strong>Q: Coins don't appear on wins</strong><br>A: Coin container may be hidden. Check z-index values in CSS.</p>
+    
+    <h3>Mobile-Specific Issues</h3>
+    <p><strong>Q: Game too small on mobile</strong><br>A: Scaling is automatic. If too small, adjust baseWidth/baseHeight in handleResize() function.</p>
+    
+    <p><strong>Q: Buttons difficult to tap</strong><br>A: All buttons are minimum 44x44px as recommended. If issues persist, increase tap target sizes.</p>
+    
+    <p><strong>Q: Address bar causes layout shift</strong><br>A: VisualViewport API handles this. Update to latest browser version.</p>
+    
+    <h3>Modal Issues</h3>
+    <p><strong>Q: Modals don't close when clicking backdrop</strong><br>A: Backdrop click handlers attached. Check if modal-hidden class is being applied.</p>
+    
+    <p><strong>Q: Bet input accepts invalid values</strong><br>A: Input validation in confirmBet handler converts invalid to current bet. Add additional validation if needed.</p>
+    
+    <h3>Debugging Tips</h3>
+    <ol>
+        <li>Open Browser Console: F12 or right-click → Inspect → Console tab</li>
+        <li>Check Network Tab: Verify all files load (200 status)</li>
+        <li>Test in Incognito Mode: Eliminates cache and extension issues</li>
+        <li>Disable Extensions: Ad blockers may interfere</li>
+        <li>Check JavaScript Errors: Red error messages indicate problems</li>
+    </ol>
+    
+    <h3>Frequently Asked Questions</h3>
+    <p><strong>Q: Can I change the maximum bet?</strong><br>A: Yes, modify MAX_BET constant in game.js</p>
+    <p><strong>Q: How do I add more suits?</strong><br>A: Add to SUITS array and update UI in index.html</p>
+    <p><strong>Q: Can I remove the splash screen?</strong><br>A: Set splash.style.display = 'none' in game.js or modify HTML</p>
+    <p><strong>Q: Is this legal for real gambling?</strong><br>A: This is for entertainment only. Check local laws regarding gambling simulations.</p>
+    <p><strong>Q: How do I reset to default settings?</strong><br>A: Re-download original files or manually reset constants in game.js</p>
+    <hr>
+    
+    <!-- ============ 11. SECURITY & BEST PRACTICES ============ -->
+    <h2>11. Security & Best Practices</h2>
+    
+    <h3>Input Validation</h3>
+    <p><strong>Bet Amount Validation</strong></p>
+    <ul>
+        <li>parseInt() converts string input to number</li>
+        <li>NaN check prevents invalid entries</li>
+        <li>Bet capped at current balance: Math.min(val, balance)</li>
+        <li>Negative numbers not possible due to input validation</li>
+    </ul>
+    
+    <h3>Game State Protection</h3>
+    <ul>
+        <li>Play button disabled when not in 'betting' state</li>
+        <li>isTransitioning flag prevents double-clicks during animations</li>
+        <li>Prediction buttons disabled during non-betting states</li>
+    </ul>
+    
+    <h3>Anti-Tampering Considerations</h3>
+    <p><strong>Client-Side Limitations</strong></p>
+    <ul>
+        <li>As a client-side game, users can modify JavaScript in browser</li>
+        <li>Not suitable for real-money gambling</li>
+        <li>Balance manipulation possible via console; for entertainment only</li>
+    </ul>
+    
+    <p><strong>Integrity Measures</strong></p>
+    <ul>
+        <li>No sensitive data stored</li>
+        <li>No server communication to protect</li>
+        <li>Game logic transparent for educational purposes</li>
+    </ul>
+    
+    <h3>Safe Deployment Practices</h3>
+    <p><strong>Production Server Checklist</strong></p>
+    <ul>
+        <li>Use HTTPS to prevent content injection</li>
+        <li>Set proper CORS headers if loading external resources</li>
+        <li>Implement Content Security Policy (CSP) headers</li>
+        <li>Regular backups of customized files</li>
+    </ul>
+    
+    <p><strong>Code Integrity</strong></p>
+    <ul>
+        <li>Minify game.js for production (optional)</li>
+        <li>Remove console.log statements (optional but recommended)</li>
+        <li>Validate all user inputs if adding server components</li>
+    </ul>
+    
+    <p><strong>Data Handling</strong></p>
+    <ul>
+        <li>No personal data collected</li>
+        <li>No cookies or local storage used</li>
+        <li>No tracking or analytics included</li>
+        <li>Session state resets on page reload</li>
+    </ul>
+    <hr>
+    
+    <!-- ============ 12. UPDATE & MAINTENANCE GUIDE ============ -->
+    <h2>12. Update & Maintenance Guide</h2>
+    
+    <h3>How to Update the Project Safely</h3>
+    <p><strong>Step 1: Backup Customizations</strong><br>Before updating, create backups of:</p>
+    <ul>
+        <li>game.js (if you modified game logic)</li>
+        <li>index.html (if you changed HTML structure)</li>
+        <li>styles.css (if you added custom styles)</li>
+        <li>sounds/ (if you replaced audio files)</li>
+    </ul>
+    
+    <p><strong>Step 2: Compare Changes</strong></p>
+    <ul>
+        <li>Review update notes/changelog from CodeCanyon</li>
+        <li>Identify which files have been modified in the update</li>
+    </ul>
+    
+    <p><strong>Step 3: Apply Updates</strong></p>
+    <p>Option A: Fresh Install with Customizations</p>
+    <ol>
+        <li>Download new version</li>
+        <li>Copy your custom files into new version</li>
+        <li>Test thoroughly before deploying</li>
+    </ol>
+    <p>Option B: Merge Changes</p>
+    <ol>
+        <li>Use file comparison tool (WinMerge, Beyond Compare)</li>
+        <li>Merge your custom code with new features</li>
+        <li>Test all functionality</li>
+    </ol>
+    
+    <p><strong>Step 4: Version Control Recommendations</strong></p>
+    <ul>
+        <li>Keep original files separate from custom versions</li>
+        <li>Document all changes in a README file</li>
+        <li>Use Git for tracking modifications</li>
+    </ul>
+    
+    <h3>Overwriting Files Without Breaking Functionality</h3>
+    <p><strong>Safe Files to Overwrite</strong></p>
+    <ul>
+        <li>Sounds: Replace MP3 files freely</li>
+        <li>Images/CSS: Modify styles.css safely</li>
+        <li>HTML content: Editable without breaking core logic</li>
+    </ul>
+    <p><strong>Files Requiring Care</strong></p>
+    <ul>
+        <li>game.js: Contains all logic; merge carefully</li>
+        <li>index.html: Structure changes may affect JavaScript selectors</li>
+    </ul>
+    
+    <h3>Testing Checklist After Updates</h3>
+    <ol>
+        <li>Splash screen loads and progresses</li>
+        <li>All prediction buttons respond</li>
+        <li>Play button enables correctly</li>
+        <li>Card flip animation works</li>
+        <li>Balance updates properly</li>
+        <li>Win/loss sounds play</li>
+        <li>All modals open and close</li>
+        <li>Mobile scaling functions</li>
+    </ol>
+    
+    <h3>Versioning Recommendations</h3>
+    <ul>
+        <li>Keep version numbers in file headers</li>
+        <li>Document changes in LICENSE.txt or separate changelog</li>
+        <li>Example version format: v1.0.0 (major.minor.patch)</li>
+    </ul>
+    
+    <h3>Long-Term Maintenance</h3>
+    <p><strong>Browser Compatibility</strong></p>
+    <ul>
+        <li>Test with new browser versions quarterly</li>
+        <li>Update Tailwind CDN version if needed</li>
+    </ul>
+    <p><strong>Performance Monitoring</strong></p>
+    <ul>
+        <li>Check for JavaScript deprecation warnings</li>
+        <li>Monitor for CSS property changes</li>
+    </ul>
+    <p><strong>Backup Strategy</strong></p>
+    <ul>
+        <li>Weekly backups of live site</li>
+        <li>Keep original CodeCanyon download for reference</li>
+    </ul>
+    <hr>
+    
+    <!-- ============ 13. LICENSE & USAGE INFORMATION ============ -->
+    <h2>13. License & Usage Information</h2>
+    
+    <h3>CodeCanyon Regular License</h3>
+    <p><strong>Permitted Uses</strong></p>
+    <ul>
+        <li>Use in one end product (website, application, or project)</li>
+        <li>Free for end users (no charge for access)</li>
+        <li>Customize and modify for personal or client use</li>
+        <li>Integrate into larger projects</li>
+        <li>Use in educational settings</li>
+    </ul>
+    <p><strong>Prohibited Uses</strong></p>
+    <ul>
+        <li>Selling or redistributing source code</li>
+        <li>Using in multiple projects (one license per project)</li>
+        <li>Claiming authorship of original code</li>
+        <li>Using in paid apps, SaaS products, or subscription services</li>
+        <li>Sharing code publicly or privately</li>
+    </ul>
+    
+    <h3>CodeCanyon Extended License</h3>
+    <p><strong>Permitted Additional Uses</strong></p>
+    <ul>
+        <li>Use in one end product that charges users for access</li>
+        <li>Monetize directly through the game</li>
+        <li>Commercial integration into larger platforms</li>
+    </ul>
+    <p><strong>Prohibited (Under Both Licenses)</strong></p>
+    <ul>
+        <li>Reselling source code as-is or modified</li>
+        <li>Using in multiple projects with single license</li>
+        <li>Public redistribution of code</li>
+    </ul>
+    
+    <h3>Modification Rights</h3>
+    <p>You are allowed to:</p>
+    <ul>
+        <li>Change colors, styles, and visual appearance</li>
+        <li>Modify game logic and behavior</li>
+        <li>Replace assets (sounds, fonts, backgrounds)</li>
+        <li>Translate text and labels</li>
+        <li>Integrate into larger applications</li>
+    </ul>
+    <p>You are NOT allowed to:</p>
+    <ul>
+        <li>Remove copyright notices (ImpresaDev copyright remains)</li>
+        <li>Resell the game as your own</li>
+        <li>Include in stock templates or collections</li>
+    </ul>
+    
+    <h3>Attribution Requirements</h3>
+    <ul>
+        <li>Copyright notice must remain in LICENSE.txt</li>
+        <li>Original authorship credit must be preserved</li>
+        <li>License terms must accompany distribution</li>
+    </ul>
+    
+    <h3>Third-Party Components</h3>
+    <p><strong>Tailwind CSS</strong></p>
+    <ul>
+        <li>MIT License</li>
+        <li>Used via CDN, can be self-hosted</li>
+    </ul>
+    <p><strong>Google Fonts (Cinzel)</strong></p>
+    <ul>
+        <li>Open Font License</li>
+        <li>Free for commercial use</li>
+    </ul>
+    <p><strong>Sound Effects</strong></p>
+    <ul>
+        <li>Included with license</li>
+        <li>Can be replaced freely</li>
+    </ul>
+    <hr>
+    
+    <!-- ============ 14. SUPPORT INFORMATION ============ -->
+    <h2>14. Support Information</h2>
+    
+    <h3>How to Request Support</h3>
+    <p><strong>Contact Email</strong><br>khondokarragib@gmail.com</p>
+    <p><strong>Preferred Contact Method</strong><br>Email with clear subject line: "Lucky Card Game Support - [Your Issue]"</p>
+    
+    <h3>Information to Provide</h3>
+    <p>When requesting support, include:</p>
+    <ol>
+        <li><strong>License Information</strong>
+            <ul>
+                <li>CodeCanyon purchase code</li>
+                <li>Date of purchase</li>
+            </ul>
+        </li>
+        <li><strong>Technical Details</strong>
+            <ul>
+                <li>Browser name and version</li>
+                <li>Device type (desktop/mobile)</li>
+                <li>Operating system</li>
+                <li>Screenshots of the issue</li>
+                <li>Browser console errors (if any)</li>
+            </ul>
+        </li>
+        <li><strong>Issue Description</strong>
+            <ul>
+                <li>Step-by-step reproduction</li>
+                <li>Expected behavior</li>
+                <li>Actual behavior</li>
+                <li>When the issue started</li>
+            </ul>
+        </li>
+        <li><strong>Customizations Made</strong>
+            <ul>
+                <li>List any modifications to original code</li>
+                <li>Recent changes before issue appeared</li>
+            </ul>
+        </li>
+    </ol>
+    
+    <h3>Support Policy</h3>
+    <p><strong>Included Support</strong></p>
+    <ul>
+        <li>Assistance with installation issues</li>
+        <li>Bug verification and fixes</li>
+        <li>Clarification on documentation</li>
+        <li>Compatibility guidance</li>
+    </ul>
+    <p><strong>Not Included</strong></p>
+    <ul>
+        <li>Custom development services</li>
+        <li>Third-party integration help</li>
+        <li>Extensive code modifications</li>
+        <li>Design services</li>
+    </ul>
+    
+    <h3>Response Time</h3>
+    <ul>
+        <li>Within 24-48 hours (business days)</li>
+        <li>Priority for verified license holders</li>
+    </ul>
+    
+    <h3>Before Contacting Support</h3>
+    <ol>
+        <li>Read this documentation thoroughly</li>
+        <li>Check browser console for errors</li>
+        <li>Test in incognito/private mode</li>
+        <li>Disable browser extensions</li>
+        <li>Verify file integrity</li>
+        <li>Review common issues section</li>
+    </ol>
+    
+    <h3>Professional Support Wording</h3>
+    <p class="note">"Thank you for purchasing Lucky Card. For technical support, please email khondokarragib@gmail.com with your purchase code and detailed issue description. We aim to respond within 48 hours. Please note that support covers installation assistance, bug fixes, and documentation clarification. Custom development requests require separate arrangements."</p>
+    
+    <div class="version">
+        Documentation Version 1.0<br>
+        Last Updated: 18-02-2026<br>
+        For Lucky Card - HTML5 Casino Game
+    </div>
+    
+    <div style="text-align:center; margin-top:2rem; opacity:0.3; font-size:1.5rem;">♠ ♥ ♣ ♦</div>
+</div>
+</body>
+</html>

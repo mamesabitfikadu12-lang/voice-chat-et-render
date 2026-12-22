@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Balloon Crash – Complete Documentation</title>
+  <style>
+    /* ---------- RESET & BASE ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0b0f17;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      line-height: 1.6;
+      color: #e9edf5;
+      padding: 2rem 1rem;
+    }
+
+    .document-wrapper {
+      max-width: 1280px;
+      margin: 0 auto;
+      background: rgba(18, 25, 40, 0.85);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border-radius: 2rem;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* ---------- TYPOGRAPHY & SPACING ---------- */
+    h1, h2, h3, h4 {
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: #ffffff;
+      margin-top: 2.2rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.2);
+      padding-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: 2.8rem;
+      margin-top: 0.2rem;
+      border-bottom: 2px solid #facc15;
+      display: inline-block;
+      padding-bottom: 0.25rem;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff8e7, #facc15);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      border-image: none;
+    }
+
+    h2 {
+      font-size: 2rem;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.3);
+      margin-top: 3rem;
+    }
+
+    h3 {
+      font-size: 1.6rem;
+      border-bottom: 1px dashed rgba(250, 204, 21, 0.2);
+      margin-top: 2.5rem;
+    }
+
+    h4 {
+      font-size: 1.3rem;
+      border-bottom: none;
+      margin-top: 1.8rem;
+      color: #facc15;
+    }
+
+    p, li, .text-block {
+      margin-bottom: 1.2rem;
+      color: #cfd9ed;
+    }
+
+    strong {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    a {
+      color: #facc15;
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(250, 204, 21, 0.5);
+    }
+
+    a:hover {
+      color: #ffd966;
+      border-bottom: 1px solid #facc15;
+    }
+
+    hr {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #facc15, transparent);
+      margin: 2.5rem 0;
+    }
+
+    /* ---------- LISTS ---------- */
+    ul, ol {
+      margin-left: 1.8rem;
+      margin-bottom: 1.8rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    ul li::marker {
+      color: #facc15;
+    }
+
+    ol li::marker {
+      color: #facc15;
+      font-weight: 500;
+    }
+
+    /* ---------- TABLES ---------- */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 2rem 0 2.5rem 0;
+      border-radius: 1.2rem;
+      border: 1px solid rgba(255,255,255,0.05);
+      background: rgba(10, 15, 26, 0.7);
+      backdrop-filter: blur(2px);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      min-width: 600px;
+    }
+
+    th {
+      background: rgba(250, 204, 21, 0.15);
+      color: #facc15;
+      font-weight: 600;
+      text-align: left;
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid #facc1533;
+      font-size: 1rem;
+    }
+
+    td {
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    td:first-child, th:first-child {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-weight: 500;
+      color: #facc15;
+      background: rgba(0,0,0,0.2);
+    }
+
+    code, .inline-code {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      background: #1e2538;
+      color: #facc15;
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.5rem;
+      font-size: 0.9rem;
+      border: 1px solid #2f3a5c;
+      white-space: nowrap;
+    }
+
+    pre {
+      background: #0c1120;
+      padding: 1.2rem;
+      border-radius: 1rem;
+      border-left: 4px solid #facc15;
+      overflow-x: auto;
+      font-family: 'SF Mono', monospace;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin: 1.8rem 0;
+      box-shadow: inset 0 0 0 1px #2d374f;
+    }
+
+    .note-box {
+      background: rgba(250, 204, 21, 0.07);
+      border-left: 5px solid #facc15;
+      padding: 1.5rem 2rem;
+      border-radius: 1.2rem;
+      margin: 2rem 0;
+      backdrop-filter: blur(2px);
+    }
+
+    .note-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.8rem;
+      margin: 2rem 0;
+    }
+
+    .card {
+      background: rgba(20, 28, 45, 0.7);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      border: 1px solid rgba(250,204,21,0.1);
+      backdrop-filter: blur(4px);
+      transition: 0.2s;
+    }
+
+    .card strong {
+      color: #facc15;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin: 1.5rem 0;
+    }
+
+    .tag {
+      background: #232e48;
+      padding: 0.4rem 1.2rem;
+      border-radius: 3rem;
+      font-size: 0.9rem;
+      border: 1px solid #3a4870;
+      color: #f0f4ff;
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 1rem 0.5rem; }
+      .document-wrapper { padding: 1.5rem 1rem; }
+      h1 { font-size: 2rem; }
+      h2 { font-size: 1.6rem; }
+      h3 { font-size: 1.4rem; }
+    }
+
+    .badge {
+      background: #facc15;
+      color: #0b0f17;
+      font-weight: 600;
+      padding: 0.2rem 1rem;
+      border-radius: 3rem;
+      font-size: 0.8rem;
+      display: inline-block;
+      margin-right: 0.5rem;
+    }
+
+    .file-tree {
+      background: #0f1422;
+      padding: 1.5rem 2rem;
+      border-radius: 1.5rem;
+      font-family: 'SF Mono', monospace;
+      border: 1px solid #2f3a5c;
+      line-height: 2;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .file-tree span {
+      color: #a9c0f0;
+    }
+
+    .file-tree .folder {
+      color: #facc15;
+      font-weight: 600;
+    }
+
+    /* preserve exact formatting */
+    .exact-text {
+      white-space: normal;
+    }
+  </style>
+</head>
+<body>
+<div class="document-wrapper">
+
+  <!-- Title exactly as given -->
+  <h1>Balloon Crash – Complete Documentation</h1>
+
+  <!-- PRODUCT OVERVIEW -->
+  <h2>Product Overview</h2>
+  <p><strong>Product Name:</strong> Balloon Crash – Pump & Cash Out</p>
+  <p><strong>Short Description:</strong><br>
+  Balloon Crash is a premium HTML5 casino-style crash game where players inflate a balloon by pumping a valve and must cash out before the balloon bursts. The multiplier increases as the balloon grows, creating tension and excitement. Built with vanilla JavaScript, SVG graphics, and a sleek glass-morphism dark theme, this game is optimized for both desktop and mobile browsers.
+  </p>
+
+  <p><strong>Target Users:</strong></p>
+  <ul>
+    <li>Web developers looking to add a crash game to their casino or gaming site</li>
+    <li>Game development agencies seeking a ready-to-deploy HTML5 game</li>
+    <li>Beginners who want a fully functional, customizable game project</li>
+    <li>Non-developers who can follow simple installation steps to get the game running</li>
+  </ul>
+
+  <p><strong>Use Cases:</strong></p>
+  <ul>
+    <li>Online casino or gambling websites</li>
+    <li>Social casino games (play-money only)</li>
+    <li>Educational projects demonstrating game physics and state management</li>
+    <li>Portfolio projects for web developers</li>
+    <li>Private gaming communities</li>
+  </ul>
+
+  <p><strong>Platform Compatibility:</strong></p>
+  <ul>
+    <li>Browsers: Chrome, Firefox, Safari, Edge (latest versions)</li>
+    <li>Devices: Desktop, tablet, and mobile phones with touch support</li>
+    <li>Operating Systems: Windows, macOS, Linux, iOS, Android</li>
+    <li>Server: Any standard web server (Apache, Nginx, etc.) – no backend required</li>
+  </ul>
+
+  <hr>
+
+  <!-- KEY FEATURES -->
+  <h2>Key Features</h2>
+  <ul>
+    <li><strong>Unique Pump Mechanic:</strong> Players physically interact by holding the valve to inflate the balloon, creating a tactile and engaging experience.</li>
+    <li><strong>Dynamic Multiplier System:</strong> Multiplier increases in real-time based on balloon volume, with color-coded risk levels (green = low, orange = medium, red = high).</li>
+    <li><strong>Realistic Physics Engine:</strong> Balloon wobbles, stretches, and shakes based on pressure and instability, with a breathing effect for natural movement.</li>
+    <li><strong>Auto Cashout Feature:</strong> Players can set a target multiplier for automatic cashout, with a cancel option.</li>
+    <li><strong>Provably Fair RNG:</strong> Crash points are generated using a mathematical formula based on the configured Return to Player (RTP) value.</li>
+    <li><strong>Immersive Visual Effects:</strong>
+      <ul>
+        <li>Glass morphism UI with premium dark theme</li>
+        <li>Gas particle animation during pumping</li>
+        <li>Screen shake and shatter effect on balloon burst</li>
+        <li>Pressure gauge needle that moves with multiplier</li>
+        <li>Smooth SVG animations and transitions</li>
+      </ul>
+    </li>
+    <li><strong>Audio System:</strong> Preloaded sound effects for click, cashout, and blast, with mute toggle.</li>
+    <li><strong>Responsive Design:</strong> Fully playable on mobile devices with touch-optimized controls.</li>
+    <li><strong>Quick Bet Buttons:</strong> Min, Half, Double, Max for rapid bet adjustments.</li>
+    <li><strong>Help Overlay:</strong> Built-in instructions for new players.</li>
+    <li><strong>Splash Screen:</strong> Professional loading animation with progress bar and asset preloading.</li>
+    <li><strong>No External Dependencies:</strong> Pure vanilla JavaScript, CSS, and SVG – no jQuery or heavy libraries.</li>
+    <li><strong>Fully Customizable:</strong> Colors, gameplay parameters, sounds, and text can be changed easily.</li>
+  </ul>
+
+  <hr>
+
+  <!-- DEMO & PREVIEW INFORMATION -->
+  <h2>Demo & Preview Information</h2>
+  <p><strong>How the Demo Works:</strong><br>
+  When the game loads, a splash screen appears with a loading bar. After assets are loaded, the player clicks "Enter Game" to access the main interface. The initial balance is $1,000. The player enters a bet amount (minimum $10, maximum $1,000) and optionally sets an auto cashout multiplier. Clicking "Place Bet" deducts the bet amount and starts the game.</p>
+
+  <p><strong>User Interaction:</strong></p>
+  <ul>
+    <li><strong>Pumping:</strong> Click and hold (or touch and hold on mobile) the red valve handle on the right side of the gas tank. Each pump increases balloon volume and the multiplier.</li>
+    <li><strong>Cashout:</strong> Click the green "CASHOUT" button at any time to secure winnings (bet × current multiplier).</li>
+    <li><strong>Auto Cashout:</strong> Enable the checkbox and set a multiplier; the game will automatically cash out when that value is reached.</li>
+    <li><strong>Cancel Auto Cashout:</strong> If auto cashout is enabled, a red "Cancel Auto Cashout" button appears – clicking it disables auto cashout for the current round.</li>
+    <li><strong>Reset Balance:</strong> The small refresh icon next to the balance resets funds to $1,000 (idle state only).</li>
+    <li><strong>Sound Toggle:</strong> Mute or unmute all game sounds.</li>
+    <li><strong>Help Button:</strong> Opens an overlay with gameplay instructions.</li>
+  </ul>
+
+  <p><strong>Expected Behavior:</strong></p>
+  <ul>
+    <li>The balloon grows and wobbles more as the multiplier increases.</li>
+    <li>The multiplier display changes color from white → orange → red as risk rises.</li>
+    <li>If the balloon bursts before cashout, the player loses the bet and sees a "Better luck next time" toast with a red burst effect.</li>
+    <li>If the player cashes out successfully, a green toast displays the win amount.</li>
+    <li>After a win or loss, the game resets to idle state, and the player must manually place another bet (no auto-restart).</li>
+  </ul>
+
+  <hr>
+
+  <!-- FOLDER & FILE STRUCTURE EXPLANATION -->
+  <h2>Folder & File Structure Explanation</h2>
+  <div class="file-tree">
+balloon-crash/
+│
+├── index.html               # Main HTML entry point
+├── LICENSE.txt              # Envato license information
+│
+├── css/
+│   └── style.css            # All game styles (dark theme, glass morphism, animations)
+│
+├── js/
+│   ├── main.js              # Core game logic, state management, event handlers
+│   ├── constants.js         # Game constants (RTP, bet limits, physics parameters)
+│   ├── audio.js             # Audio preloading and playback
+│   ├── physics.js           # Balloon rendering, shatter effects, physics calculations
+│   └── rng.js               # Crash point generation using RTP formula
+│
+└── sounds/                   # Sound effects (to be added by buyer)
+    ├── click.wav            # UI click / pump sound
+    ├── cashout.wav          # Successful cashout sound
+    └── blast.wav            # Balloon pop sound
+  </div>
+
+  <p><strong>Important Files Explained:</strong></p>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>index.html</td><td>Single HTML file containing the entire game structure, SVG canvas, UI elements, and splash screen.</td></tr>
+        <tr><td>style.css</td><td>All visual styling: colors, fonts, animations, responsive breakpoints, and glass effects.</td></tr>
+        <tr><td>main.js</td><td>Heart of the game. Manages game state (balance, multiplier, game phase), event listeners, game loop, and UI updates.</td></tr>
+        <tr><td>constants.js</td><td>Central configuration file. Modify game behavior here: RTP, starting balance, bet limits, growth rate, etc.</td></tr>
+        <tr><td>audio.js</td><td>Handles preloading of sound assets and playback with mute support.</td></tr>
+        <tr><td>physics.js</td><td>Contains drawBalloonPath() for SVG shape generation, createShards() for burst particles, and updateShards() for physics.</td></tr>
+        <tr><td>rng.js</td><td>Single function generateCrashPoint() that returns a multiplier based on RTP and random value.</td></tr>
+        <tr><td>sounds/</td><td>Directory for WAV files. Buyer must provide or replace these with own sounds.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr>
+
+  <!-- INSTALLATION GUIDE -->
+  <h2>Installation Guide (Step-by-Step)</h2>
+  
+  <h3>Local Installation (for testing/development)</h3>
+  <ol>
+    <li><strong>Requirements:</strong>
+      <ul>
+        <li>A modern web browser (Chrome, Firefox, Safari, Edge)</li>
+        <li>A code editor (optional, for customization)</li>
+        <li>No web server required – the game runs directly from the file system.</li>
+      </ul>
+    </li>
+    <li><strong>Steps:</strong>
+      <ul>
+        <li>Download and unzip the purchased package.</li>
+        <li>Open the unzipped folder.</li>
+        <li>Double-click index.html.</li>
+        <li>The game will open in your default browser and run immediately.</li>
+      </ul>
+    </li>
+    <li><strong>Troubleshooting:</strong>
+      <ul>
+        <li>If sounds do not play, check that the sounds/ folder contains the three WAV files. If missing, add your own or set isMuted = true in main.js (line ~20) to disable audio.</li>
+        <li>If the layout appears broken, ensure your browser supports CSS variables and flexbox (all modern browsers do).</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h3>Web Server / Hosting Installation</h3>
+  <ol>
+    <li><strong>Requirements:</strong>
+      <ul>
+        <li>A web hosting account or a cloud server with file access (FTP/SFTP).</li>
+        <li>No server-side language required – static hosting is sufficient.</li>
+      </ul>
+    </li>
+    <li><strong>Steps:</strong>
+      <ul>
+        <li>Upload all files and folders to your web server using FTP or your hosting control panel's file manager.</li>
+        <li>Maintain the exact folder structure as in the package.</li>
+        <li>Navigate to your domain where the files are placed (e.g., https://yourdomain.com/balloon-crash/).</li>
+        <li>The game should load automatically.</li>
+      </ul>
+    </li>
+    <li><strong>Optional – Setting a Custom Document Root:</strong>
+      <ul>
+        <li>If you want the game to be the main page of a subdomain or directory, ensure index.html is in the root of that directory.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <div class="note-box">
+    <p><strong>Important Notes</strong></p>
+    <ul>
+      <li>No build tools, compilers, or dependencies are required.</li>
+      <li>The game runs entirely client-side.</li>
+      <li>All file paths in the code are relative, so moving the folder will not break links.</li>
+    </ul>
+  </div>
+
+  <hr>
+
+  <!-- CONFIGURATION & CUSTOMIZATION -->
+  <h2>Configuration & Customization</h2>
+  
+  <h3>Changing Colors, Styles, Themes</h3>
+  <p>All visual styles are located in css/style.css. The file uses CSS variables (custom properties) for easy global changes.</p>
+  
+  <p><strong>Example: Modifying the accent color (gold)</strong></p>
+  <pre>:root {
+    --accent: #facc15;        /* Change to any color, e.g., #ff0000 for red */
+    --accent-hover: #eab308;  /* Hover state */
+}</pre>
+
+  <p><strong>Other key variables:</strong></p>
+  <ul>
+    <li>--bg-dark: Main background</li>
+    <li>--bg-card: Panel backgrounds</li>
+    <li>--success: Cashout button green</li>
+    <li>--danger: Cancel button / burst color</li>
+    <li>--text-primary: Main text color</li>
+  </ul>
+
+  <h3>Modifying Gameplay Logic / Behavior</h3>
+  <p>Game constants are centralized in js/constants.js. Edit this file to adjust:</p>
+  
+  <pre>export const CONFIG = {
+    RTP: 0.95,                // Return to Player (0.95 = 95%)
+    BASE_RADIUS: 15,          // Starting balloon size
+    MAX_VOLUME: 250,          // Max volume before guaranteed pop
+    INITIAL_BALANCE: 1000,    // Starting money
+    MIN_BET: 10,              // Minimum bet
+    MAX_BET: 1000,            // Maximum bet
+    GROWTH_RATE: 0.05,        // Base growth per frame
+};</pre>
+
+  <p><strong>Changing RTP (Difficulty):</strong></p>
+  <ul>
+    <li>Lower RTP (e.g., 0.90) makes the game harder (balloon pops earlier on average).</li>
+    <li>Higher RTP (e.g., 0.99) makes it easier.</li>
+    <li>Note: RTP is used in the crash point formula in rng.js.</li>
+  </ul>
+
+  <p><strong>Adjusting Growth Speed:</strong></p>
+  <ul>
+    <li>Increase GROWTH_RATE for faster multiplier increase.</li>
+    <li>Decrease for slower gameplay.</li>
+  </ul>
+
+  <h3>Replacing Images, Sounds, Fonts</h3>
+  <p><strong>Sounds:</strong><br>
+  Replace the placeholder WAV files in the sounds/ folder with your own. Maintain the same filenames (click.wav, cashout.wav, blast.wav).<br>
+  Alternatively, modify the SOUNDS object in js/audio.js to point to different files.</p>
+
+  <p><strong>Fonts:</strong><br>
+  The game uses Google Fonts. To change fonts, edit the &lt;link&gt; tags in index.html and update the --font-sans and --font-display variables in style.css.</p>
+
+  <p><strong>SVG Graphics:</strong><br>
+  All game graphics are drawn with SVG code inside index.html. To change tank color, balloon gradient, or valve shape, modify the SVG elements directly. The tank uses linear gradients defined in &lt;defs&gt;.</p>
+
+  <h3>Configuring Environment Variables</h3>
+  <p>There are no environment variables. All configuration is done in the JavaScript and CSS files as described above.</p>
+
+  <hr>
+
+  <!-- CODE ARCHITECTURE & LOGIC OVERVIEW -->
+  <h2>Code Architecture & Logic Overview</h2>
+  
+  <h3>High-Level System Design</h3>
+  <p>The game follows a modular, event-driven architecture with a central state object and a requestAnimationFrame game loop. Each module has a single responsibility:</p>
+  
+  <ol>
+    <li><strong>main.js</strong> – Orchestrates everything:
+      <ul>
+        <li>Maintains the global state object (balance, multiplier, game phase, physics values).</li>
+        <li>Listens for DOM events (clicks, touches, input changes).</li>
+        <li>Runs the main loop() that updates physics and renders the balloon.</li>
+        <li>Handles game actions (placeBet, cashOut, crash, resetToIdle).</li>
+      </ul>
+    </li>
+    <li><strong>physics.js</strong> – Encapsulates all balloon-related calculations:
+      <ul>
+        <li>drawBalloonPath() generates the SVG path for the balloon based on radius and wobble.</li>
+        <li>createShards() creates burst particle elements.</li>
+        <li>updateShards() applies gravity and friction to particles.</li>
+      </ul>
+    </li>
+    <li><strong>rng.js</strong> – Simple random crash point generator.
+      <ul>
+        <li>Formula: crash = max(1.0, RTP / (1 - random)) ensures long-term RTP alignment.</li>
+      </ul>
+    </li>
+    <li><strong>audio.js</strong> – Preloads sounds and provides playSound() with mute check.</li>
+    <li><strong>constants.js</strong> – Central configuration for all tunable parameters.</li>
+  </ol>
+
+  <h3>Core Game Loop</h3>
+  <ol>
+    <li>User places a bet → placeBet() is called.
+      <ul>
+        <li>Balance is deducted.</li>
+        <li>A crash point is generated.</li>
+        <li>Game state transitions to RUNNING.</li>
+        <li>Betting UI hides, active UI (cashout button) appears.</li>
+      </ul>
+    </li>
+    <li>The main updateGame(dt) function runs every frame:
+      <ul>
+        <li>If the valve is being pumped (state.isPumping), volume increases rapidly.</li>
+        <li>Natural growth is added every frame.</li>
+        <li>Multiplier is calculated as 1.0 + (volume / 22) ^ 1.4.</li>
+        <li>If multiplier reaches or exceeds the crash point, crash() is called.</li>
+        <li>If auto cashout is enabled and multiplier reaches target, cashOut() is called.</li>
+        <li>Spring physics update the wobble and position.</li>
+        <li>renderBalloon() updates all SVG elements.</li>
+      </ul>
+    </li>
+    <li>On cashout:
+      <ul>
+        <li>Winnings are added to balance.</li>
+        <li>Game state becomes CASHED_OUT.</li>
+        <li>Balloon floats away and fades out.</li>
+        <li>After a timeout, resetToIdle() restores the betting UI.</li>
+      </ul>
+    </li>
+    <li>On crash:
+      <ul>
+        <li>burstBalloon() hides the balloon and creates shards.</li>
+        <li>Screen shake and blast sound trigger.</li>
+        <li>After a timeout, resetToIdle() runs.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h3>Important Functions</h3>
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Function</th><th>Location</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>placeBet()</td><td>main.js</td><td>Validates bet, deducts balance, starts game</td></tr>
+        <tr><td>cashOut()</td><td>main.js</td><td>Calculates win, updates balance, shows result</td></tr>
+        <tr><td>crash()</td><td>main.js</td><td>Handles loss, triggers effects</td></tr>
+        <tr><td>resetToIdle()</td><td>main.js</td><td>Resets all state for next round</td></tr>
+        <tr><td>updateGame()</td><td>main.js</td><td>Core physics and logic update</td></tr>
+        <tr><td>renderBalloon()</td><td>main.js</td><td>Updates SVG based on current state</td></tr>
+        <tr><td>drawBalloonPath()</td><td>physics.js</td><td>Returns SVG path string for balloon shape</td></tr>
+        <tr><td>generateCrashPoint()</td><td>rng.js</td><td>Returns next crash multiplier</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr>
+
+  <!-- PERFORMANCE & OPTIMIZATION NOTES -->
+  <h2>Performance & Optimization Notes</h2>
+  <ul>
+    <li><strong>Efficient Rendering:</strong> The game uses SVG for graphics, which is hardware-accelerated in modern browsers. Only the balloon path, position, and colors are updated each frame – no DOM reflows.</li>
+    <li><strong>Game Loop:</strong> requestAnimationFrame ensures smooth 60 FPS updates and pauses when the tab is inactive, saving CPU.</li>
+    <li><strong>Particle System:</strong> Shards are simple SVG polygons; only a few (15) are created to maintain performance.</li>
+    <li><strong>Asset Preloading:</strong> Audio files are preloaded during the splash screen, preventing playback delays.</li>
+    <li><strong>Minimal Memory Usage:</strong> No large arrays or complex data structures; state is a simple object.</li>
+    <li><strong>Mobile Optimization:</strong> Touch events are used alongside mouse events; CSS media queries adjust layout for small screens.</li>
+    <li><strong>No External Libraries:</strong> Zero overhead from frameworks or jQuery.</li>
+  </ul>
+
+  <p><strong>Recommendations for Production:</strong></p>
+  <ul>
+    <li>Use a CDN for Google Fonts (already implemented).</li>
+    <li>Compress images if you add any (none are used currently).</li>
+    <li>Ensure your server has proper MIME types for .wav files (usually already set).</li>
+    <li>Consider converting sounds to MP3 or OGG for broader compatibility (modify audio.js paths accordingly).</li>
+  </ul>
+
+  <hr>
+
+  <!-- COMPATIBILITY & REQUIREMENTS -->
+  <h2>Compatibility & Requirements</h2>
+  
+  <p><strong>Supported Browsers</strong></p>
+  <ul>
+    <li>Google Chrome (version 60+)</li>
+    <li>Mozilla Firefox (version 55+)</li>
+    <li>Apple Safari (version 12+)</li>
+    <li>Microsoft Edge (version 80+)</li>
+    <li>Opera (latest)</li>
+    <li>Mobile Chrome and Safari on iOS/Android</li>
+  </ul>
+
+  <p><strong>Supported Devices</strong></p>
+  <ul>
+    <li>Desktop computers with mouse input</li>
+    <li>Laptops with trackpad</li>
+    <li>Tablets (touch-optimized)</li>
+    <li>Smartphones (portrait and landscape)</li>
+  </ul>
+
+  <p><strong>Minimum System Requirements</strong></p>
+  <ul>
+    <li>Any device that can run a modern browser</li>
+    <li>512 MB RAM (minimal)</li>
+    <li>Internet connection for font loading (optional, fallbacks provided)</li>
+  </ul>
+
+  <p><strong>Known Limitations</strong></p>
+  <ul>
+    <li><strong>Sound Autoplay:</strong> Some browsers block audio until user interaction. The game plays sounds only after a button click (Place Bet, pump, etc.), so this is not an issue.</li>
+    <li><strong>Touch Pressure Sensitivity:</strong> The pump action is binary (on/off), not pressure-sensitive – this is by design for simplicity.</li>
+    <li><strong>Offline Use:</strong> If Google Fonts cannot load, the browser will use system fonts (Inter and Lobster Two are not guaranteed).</li>
+    <li><strong>No Backend:</strong> The game does not save high scores or user data; it's purely client-side.</li>
+  </ul>
+
+  <hr>
+
+  <!-- COMMON ISSUES & TROUBLESHOOTING -->
+  <h2>Common Issues & Troubleshooting</h2>
+  
+  <div class="table-wrapper">
+    <table>
+      <thead><tr><th>Issue</th><th>Possible Cause</th><th>Solution</th></tr></thead>
+      <tbody>
+        <tr><td>Game does not load / blank screen</td><td>File paths incorrect</td><td>Ensure index.html is in the root and all JS/CSS files are in correct folders. Open browser console (F12) to check for 404 errors.</td></tr>
+        <tr><td>Balloon does not grow when pumping</td><td>Valve not interactive</td><td>Check that #valve-handle exists in SVG. Ensure you are clicking/holding the red part.</td></tr>
+        <tr><td>No sound</td><td>Missing sound files or muted</td><td>Verify sounds/ folder contains all three WAV files. Click the sound toggle icon to unmute. Check browser audio permissions.</td></tr>
+        <tr><td>Auto cashout not working</td><td>Auto checkbox not enabled</td><td>Ensure the checkbox next to the auto cashout input is checked. Also check that the target multiplier is greater than 1.00.</td></tr>
+        <tr><td>Bet input resets unexpectedly</td><td>Input validation</td><td>The game ensures bet is between MIN_BET and MAX_BET and ≤ balance. Adjust values in constants.js if needed.</td></tr>
+        <tr><td>Mobile: Valve hard to tap</td><td>Small hit area</td><td>The valve handle is intentionally made larger in SVG. On small screens, use two-finger zoom if needed.</td></tr>
+        <tr><td>Game runs too fast/slow</td><td>Frame rate issues</td><td>The game loop uses requestAnimationFrame and assumes ~60 FPS. If on a high-refresh monitor, it may run slightly faster. Adjust GROWTH_RATE in constants.js to compensate.</td></tr>
+        <tr><td>Crash point seems unfair</td><td>RTP configuration</td><td>The RNG is designed to meet the configured RTP over many rounds. Short-term variance is expected.</td></tr>
+        <tr><td>Balance does not reset</td><td>Reset button only works in IDLE state</td><td>Wait for the game to return to idle after a round, or refresh the page.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><strong>Debugging Tips</strong></p>
+  <ul>
+    <li>Open browser developer tools (F12).</li>
+    <li>Check the Console tab for JavaScript errors.</li>
+    <li>Look at the Network tab to ensure all files load successfully.</li>
+    <li>The crash point is logged to console for debugging: console.log("Crash Point (Debug):", state.crashPoint); (remove or comment out in production).</li>
+    <li>Use console.log(state) in updateGame() to inspect live values.</li>
+  </ul>
+
+  <hr>
+
+  <!-- SECURITY & BEST PRACTICES -->
+  <h2>Security & Best Practices</h2>
+  
+  <p><strong>Input Validation</strong></p>
+  <ul>
+    <li>Bet amount is validated against minimum, maximum, and current balance before placement.</li>
+    <li>Auto cashout value is parsed and checked for validity.</li>
+    <li>All user inputs are treated as numbers and sanitized via parseFloat().</li>
+  </ul>
+
+  <p><strong>Anti-Tampering / Integrity</strong></p>
+  <ul>
+    <li>The game does not rely on server-side validation; it is intended for play-money or casual use.</li>
+    <li>Crash points are generated client-side and can theoretically be manipulated by a skilled user. For real-money gambling, a server-side RNG with seed verification would be required.</li>
+    <li>No sensitive data is stored or transmitted.</li>
+  </ul>
+
+  <p><strong>Safe Deployment Practices</strong></p>
+  <ul>
+    <li>Place the game in a subdirectory if integrating with an existing site.</li>
+    <li>Ensure your hosting environment serves index.html as the default document.</li>
+    <li>If modifying the game for commercial use, adhere to the Envato license terms.</li>
+    <li>Keep backups of your customized files before applying updates.</li>
+  </ul>
+
+  <p><strong>Security Considerations</strong></p>
+  <ul>
+    <li>The game uses no cookies, localStorage, or external APIs.</li>
+    <li>No user data is collected or transmitted.</li>
+    <li>All code is client-side, so there is no risk of server-side injection.</li>
+    <li>The only external resource is Google Fonts, which is HTTPS-enabled.</li>
+  </ul>
+
+  <hr>
+
+  <!-- UPDATE & MAINTENANCE GUIDE -->
+  <h2>Update & Maintenance Guide</h2>
+  
+  <p><strong>How to Update Safely</strong></p>
+  <p>When a new version of the game is released by the author:</p>
+  <ol>
+    <li><strong>Backup Your Customizations:</strong>
+      <ul>
+        <li>Copy your modified constants.js (if you changed gameplay values).</li>
+        <li>Copy your customized style.css (if you changed colors/layout).</li>
+        <li>Backup any custom sounds you added.</li>
+        <li>Save any other changes you made to HTML or JS files.</li>
+      </ul>
+    </li>
+    <li><strong>Download the New Package from CodeCanyon.</strong></li>
+    <li><strong>Compare and Merge:</strong>
+      <ul>
+        <li>Use a file comparison tool (like WinMerge, Meld, or VS Code) to compare your backed-up files with the new versions.</li>
+        <li>Merge your customizations into the new files.</li>
+        <li>Pay special attention to constants.js as new constants may be added.</li>
+      </ul>
+    </li>
+    <li><strong>Overwrite Existing Files:</strong>
+      <ul>
+        <li>Upload the new files to your server, overwriting the old ones.</li>
+        <li>Ensure folder structure is preserved.</li>
+      </ul>
+    </li>
+    <li><strong>Test Thoroughly:</strong>
+      <ul>
+        <li>Check all game functions on desktop and mobile.</li>
+        <li>Verify that your customizations still work.</li>
+        <li>Test sound and auto cashout features.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <p><strong>Versioning Recommendations</strong></p>
+  <ul>
+    <li>Keep a changelog of your modifications.</li>
+    <li>Name your backup folders with version numbers and dates (e.g., backup_v1.2_2026-03-18).</li>
+    <li>If you make extensive changes, consider using Git for version control.</li>
+  </ul>
+
+  <p><strong>What to Avoid</strong></p>
+  <ul>
+    <li>Do not delete the sounds/ folder or rename files unless you update paths in audio.js.</li>
+    <li>Do not modify the SVG id attributes (like #balloon-body) as they are used in JavaScript.</li>
+    <li>Do not remove the splash screen logic if you want the asset preloader to work.</li>
+  </ul>
+
+  <hr>
+
+  <!-- LICENSE & USAGE INFORMATION -->
+  <h2>License & Usage Information</h2>
+  <p>This project is licensed under the terms of the Envato CodeCanyon license purchased by the buyer.</p>
+
+  <p><strong>Regular License</strong></p>
+  <ul>
+    <li>Permitted for use in one end product that is free for end users.</li>
+    <li>You may customize the game for yourself or a client.</li>
+    <li>You may not sell or distribute the source code.</li>
+    <li>You may not use it in a paid application or subscription service.</li>
+  </ul>
+
+  <p><strong>Extended License</strong></p>
+  <ul>
+    <li>Permitted for use in one end product that charges users for access (e.g., a casino website with monetization).</li>
+    <li>You may integrate the game into a commercial platform.</li>
+    <li>You may not resell or redistribute the source code.</li>
+  </ul>
+
+  <p><strong>What Buyers ARE Allowed to Do</strong></p>
+  <ul>
+    <li>Modify the game to change colors, gameplay parameters, and assets.</li>
+    <li>Use the game on their own website or client's website.</li>
+    <li>Remove or retain credit lines (no credit is required but appreciated).</li>
+    <li>Create derivative works for the licensed project.</li>
+  </ul>
+
+  <p><strong>What Buyers ARE NOT Allowed to Do</strong></p>
+  <ul>
+    <li>Resell or redistribute the source code as-is or modified.</li>
+    <li>Use the code in multiple projects (one license = one project).</li>
+    <li>Claim original authorship of the code.</li>
+    <li>Remove license notices from the files (if present).</li>
+  </ul>
+
+  <p>For full license details, refer to the official Envato License Terms:<br>
+  <a href="https://codecanyon.net/licenses">https://codecanyon.net/licenses</a></p>
+
+  <hr>
+
+  <!-- SUPPORT INFORMATION -->
+  <h2>Support Information</h2>
+  
+  <p><strong>How to Request Support</strong></p>
+  <p>If you encounter issues not covered in this documentation, please contact the author via the CodeCanyon support system.</p>
+
+  <p><strong>Before Contacting Support, Please Provide:</strong></p>
+  <ol>
+    <li>Your License Purchase Code (found in your CodeCanyon downloads page).</li>
+    <li>A Clear Description of the Issue including:
+      <ul>
+        <li>What you were doing when the issue occurred.</li>
+        <li>Expected behavior vs. actual behavior.</li>
+        <li>Any error messages (copy-paste or screenshot).</li>
+      </ul>
+    </li>
+    <li>Environment Details:
+      <ul>
+        <li>Browser name and version.</li>
+        <li>Device type (desktop, tablet, phone) and OS.</li>
+        <li>Whether the game is running locally or on a live server (provide URL if possible).</li>
+      </ul>
+    </li>
+    <li>Steps You Have Already Taken to resolve the issue.</li>
+  </ol>
+
+  <p><strong>Support Policy</strong></p>
+  <ul>
+    <li>Support covers questions about the core code functionality and installation.</li>
+    <li>Customization requests beyond changing configuration values are not included.</li>
+    <li>The author will respond within 1-3 business days.</li>
+    <li>Support is provided in English.</li>
+  </ul>
+
+  <p><strong>Contact Email:</strong> khondokarragib@gmail.com (for inquiries only – support requests should go through CodeCanyon)</p>
+
+  <hr style="margin: 2.5rem 0;">
+
+  <p style="text-align: right; opacity: 0.8;">
+    <span class="badge">Documentation prepared for CodeCanyon.</span> All specifications are based on the provided source code and are accurate at the time of writing.
+  </p>
+
+</div>
+</body>
+</html>
