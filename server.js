@@ -109,6 +109,25 @@ app.post("/api/social/follow", (req, res) => {
   res.json({ ok: true, user: u });
 });
 
+
+app.post("/api/invite/claim", (req, res) => {
+  const { uid, inviterUid } = req.body || {};
+  const u = db.users[uid];
+  const inv = db.users[inviterUid];
+  if (!u || !inv || uid === inviterUid || u.invitedBy) return res.json({ ok: false });
+  u.invitedBy = inviterUid;
+  u.coins += 2000;
+  if (!inv.invitedUsers) inv.invitedUsers = [];
+  if (!inv.invitedUsers.includes(uid)) {
+    inv.invitedUsers.push(uid);
+    inv.coins += 5000;
+    inv.inviteEarnings = (inv.inviteEarnings || 0) + 5000;
+  }
+  saveDB();
+  io.emit("balance_update", { uid: inviterUid, coins: inv.coins, points: inv.points, commissionVault: inv.commissionVault || 0, notice: `🎉 Friend ID: ${uid} joined via your Invite Link! +5,000 Coins added!` });
+  res.json({ ok: true, user: u });
+});
+
 app.post("/api/user/sync", (req, res) => {
   const { uid, name } = req.body || {};
   if (!uid) return res.json({ ok: false });
