@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Voice Chat ET</title>
 <script src="/socket.io/socket.io.js"></script>
-<script src="https://unpkg.com"></script>
+<script src="https://unpkg.comzego-express-engine-webrtc@3.5.0/ZegoExpressWebRTC.js"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #fffaf5; color: #0f172a; padding-bottom: 110px; }
@@ -62,7 +62,7 @@ socket.on("room_msg", m => {
 async function startZego(roomId) {
   if (!window.ZegoExpressEngine) return;
   if (!zego) {
-    zego = new window.ZegoExpressEngine(617639146, "wss://coolzcloud.com");
+    zego = new window.ZegoExpressEngine(617639146, "wss://webliveroom617639146-api.coolzcloud.com");
     zego.on("roomStreamUpdate", (rId, type, list) => {
       if (type === "ADD") list.forEach(s => zego.startPlayingStream(s.streamID).then(st => { const a = document.createElement("audio"); a.autoplay = true; a.srcObject = st; document.body.appendChild(a); }));
     });
