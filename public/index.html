@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Voice Chat ET</title>
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://unpkg.com"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #fffaf5; color: #0f172a; padding-bottom: 110px; }
+  .hdr { background: linear-gradient(135deg, #ff6b00, #f59e0b); color: #fff; padding: 34px 16px 16px; border-radius: 0 0 22px 22px; display: flex; justify-content: space-between; align-items: center; }
+  .card { background: #fff; border-radius: 16px; padding: 14px; margin: 12px 14px; box-shadow: 0 3px 12px rgba(255,107,0,0.08); border: 1px solid #ffedd5; }
+  .btn { background: linear-gradient(135deg, #ff6b00, #f97316); color: #fff; border: none; border-radius: 12px; padding: 11px 16px; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .inp { width: 100%; padding: 10px 12px; border: 1.5px solid #fed7aa; border-radius: 10px; font-size: 14px; margin-bottom: 9px; }
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1.5px solid #fed7aa; display: flex; justify-content: space-around; padding: 8px 0 46px; z-index: 999; }
+  .nav-i { flex: 1; text-align: center; font-size: 11.5px; font-weight: 700; color: #94a3b8; cursor: pointer; }
+  .nav-i.act { color: #ff6b00; font-weight: 900; }
+  .room-fs { position: fixed; inset: 0; background: linear-gradient(180deg, #1e1b4b, #311042 50%, #0f172a); color: #fff; z-index: 2000; display: flex; flex-direction: column; padding: 32px 12px 48px; overflow-y: auto; }
+  .seats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }
+  .seat { text-align: center; cursor: pointer; }
+  .seat-c { width: 42px; height: 42px; margin: 0 auto; border-radius: 50%; background: rgba(255,255,255,0.12); border: 1.5px solid #f59e0b; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; }
+  .seat.on .seat-c { background: #10b981; border-color: #fde047; }
+  .seat-n { font-size: 9.5px; margin-top: 3px; max-width: 48px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const socket = io();
+let uid = localStorage.getItem("vc_uid") || "1005167";
+let userName = localStorage.getItem("vc_name") || "mamesabit fikadu12";
+localStorage.setItem("vc_uid", uid);
+
+let user = { uid, name: userName, coins: 595999753, points: 0, vip: 5 };
+let moments = [];
+let tab = "room";
+let activeRoomId = null;
+let roomState = null;
+let mySeat = 0;
+let zego = null, zegoStream = null, pubId = "", muted = false;
+
+const ROOM_LIST = [
+  { id: "room_101", name: "MAME VIP Party & Music", host: "MAME (Ethiopia)", tag: "PARTY", online: "4.64k" },
+  { id: "room_102", name: "ABDI ROOM & Oromo Chat", host: "ABDI (Ethiopia)", tag: "CHATTING", online: "3.18k" },
+  { id: "room_103", name: "Global Diaspora & Games", host: "Selena_ET (USA)", tag: "FRIENDS", online: "2.12k" }
+];
+
+fetch("/api/user/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid, name: userName }) })
+  .then(r => r.json()).then(d => { if (d.ok) { user = d.user; moments = d.moments || []; render(); } });
+
+socket.on("balance_update", d => {
+  if (d.uid === user.uid) { user.coins = d.coins; if (d.notice) alert(d.notice); render(); }
+});
+socket.on("moments_update", list => { moments = list; if (tab === "moment") render(); });
+socket.on("room_state", st => { if (activeRoomId === st.id) { roomState = st; render(); } });
+socket.on("room_msg", m => {
+  const box = document.getElementById("r-chat");
+  if (box) { box.innerHTML += `<div style="margin-top:4px;color:${m.type==='gift'?'#38bdf8':'#fff'};"><b>${m.name}:</b> ${m.text}</div>`; box.scrollTop = box.scrollHeight; }
+});
+
+async function startZego(roomId) {
+  if (!window.ZegoExpressEngine) return;
+  if (!zego) {
+    zego = new window.ZegoExpressEngine(617639146, "wss://coolzcloud.com");
+    zego.on("roomStreamUpdate", (rId, type, list) => {
+      if (type === "ADD") list.forEach(s => zego.startPlayingStream(s.streamID).then(st => { const a = document.createElement("audio"); a.autoplay = true; a.srcObject = st; document.body.appendChild(a); }));
+    });
+  }
+  const tk = await fetch("/api/zego-token?uid=u_" + user.uid).then(r => r.json());
+  await zego.loginRoom(roomId, tk.token || "", { userID: "u_" + user.uid, userName: user.name }, { userUpdate: true });
+  pubMic();
+}
+
+async function pubMic() {
+  if (!zego) return;
+  try {
+    zegoStream = await zego.createStream({ camera: { audio: true, video: false } });
+    pubId = "st_" + user.uid + "_" + Date.now();
+    zego.startPublishingStream(pubId, zegoStream);
+    zego.muteMicrophone(muted);
+  } catch (e) {}
+}
+
+function stopMic() {
+  try {
+    if (zego && pubId) { zego.stopPublishingStream(pubId); pubId = ""; }
+    if (zegoStream) { zegoStream.getTracks().forEach(t => t.stop()); zegoStream = null; }
+  } catch (e) {}
+}
+
+function render() {
+  const root = document.getElementById("app");
+  if (activeRoomId && roomState) {
+    let seatsHtml = "";
+    for (let i = 1; i <= 30; i++) {
+      const occ = roomState.seats[i];
+      seatsHtml += `<div class="seat ${occ ? 'on' : ''}" onclick="tapSeat(${i})">
+        <div class="seat-c">${occ ? '🎙️' : i}</div>
+        <div class="seat-n" style="color:${occ ? '#fde047' : '#fff'}">${occ ? occ.name : 'Seat ' + i}</div>
+        <div style="font-size:8.5px;color:#cbd5e1;">🔥 ${occ ? occ.gifts : 0}</div>
+      </div>`;
+    }
+    root.innerHTML = `<div class="room-fs">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-weight:900;font-size:16px;">${roomState.name}</div><div style="font-size:11px;color:#cbd5e1;">Host: ${roomState.host}</div></div>
+        <button onclick="exitRoom()" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:16px;">✕</button>
+      </div>
+      <div class="seats">${seatsHtml}</div>
+      <div id="r-chat" style="flex:1;margin-top:12px;background:rgba(0,0,0,0.3);border-radius:14px;padding:10px;font-size:12px;overflow-y:auto;">
+        <div style="color:#fde047;">System: Tap any seat (1-30) to speak live with crystal-clear Zego audio!</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px;align-items:center;">
+        <input id="c-inp" class="inp" style="margin:0;background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:20px;" placeholder="Say Hello...">
+        <button onclick="sendChat()" class="btn" style="border-radius:20px;">Send</button>
+        <button onclick="toggleMute()" style="width:38px;height:38px;border-radius:50%;border:none;background:${muted?'#ef4444':'#10b981'};color:#fff;font-size:16px;flex-shrink:0;">${muted?'🔇':'🎙️'}</button>
+        <button onclick="sendGift()" style="width:38px;height:38px;border-radius:50%;border:none;background:#f59e0b;color:#fff;font-size:16px;flex-shrink:0;">🎁</button>
+      </div>
+    </div>`;
+    return;
+  }
+
+  let body = "";
+  if (tab === "room") {
+    body = `<div class="hdr"><div><b style="font-size:19px;">Voice Chat ET</b><div style="font-size:11px;">ID: ${user.uid} • High-Speed Cloud</div></div><span style="background:rgba(255,255,255,0.25);padding:5px 12px;border-radius:20px;font-weight:800;font-size:11px;">🇪🇹 LIVE</span></div>`;
+    ROOM_LIST.forEach(r => {
+      body += `<div class="card" onclick="joinRoom('${r.id}')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+        <div><div style="font-weight:900;font-size:15px;">${r.name}</div><div style="font-size:12px;color:#64748b;margin-top:4px;"><span style="background:#ff6b00;color:#fff;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:800;">${r.tag}</span> Host: ${r.host}</div></div>
+        <div style="font-weight:900;color:#ff6b00;">🎙️ ${r.online}</div>
+      </div>`;
+    });
+    body += `<div class="card" onclick="window.open('https://mosabitshob.com','_blank')" style="background:linear-gradient(135deg,#1e1b4b,#311042);color:#fff;cursor:pointer;">
+      <div style="font-weight:900;font-size:15px;">🎮 Game Center (130+ Live Games)</div>
+      <div style="font-size:12px;color:#cbd5e1;margin-top:3px;">Balloon Crash, Chicken Road, Lucky Card, Plinko & More →</div>
+    </div>`;
+  } else if (tab === "moment") {
+    body = `<div class="hdr"><b style="font-size:18px;">Moment & Follow</b></div>
+      <div class="card"><textarea id="m-txt" class="inp" placeholder="Yaada keessan maxxansaa..."></textarea><button onclick="postMoment()" class="btn" style="width:100%;">Post Moment</button></div>`;
+    moments.forEach(m => {
+      body += `<div class="card"><b>${m.name}</b> <span style="font-size:11px;color:#94a3b8;">• ${m.time}</span><p style="margin:6px 0 0;font-size:13.5px;">${m.text}</p></div>`;
+    });
+  } else if (tab === "message") {
+    body = `<div class="hdr"><b style="font-size:18px;">Direct Message</b></div>
+      <div class="card"><input id="dm-to" class="inp" placeholder="User ID hiriyaa galchaa..."><input id="dm-txt" class="inp" placeholder="Ergaa barreessaa..."><button onclick="alert('Ergaan ergameera!')" class="btn" style="width:100%;">Send Message</button></div>`;
+  } else if (tab === "me") {
+    body = `<div class="hdr"><div><b style="font-size:18px;">${user.name}</b><div style="font-size:11px;">ID: ${user.uid} • VIP ${user.vip}</div></div><div style="text-align:right;"><div style="font-size:10px;">Coins Balance</div><b style="font-size:17px;">${user.coins.toLocaleString()}</b></div></div>
+      <div class="card">
+        <div style="font-weight:900;margin-bottom:6px;">🪙 Coin Seller & User Transfer</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:8px;">My Balance: <b>${user.coins.toLocaleString()} Coins</b></div>
+        <input id="tr-to" class="inp" placeholder="Target User ID (fkn. 1353020)">
+        <input id="tr-amt" type="number" class="inp" placeholder="Coins Amount (fkn. 1000000)">
+        <button onclick="transferCoins()" class="btn" style="width:100%;">Transfer Coins</button>
+      </div>
+      <div class="card">
+        <div style="font-weight:900;margin-bottom:6px;">💵 Points Cashout (Telebirr / CBE)</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:8px;">Points: <b>${user.points.toLocaleString()}</b></div>
+        <button onclick="alert('Telebirr / CBE Cashout: Points yeroo walitti qabattan kallattiin baafachuu dandeessu!')" class="btn" style="width:100%;background:#0f172a;">Request Cashout</button>
+      </div>`;
+  }
+
+  root.innerHTML = body + `<div class="nav">
+    <div class="nav-i ${tab==='room'?'act':''}" onclick="setTab('room')">🎙️<br>Room</div>
+    <div class="nav-i ${tab==='moment'?'act':''}" onclick="setTab('moment')">📸<br>Moment</div>
+    <div class="nav-i ${tab==='message'?'act':''}" onclick="setTab('message')">💬<br>Message</div>
+    <div class="nav-i ${tab==='me'?'act':''}" onclick="setTab('me')">👤<br>Me</div>
+  </div>`;
+}
+
+function setTab(t) { tab = t; render(); }
+function joinRoom(id) {
+  activeRoomId = id;
+  mySeat = 1;
+  socket.emit("join_room", { roomId: id, user });
+  socket.emit("take_seat", { roomId: id, seatNum: 1, user });
+  startZego(id);
+}
+function exitRoom() {
+  stopMic();
+  if (activeRoomId) socket.emit("take_seat", { roomId: activeRoomId, seatNum: 0, user });
+  activeRoomId = null; roomState = null; mySeat = 0; render();
+}
+function tapSeat(num) {
+  if (mySeat === num) { mySeat = 0; stopMic(); }
+  else { mySeat = num; pubMic(); }
+  socket.emit("take_seat", { roomId: activeRoomId, seatNum: mySeat, user });
+}
+function toggleMute() {
+  muted = !muted;
+  if (zego) zego.muteMicrophone(muted);
+  if (zegoStream) zegoStream.getAudioTracks().forEach(t => t.enabled = !muted);
+  render();
+}
+function sendChat() {
+  const inp = document.getElementById("c-inp");
+  const text = (inp.value || "").trim();
+  if (!text) return;
+  inp.value = "";
+  socket.emit("room_chat", { roomId: activeRoomId, name: user.name, text });
+}
+function sendGift() {
+  const targetSeat = mySeat || 1;
+  socket.emit("send_gift", { roomId: activeRoomId, fromUid: user.uid, fromName: user.name, seatNum: targetSeat, giftName: "Golden Crown", cost: 100 });
+}
+function transferCoins() {
+  const toUid = (document.getElementById("tr-to").value || "").trim();
+  const amount = Number(document.getElementById("tr-amt").value || 0);
+  fetch("/api/coins/transfer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fromUid: user.uid, toUid, amount }) })
+    .then(r => r.json()).then(d => {
+      if (d.ok) { user.coins = d.coins; alert("Milkaa'eera! Kooyiniin ergameera."); render(); }
+      else alert(d.msg);
+    });
+}
+function postMoment() {
+  const txt = (document.getElementById("m-txt").value || "").trim();
+  if (!txt) return;
+  fetch("/api/moment/post", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, name: user.name, text: txt }) });
+}
+render();
+</script>
+</body>
+</html>
