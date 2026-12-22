@@ -1,62 +1,92 @@
 [
   {
     "name": "Money Wheel",
-    "url": "/games/CASINO_BUNDLE/Money-Wheel/Main/index.html"
+    "url": "/games/CASINO_BUNDLE/Money-Wheel/Main/index.html",
+    "img": "",
+    "badge": "HOT"
   },
   {
     "name": "Rps",
-    "url": "/games/rps/index.html"
+    "url": "/games/rps/index.html",
+    "img": "/games/rps/img/player-sesiorr.png",
+    "badge": "HOT"
   },
   {
     "name": "Astrodice 3D",
-    "url": "/games/Astrodice_3D/Main/index.html"
+    "url": "/games/Astrodice_3D/Main/index.html",
+    "img": "/games/Astrodice_3D/Main/assets/wild.png",
+    "badge": "NEW"
   },
   {
     "name": "Balloon Crash",
-    "url": "/games/Balloon-Crash/Main/index.html"
+    "url": "/games/Balloon-Crash/Main/index.html",
+    "img": "",
+    "badge": "HOT"
   },
   {
     "name": "Chicken Road",
-    "url": "/games/Chicken-Road/Main/index.html"
+    "url": "/games/Chicken-Road/Main/index.html",
+    "img": "/games/Chicken-Road/Main/assets/images/idle.png",
+    "badge": "HOT"
   },
   {
     "name": "Fx Casino",
-    "url": "/games/FX_Casino/Main/index.html"
+    "url": "/games/FX_Casino/Main/index.html",
+    "img": "",
+    "badge": "HOT"
   },
   {
     "name": "Jungle Crash",
-    "url": "/games/Jungle_Crash/Main/index.html"
+    "url": "/games/Jungle_Crash/Main/index.html",
+    "img": "",
+    "badge": "HOT"
   },
   {
     "name": "Lucky Card",
-    "url": "/games/Lucky_Card/Main/index.html"
+    "url": "/games/Lucky_Card/Main/index.html",
+    "img": "",
+    "badge": "HOT"
   },
   {
     "name": "Orbit Crash",
-    "url": "/games/Orbit-Crash/Main/index.html"
+    "url": "/games/Orbit-Crash/Main/index.html",
+    "img": "",
+    "badge": "NEW"
   },
   {
     "name": "Royal Step Casino",
-    "url": "/games/Royal-step-Casino/Main/index.html"
+    "url": "/games/Royal-step-Casino/Main/index.html",
+    "img": "",
+    "badge": "HOT"
   },
   {
     "name": "Royal Under Over7",
-    "url": "/games/Royal_Under_Over7/Main/index.html"
+    "url": "/games/Royal_Under_Over7/Main/index.html",
+    "img": "",
+    "badge": "HOT"
   },
   {
     "name": "Chick Thimble",
-    "url": "/games/chick-thimble/Main/index.html"
+    "url": "/games/chick-thimble/Main/index.html",
+    "img": "",
+    "badge": "HOT"
   },
   {
     "name": "Mini Rullet",
-    "url": "/games/mini-rullet/Main/index.html"
+    "url": "/games/mini-rullet/Main/index.html",
+    "img": "",
+    "badge": "HOT"
   },
   {
     "name": "Plinko",
-    "url": "/games/plinko/Main/index.html"
+    "url": "/games/plinko/Main/index.html",
+    "img": "",
+    "badge": "HOT"
   },
   {
     "name": "Stairway To Wealth",
-    "url": "/games/stairway-to-wealth/Main/index.html"
+    "url": "/games/stairway-to-wealth/Main/index.html",
+    "img": "/games/stairway-to-wealth/Main/assets/Jump.png",
+    "badge": "HOT"
   }
 ]
