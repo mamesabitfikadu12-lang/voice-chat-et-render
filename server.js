@@ -36,13 +36,7 @@ function loadDB() {
     },
     recharges: [],
     cashouts: [],
-    moments: [
-      {
-        id: 1, uid: "1005167", name: "mamesabit fikadu12", topic: "#VoiceChatET",
-        text: "Welcome to Voice Chat ET Global Edition! Enjoy 30-Seat Party Rooms, 9-Seat Personal Rooms, and 19 Casino Games!",
-        likedBy: [], comments: [], shares: 0, time: new Date().toLocaleString()
-      }
-    ],
+    moments: [],
     dms: []
   };
 }
@@ -269,6 +263,14 @@ app.post("/api/coins/transfer", (req, res) => {
   db.users[toUid].coins += amt;
   saveDB();
   io.emit("balance_update", { uid: fromUid, coins: sender.coins, points: sender.points, commissionVault: sender.commissionVault || 0 });
+  const receiptMsg = {
+    id: Date.now(), fromUid, fromName: sender.name, toUid,
+    type: "coin_receipt", amount: amt,
+    text: `🪙 Coin Purchase Receipt: +${amt.toLocaleString()} Coins credited from Seller ${sender.name} (ID: ${fromUid})!`,
+    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  };
+  db.dms.push(receiptMsg);
+  io.emit("dm_new", receiptMsg);
   io.emit("balance_update", { uid: toUid, coins: db.users[toUid].coins, points: db.users[toUid].points, notice: `You received ${amt.toLocaleString()} Coins from ID: ${fromUid}!` });
   res.json({ ok: true, coins: sender.coins, msg: `Successfully transferred ${amt.toLocaleString()} Coins to ID: ${toUid}!` });
 });
@@ -341,13 +343,35 @@ app.post("/api/moment/interact", (req, res) => {
 });
 
 app.post("/api/dm/send", (req, res) => {
-  const { fromUid, fromName, toUid, text } = req.body || {};
-  if (!fromUid || !toUid || !text) return res.json({ ok: false, msg: "Enter recipient User ID and message." });
-  const msg = { id: Date.now(), fromUid, fromName, toUid, text, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+  const { fromUid, fromName, toUid, text, type, mediaUrl, roomId } = req.body || {};
+  if (!fromUid || !toUid || (!text && !mediaUrl && !roomId)) return res.json({ ok: false, msg: "Enter recipient User ID and message." });
+  const msg = {
+    id: Date.now(), fromUid, fromName, toUid,
+    type: type || "text",
+    text: text || (type === "voice" ? "🎙️ Voice Message" : (type === "room_invite" ? "Invite you to join the room" : "📷 Photo")),
+    mediaUrl: mediaUrl || "",
+    roomId: roomId || "",
+    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  };
   db.dms.push(msg);
   saveDB();
   io.emit("dm_new", msg);
   res.json({ ok: true, msg });
+});
+
+app.post("/api/checkin/claim", (req, res) => {
+  const { uid } = req.body || {};
+  const u = db.users[uid];
+  if (!u) return res.json({ ok: false });
+  const today = new Date().toDateString();
+  if (u.lastCheckinDate === today) return res.json({ ok: false, msg: "Already checked in today! Come back tomorrow." });
+  u.checkinStreak = ((u.checkinStreak || 0) % 7) + 1;
+  u.lastCheckinDate = today;
+  const rewards = [200, 500, 1000, 1500, 2500, 3500, 5000];
+  const bonus = rewards[u.checkinStreak - 1] || 200;
+  u.coins += bonus;
+  saveDB();
+  res.json({ ok: true, user: u, bonus, day: u.checkinStreak, msg: `🎉 Day ${u.checkinStreak} Check-in Complete! +${bonus.toLocaleString()} Coins added!` });
 });
 
 app.post("/api/room/create", (req, res) => {

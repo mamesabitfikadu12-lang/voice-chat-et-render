@@ -599,6 +599,113 @@ function sendDm() { var toUid = (document.getElementById("dm-to").value || "").t
 function postMoment() { var txt = (document.getElementById("m-txt").value || "").trim(); var topic = (document.getElementById("m-topic").value || "").trim(); var img = (document.getElementById("m-img").value || "").trim(); if (!txt && !img) return; fetch("/api/moment/post", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, name: user.name, text: txt, topic: topic, img: img }) }).then(function() { document.getElementById("m-txt").value = ""; document.getElementById("m-img").value = ""; }); }
 function interactMoment(momentId, action, commentText) { fetch("/api/moment/interact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ momentId: momentId, uid: user.uid, name: user.name, action: action, commentText: commentText || "" }) }).then(r=>r.json()).then(d=>{ if (!d.ok && d.msg) alert(d.msg); }); }
 
+
+var momentSubTab = "Moment", selectedMomentTopic = "", momentPhotoData = "";
+var activeChatUid = "", activeChatName = "", dmFilterTab = "All", mediaRec = null, audioChunks = [], isRecordingVoice = false;
+
+function handleMomentPhoto(inp) {
+  if (!inp.files || !inp.files[0]) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    momentPhotoData = e.target.result;
+    var prev = document.getElementById("m-photo-prev");
+    if (prev) { prev.src = momentPhotoData; prev.style.display = "block"; }
+  };
+  reader.readAsDataURL(inp.files[0]);
+}
+
+function openComposeMoment() {
+  momentPhotoData = "";
+  openModal("Post Moment",
+    `<div style="font-size:12px;font-weight:800;margin-bottom:6px;">Select Topic</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+      ${["# Show Yourself", "# World Cup 2026", "# Make new friends", "# Ethiopia VIP"].map(t => `<span onclick="document.getElementById('m-topic').value='${t}'" style="background:#f0fdfa;color:#0d9488;border:1px solid #99f6e4;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;cursor:pointer;">${t}</span>`).join("")}
+    </div>
+    <input id="m-topic" class="inp" placeholder="Topic (e.g. # Show Yourself)" value="${selectedMomentTopic}">
+    <textarea id="m-txt" class="inp" rows="3" placeholder="Say something nice..."></textarea>
+    <label class="btn-sub" style="display:block;text-align:center;margin-bottom:8px;cursor:pointer;">📷 Choose Photo from Phone<input type="file" accept="image/*" style="display:none;" onchange="handleMomentPhoto(this)"></label>
+    <img id="m-photo-prev" style="display:none;width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:8px;">
+    <button onclick="submitNewMoment()" class="btn-teal" style="width:100%;">Publish Moment</button>`
+  );
+}
+
+function submitNewMoment() {
+  var txt = (document.getElementById("m-txt").value || "").trim();
+  var topic = (document.getElementById("m-topic").value || "").trim();
+  if (!txt && !momentPhotoData) { alert("Write text or pick a photo!"); return; }
+  fetch("/api/moment/post", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, name: user.name, text: txt, topic: topic, img: momentPhotoData }) })
+    .then(function() { momentPhotoData = ""; closeModal(); });
+}
+
+function openChatThread(peerUid, peerName) {
+  activeChatUid = String(peerUid).trim();
+  activeChatName = peerName || ("Member_" + activeChatUid.slice(-4));
+  render();
+}
+
+function sendChatDm(type, textVal, mediaUrl, roomId) {
+  var txt = textVal !== undefined ? textVal : (document.getElementById("chat-inp") ? document.getElementById("chat-inp").value.trim() : "");
+  if (!activeChatUid || (!txt && !mediaUrl && !roomId)) return;
+  if (document.getElementById("chat-inp")) document.getElementById("chat-inp").value = "";
+  fetch("/api/dm/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fromUid: user.uid, fromName: user.name, toUid: activeChatUid, type: type || "text", text: txt, mediaUrl: mediaUrl || "", roomId: roomId || "" }) });
+}
+
+async function toggleVoiceRecord() {
+  if (isRecordingVoice && mediaRec) {
+    mediaRec.stop();
+    isRecordingVoice = false;
+    render();
+    return;
+  }
+  try {
+    var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    mediaRec = new MediaRecorder(stream);
+    mediaRec.ondataavailable = function(e) { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRec.onstop = function() {
+      stream.getTracks().forEach(t => t.stop());
+      var blob = new Blob(audioChunks, { type: "audio/webm" });
+      var reader = new FileReader();
+      reader.onload = function(ev) { sendChatDm("voice", "🎙️ Voice Message", ev.target.result, ""); };
+      reader.readAsDataURL(blob);
+    };
+    mediaRec.start();
+    isRecordingVoice = true;
+    alert("🎙️ Recording voice... Tap mic again to send!");
+    render();
+  } catch (e) {
+    alert("Microphone permission needed to send voice messages.");
+  }
+}
+
+function openDailyCheckinModal() {
+  var streak = Number(user.checkinStreak || 0);
+  var rewards = [200, 500, 1000, 1500, 2500, 3500, 5000];
+  var grid = rewards.map(function(r, idx) {
+    var d = idx + 1;
+    var done = d <= streak;
+    return `<div style="background:${done?'#ccfbf1':'#f8fafc'};border:1.5px solid ${done?'#14b8a6':'#e2e8f0'};border-radius:12px;padding:8px 4px;text-align:center;">
+      <div style="font-size:10px;font-weight:800;color:#64748b;">Day ${d}</div>
+      <div style="font-size:18px;margin:2px 0;">${done?'✅':'🪙'}</div>
+      <div style="font-size:10.5px;font-weight:900;color:#ea580c;">+${r}</div>
+    </div>`;
+  }).join("");
+
+  openModal("7-Day Daily Check-In Bonus",
+    `<div style="background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;padding:12px;border-radius:14px;margin-bottom:10px;text-align:center;">
+      <b>Log in daily to claim up to +14,200 Free Coins!</b>
+      <div style="font-size:11px;margin-top:2px;">Current Streak: Day ${streak} / 7</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;">${grid}</div>
+    <button onclick="claimDailyCheckin()" class="btn-teal" style="width:100%;">Check In Now</button>`
+  );
+}
+
+function claimDailyCheckin() {
+  fetch("/api/checkin/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid }) })
+    .then(r=>r.json()).then(d=>{ if (d.ok) { user = d.user; alert(d.msg); openDailyCheckinModal(); render(); } else if (d.msg) alert(d.msg); });
+}
+
 function render() {
   var root = document.getElementById("app");
   if (activeRoomId && roomState && !isRoomMinimized) {
@@ -629,23 +736,146 @@ function render() {
 
   var body = "";
   if (tab === "room") {
-    body = `<div class="hdr"><div><b style="font-size:19px;">Follow &nbsp;|&nbsp; Party</b><div style="font-size:11px;">ID: ${user.uid} • Global Live Audio</div></div><button onclick="openPersonalRoom()" style="background:rgba(255,255,255,0.25);color:#fff;border:1px solid #fff;padding:6px 12px;border-radius:20px;font-weight:800;font-size:11px;">🎙️ My Room</button></div>`;
+    body = `<div class="hdr"><div><b style="font-size:19px;">Follow &nbsp;|&nbsp; Party</b><div style="font-size:11px;">ID: ${user.uid} • Global Live Audio</div></div><button onclick="openDailyCheckinModal()" style="background:#fde047;color:#78350f;border:none;padding:6px 10px;border-radius:20px;font-weight:900;font-size:11px;margin-right:5px;">📅 Check-In</button><button onclick="openPersonalRoom()" style="background:rgba(255,255,255,0.25);color:#fff;border:1px solid #fff;padding:6px 12px;border-radius:20px;font-weight:800;font-size:11px;">🎙️ My Room</button></div>`;
     roomList.forEach(function(r) {
       body += `<div class="card" onclick="joinRoom('${r.id}')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;"><div><div style="font-weight:900;font-size:15px;">${r.name}</div><div style="font-size:12px;color:#64748b;margin-top:4px;"><span style="background:#ff6b00;color:#fff;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:800;">${r.tag}</span> Host: ${r.host}</div></div><div style="font-weight:900;color:#ff6b00;">🎙️ LIVE</div></div>`;
     });
     body += `<div class="card" onclick="openGameCenter()" style="background:linear-gradient(135deg,#1e1b4b,#311042);color:#fff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-weight:900;font-size:15px;">🎮 Game Center (19 Casino Games)</div><div style="font-size:11.5px;color:#cbd5e1;margin-top:3px;">Money Wheel, Astrodice 3D, Balloon Crash, Chicken Road & More</div></div><span class="btn" style="padding:6px 12px;font-size:11px;">Play</span></div>`;
   } else if (tab === "moment") {
-    body = `<div class="hdr"><b style="font-size:18px;">Moments & Topics</b></div><div class="card"><input id="m-topic" class="inp" placeholder="Topic (#EthiopiaVIP)"><input id="m-img" class="inp" placeholder="Photo URL (Optional)"><textarea id="m-txt" class="inp" placeholder="Share a photo or update..."></textarea><button onclick="postMoment()" class="btn" style="width:100%;">Post Moment</button></div>`;
-    moments.forEach(function(m) {
+    var topics = [
+      { t: "# World Cup 2026", icon: "⚽", bg: "#dbeafe" },
+      { t: "# Make new friends", icon: "🎉", bg: "#fef3c7" },
+      { t: "# Show Yourself", icon: "✨", bg: "#fce7f3" },
+      { t: "# Ethiopia VIP", icon: "🇪🇹", bg: "#dcfce7" }
+    ];
+    var topicCards = topics.map(tp => `<div onclick="selectedMomentTopic=(selectedMomentTopic==='${tp.t}'?'':'${tp.t}');render()" style="flex:1;min-width:110px;background:${tp.bg};border:${selectedMomentTopic===tp.t?'2px solid #14b8a6':'1px solid rgba(0,0,0,0.06)'};border-radius:12px;padding:8px;display:flex;align-items:center;gap:6px;cursor:pointer;"><span style="font-size:20px;">${tp.icon}</span><b style="font-size:11px;color:#0f172a;">${tp.t.replace('# ','')}</b></div>`).join("");
+
+    var filteredMoments = moments.filter(function(m) {
+      if (momentSubTab === "Follow" && !(user.following || []).includes(m.uid)) return false;
+      if (selectedMomentTopic && (m.topic || "").indexOf(selectedMomentTopic.replace("# ","")) === -1) return false;
+      return true;
+    });
+
+    var feedHtml = filteredMoments.length ? filteredMoments.map(function(m) {
       var likes = (m.likedBy || []).length;
-      var cmts = (m.comments || []).map(function(c) { return `<div style="font-size:12px;background:#fff7ed;padding:5px 8px;border-radius:8px;margin-top:4px;"><b>${c.name}:</b> ${c.text}</div>`; }).join("");
-      body += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><b>${m.name}</b><span style="font-size:10.5px;color:#94a3b8;">${m.time}</span></div>${m.topic?`<div style="color:#ff6b00;font-size:11.5px;font-weight:800;margin-top:4px;">${m.topic}</div>`:''}<p style="margin:6px 0;font-size:13.5px;">${m.text}</p>${m.img?`<img src="${m.img}" style="width:100%;border-radius:12px;margin-bottom:8px;">`:''}<div style="display:flex;gap:12px;border-top:1px solid #f1f5f9;padding-top:8px;font-size:12px;font-weight:800;"><span onclick="interactMoment(${m.id},'like')" style="color:#ef4444;cursor:pointer;">❤️ Like (${likes})</span><span onclick="vcAsk('Comment','Write comment',function(t){interactMoment(${m.id},'comment',t)})" style="color:#0284c7;cursor:pointer;">💬 Comment (${(m.comments||[]).length})</span><span onclick="interactMoment(${m.id},'share')" style="color:#10b981;cursor:pointer;">🔁 Share (${m.shares||0})</span></div>${cmts}</div>`;
-    });
+      var cmts = (m.comments || []).map(c => `<div style="font-size:11.5px;background:#f8fafc;padding:5px 8px;border-radius:8px;margin-top:4px;"><b>${c.name}:</b> ${c.text}</div>`).join("");
+      return `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:8px;" onclick="openChatThread('${m.uid}','${m.name}')">
+            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#3b82f6);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;">${(m.name||'U')[0].toUpperCase()}</div>
+            <div><b style="font-size:13.5px;">${m.name}</b><div style="font-size:10px;color:#64748b;">ID: ${m.uid}</div></div>
+          </div>
+          <button onclick="fetch('/api/social/follow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:user.uid,targetUid:'${m.uid}'})}).then(r=>r.json()).then(d=>{if(d.ok){user=d.user;alert('Followed!');render();}})" class="btn-sub" style="padding:4px 10px;font-size:11px;">+ Follow</button>
+        </div>
+        ${m.topic ? `<div style="display:inline-block;background:#f0fdfa;color:#0d9488;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;margin-top:7px;">${m.topic} &gt;</div>` : ''}
+        <p style="margin:7px 0;font-size:13.5px;line-height:1.45;">${m.text}</p>
+        ${m.img ? `<img src="${m.img}" style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;margin-bottom:8px;">` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f1f5f9;padding-top:8px;font-size:11.5px;color:#64748b;">
+          <span>${m.time}</span>
+          <div style="display:flex;gap:14px;font-weight:800;">
+            <span onclick="vcAsk('Comment','Write your comment...',function(t){interactMoment(${m.id},'comment',t)})" style="cursor:pointer;">💬 ${(m.comments||[]).length}</span>
+            <span onclick="interactMoment(${m.id},'like')" style="color:#ef4444;cursor:pointer;">❤️ ${likes}</span>
+            <span onclick="interactMoment(${m.id},'share')" style="color:#0d9488;cursor:pointer;">↗️ ${m.shares||0}</span>
+          </div>
+        </div>${cmts}
+      </div>`;
+    }).join("") : `<div class="card" style="text-align:center;padding:30px 14px;color:#94a3b8;">🪐<br><b style="color:#475569;">No Moments yet</b><div style="font-size:12px;margin-top:4px;">Tap the pen button below to post your first photo & topic!</div></div>`;
+
+    body = `<div style="background:linear-gradient(180deg,#ccfbf1,#f8fafc);padding:34px 16px 10px;">
+      <div style="display:flex;gap:16px;align-items:center;font-size:18px;font-weight:900;">
+        <span onclick="momentSubTab='Moment';render()" style="color:${momentSubTab==='Moment'?'#0f172a':'#94a3b8'};border-bottom:${momentSubTab==='Moment'?'3px solid #14b8a6':'none'};padding-bottom:3px;cursor:pointer;">Moment</span>
+        <span onclick="momentSubTab='Follow';render()" style="color:${momentSubTab==='Follow'?'#0f172a':'#94a3b8'};border-bottom:${momentSubTab==='Follow'?'3px solid #14b8a6':'none'};padding-bottom:3px;cursor:pointer;">Follow</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;margin-bottom:6px;"><b style="font-size:13px;">Topic</b><span onclick="selectedMomentTopic='';render()" style="font-size:11px;color:#64748b;cursor:pointer;">All Topics &gt;</span></div>
+      <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;">${topicCards}</div>
+    </div>${feedHtml}
+    <div onclick="openComposeMoment()" style="position:fixed;right:16px;bottom:175px;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#2dd4bf,#0d9488);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 18px rgba(13,148,136,0.4);z-index:1400;cursor:pointer;">✏️</div>`;
+
   } else if (tab === "message") {
-    body = `<div class="hdr"><b style="font-size:18px;">Messages</b></div><div class="card" style="padding:10px;"><div class="grid4"><div onclick="alert('System: Welcome to Voice Chat ET!')"><div class="ico" style="background:#3b82f6;">🔔</div>System</div><div onclick="alert('Official: 3% Commission & Cashout Active!')"><div class="ico" style="background:#f59e0b;">📢</div>Official</div><div onclick="alert('Orders: View Recharge & Seller receipts.')"><div class="ico" style="background:#10b981;">🧾</div>Orders</div><div onclick="openAgency()"><div class="ico" style="background:#8b5cf6;">🎧</div>Service</div></div></div><div class="card"><div style="font-size:11.5px;color:#64748b;margin-bottom:6px;">Agency / Host Trade Chat • Official WhatsApp: <b>+251919108311</b></div><input id="dm-to" class="inp" placeholder="Recipient User ID..."><input id="dm-txt" class="inp" placeholder="Write message or Coin/Point trade note..."><div style="display:flex;gap:6px;"><button onclick="sendDm()" class="btn" style="flex:1;">Send</button><button onclick="openCoinSeller('transfer')" class="btn-teal" style="flex:1;">Trade Coins</button></div></div>`;
-    dms.slice().reverse().forEach(function(m) {
-      body += `<div class="card" style="padding:10px 14px;"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:#64748b;"><b>${m.fromName} (ID:${m.fromUid}) -> ID:${m.toUid}</b><span>${m.time}</span></div><div style="margin-top:5px;font-size:13.5px;">${m.text}</div></div>`;
-    });
+    if (activeChatUid) {
+      // Hala 1-on-1 Chat View (Voice Recorder + Coin Purchase Receipt + Room Invite)
+      var thread = dms.filter(m => (m.fromUid === user.uid && m.toUid === activeChatUid) || (m.fromUid === activeChatUid && m.toUid === user.uid));
+      var msgsHtml = thread.length ? thread.map(function(m) {
+        var mine = m.fromUid === user.uid;
+        var bubble = "";
+        if (m.type === "coin_receipt") {
+          bubble = `<div style="background:linear-gradient(135deg,#fef08a,#fde047);color:#78350f;border:1.5px solid #f59e0b;border-radius:14px;padding:10px 12px;max-width:82%;">
+            <div style="font-size:10.5px;font-weight:900;">🪙 OFFICIAL COIN TRADE RECEIPT</div>
+            <div style="font-size:16px;font-weight:900;margin:3px 0;">+${Number(m.amount||0).toLocaleString()} Coins</div>
+            <div style="font-size:11px;">${m.text}</div>
+          </div>`;
+        } else if (m.type === "room_invite") {
+          bubble = `<div onclick="joinRoom('${m.roomId || 'room_101'}')" style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px 12px;max-width:80%;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+            <div style="font-weight:800;font-size:12.5px;color:#0f172a;">Invite you to join the room &gt;</div>
+            <div style="font-size:11px;color:#64748b;margin-top:4px;">${m.fromName} • ID:${m.fromUid}</div>
+            <span style="display:inline-block;background:#10b981;color:#fff;font-size:10px;padding:2px 8px;border-radius:99px;margin-top:4px;">Live Voice</span>
+          </div>`;
+        } else if (m.type === "voice" && m.mediaUrl) {
+          bubble = `<div style="background:${mine?'#14b8a6':'#fff'};color:${mine?'#fff':'#0f172a'};border-radius:14px;padding:8px 10px;max-width:80%;">
+            <div style="font-size:11px;font-weight:800;margin-bottom:4px;">🎙️ Voice Message</div>
+            <audio controls src="${m.mediaUrl}" style="height:30px;max-width:200px;"></audio>
+          </div>`;
+        } else {
+          bubble = `<div style="background:${mine?'#14b8a6':'#fff'};color:${mine?'#fff':'#0f172a'};border:1px solid ${mine?'#14b8a6':'#e2e8f0'};border-radius:14px;padding:9px 12px;max-width:78%;font-size:13px;">${m.text}</div>`;
+        }
+        return `<div style="display:flex;flex-direction:column;align-items:${mine?'flex-end':'flex-start'};margin-bottom:10px;">${bubble}<span style="font-size:9.5px;color:#94a3b8;margin-top:2px;">${m.time}</span></div>`;
+      }).join("") : `<div style="text-align:center;padding:30px;color:#94a3b8;font-size:12px;">Say Hi or send a Room Invite / Coin Trade!</div>`;
+
+      body = `<div style="position:fixed;inset:0;background:#f8fafc;z-index:2500;display:flex;flex-direction:column;">
+        <div style="background:#fff;padding:32px 14px 10px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+          <button onclick="activeChatUid='';render()" style="border:none;background:#f1f5f9;border-radius:8px;padding:5px 10px;font-weight:900;">&lt;</button>
+          <div style="text-align:center;"><b>${activeChatName}</b><div style="font-size:10.5px;color:#10b981;">● Online • ID:${activeChatUid}</div></div>
+          <span style="background:#fce7f3;color:#db2777;padding:3px 8px;border-radius:99px;font-size:10.5px;font-weight:800;">❤️ 0 Intimacy</span>
+        </div>
+        <div style="background:#fff;padding:8px 14px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
+          <span>Official WhatsApp: <b style="color:#0d9488;">+251919108311</b></span>
+          <button onclick="openCoinSeller('transfer')" class="btn-teal" style="padding:4px 10px;font-size:11px;">Send Coins</button>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:12px;">${msgsHtml}</div>
+        <div style="background:#fff;padding:8px 10px 44px;border-top:1px solid #e2e8f0;">
+          <div style="display:flex;gap:6px;margin-bottom:6px;overflow-x:auto;">
+            <button onclick="sendChatDm('text','Hi 👋')" class="btn-sub" style="padding:4px 10px;font-size:11px;">Hi</button>
+            <button onclick="sendChatDm('text','Welcome!')" class="btn-sub" style="padding:4px 10px;font-size:11px;">Welcome!</button>
+            <button onclick="sendChatDm('room_invite','Invite you to join the room','','room_${user.uid}')" class="btn-sub" style="padding:4px 10px;font-size:11px;">🎙️ Invite to Room</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input id="chat-inp" class="inp" style="margin:0;border-radius:20px;" placeholder="Sending to ${activeChatName}...">
+            <button onclick="toggleVoiceRecord()" style="width:38px;height:38px;border-radius:50%;border:none;background:${isRecordingVoice?'#ef4444':'#f1f5f9'};color:${isRecordingVoice?'#fff':'#0f172a'};font-size:16px;flex-shrink:0;">🎙️</button>
+            <button onclick="sendChatDm('text')" class="btn-teal" style="border-radius:20px;padding:9px 14px;">➤</button>
+          </div>
+        </div>
+      </div>`;
+    } else {
+      // Hala Message Inbox View
+      var peers = {};
+      dms.forEach(function(m) {
+        var pId = m.fromUid === user.uid ? m.toUid : m.fromUid;
+        var pName = m.fromUid === user.uid ? ("User_" + pId.slice(-4)) : m.fromName;
+        peers[pId] = { uid: pId, name: pName, last: m.text, time: m.time };
+      });
+      var peerRows = Object.values(peers).map(p => `<div onclick="openChatThread('${p.uid}','${p.name}')" style="display:flex;justify-content:space-between;align-items:center;padding:11px 6px;border-bottom:1px solid #f1f5f9;cursor:pointer;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:42px;height:42px;border-radius:50%;background:#14b8a6;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;">${p.name[0].toUpperCase()}</div>
+          <div><b style="font-size:13.5px;">${p.name}</b><div style="font-size:11.5px;color:#64748b;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.last}</div></div>
+        </div>
+        <span style="font-size:10.5px;color:#94a3b8;">${p.time}</span>
+      </div>`).join("");
+
+      body = `<div style="background:linear-gradient(180deg,#a7f3d0,#f8fafc);padding:34px 16px 10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:19px;">Message</b><button onclick="vcAsk('Start New Chat','Enter User ID',function(id){openChatThread(id,'Member_'+id.slice(-4))})" class="btn-teal" style="padding:5px 11px;font-size:11px;">+ New Chat</button></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <span onclick="dmFilterTab='All';render()" style="background:${dmFilterTab==='All'?'#14b8a6':'#fff'};color:${dmFilterTab==='All'?'#fff':'#475569'};padding:4px 12px;border-radius:99px;font-size:12px;font-weight:800;cursor:pointer;">All</span>
+          <span onclick="dmFilterTab='Unread';render()" style="background:${dmFilterTab==='Unread'?'#14b8a6':'#fff'};color:${dmFilterTab==='Unread'?'#fff':'#475569'};padding:4px 12px;border-radius:99px;font-size:12px;font-weight:800;cursor:pointer;">Unread</span>
+        </div>
+      </div>
+      <div class="card" style="padding:8px 12px;">
+        <div onclick="alert('System Message: Welcome to Voice Chat ET!')" style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #f1f5f9;cursor:pointer;"><div class="ico" style="margin:0;background:#38bdf8;border-radius:50%;">✉️</div><div><b>System Message ☑️</b><div style="font-size:11px;color:#64748b;">Room &amp; PK Bonus Alerts</div></div></div>
+        <div onclick="openDailyCheckinModal()" style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #f1f5f9;cursor:pointer;"><div class="ico" style="margin:0;background:#14b8a6;border-radius:50%;">🔔</div><div><b>Official Notification ☑️</b><div style="font-size:11px;color:#64748b;">Tap to claim 7-Day Daily Check-In Bonus!</div></div></div>
+        <div onclick="openCoinSeller('transfer')" style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #f1f5f9;cursor:pointer;"><div class="ico" style="margin:0;background:#f59e0b;border-radius:50%;">🧾</div><div><b>Order Messages ☑️</b><div style="font-size:11px;color:#64748b;">Coin Purchase &amp; Recharge Receipts</div></div></div>
+        <div onclick="openAgency()" style="display:flex;align-items:center;gap:10px;padding:10px 4px;cursor:pointer;"><div class="ico" style="margin:0;background:#10b981;border-radius:50%;">🎧</div><div><b>Customer Service ☑️</b><div style="font-size:11px;color:#64748b;">WhatsApp: +251919108311 • Telegram: @0919108311</div></div></div>
+        ${peerRows}
+      </div>`;
+    }
   } else if (tab === "me") {
     var isOwner = (user.uid === "1005167" || user.uid === "1502782");
     function mIco(svg, fn, label) {
