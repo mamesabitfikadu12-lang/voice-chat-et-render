@@ -229,7 +229,10 @@ function openCoinSeller(mode) {
   if (mode === "transfer") {
     body = `<div style="display:flex;gap:6px;"><input id="cs-to" class="inp" style="margin:0;" placeholder="Enter User ID"><button onclick="checkTargetUser('cs-to','cs-chk')" class="btn-sub" style="flex-shrink:0;">Check ID</button></div><div id="cs-chk" style="font-size:11.5px;margin:4px 0 8px;"></div>
       <select id="cs-role" class="inp"><option value="user">Transfer to User</option><option value="seller">Transfer to Coin Seller</option></select>
-      <input id="cs-amt" type="number" class="inp" placeholder="Enter Coins Amount"><button onclick="submitSellerTransfer()" class="btn-teal" style="width:100%;">Transfer</button>`;
+      <input id="cs-amt" type="number" class="inp" placeholder="Enter Coins Amount"><div style="display:flex;gap:8px;">
+        <button onclick="submitSellerTransfer()" class="btn" style="flex:1;">Transfer (Sell)</button>
+        <button onclick="submitSellerLoan()" class="btn-sub" style="flex:1;">🤝 Lend as Loan</button>
+      </div>`;
   } else if (mode === "recharge") {
     var minText = sellerPayCur === "USDT" ? "Minimum 10 USDT ($10)" : "Minimum 180 ETB";
     body = `<div style="display:flex;gap:6px;margin-bottom:8px;"><button onclick="sellerPayCur='USDT';openCoinSeller('recharge')" class="${sellerPayCur==='USDT'?'btn-teal':'btn-sub'}" style="flex:1;padding:7px;">Pay in USDT ($)</button><button onclick="sellerPayCur='ETB';openCoinSeller('recharge')" class="${sellerPayCur==='ETB'?'btn-teal':'btn-sub'}" style="flex:1;padding:7px;">Pay in ETB (Birr)</button></div>
@@ -250,6 +253,15 @@ function openCoinSeller(mode) {
 }
 function setSellerPkg(coins, usd) { sellerCustomCoins = coins; sellerCustomCost = sellerPayCur === "USDT" ? usd : usd * 180; var el = document.getElementById("cs-custom-out"); if (el) el.innerText = `Selected: ${coins.toLocaleString()} Coins (${sellerCustomCost.toLocaleString()} ${sellerPayCur})`; }
 function calcSellerCustom() { var val = Number(document.getElementById("cs-custom-pay").value || 0); sellerCustomCost = val; sellerCustomCoins = sellerPayCur === "USDT" ? Math.floor(val * 9900) : Math.floor((val / 180) * 9900); var el = document.getElementById("cs-custom-out"); if (el) el.innerText = `You receive: ${sellerCustomCoins.toLocaleString()} Coins`; }
+
+function submitSellerLoan() {
+  var toUid = (document.getElementById("cs-to").value || "").trim();
+  var amt = Number(document.getElementById("cs-amt").value || 0);
+  if (!toUid || amt <= 0) { alert("Enter valid User ID and Loan amount!"); return; }
+  fetch("/api/coins/loan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fromUid: user.uid, toUid: toUid, amount: amt }) })
+    .then(r=>r.json()).then(d=>{ if (d.ok) { user.coins = d.coins; alert(d.msg); closeModal(); render(); } else alert(d.msg); });
+}
+
 function submitSellerTransfer() { var toUid = (document.getElementById("cs-to").value || "").trim(); var amt = Number(document.getElementById("cs-amt").value || 0); fetch("/api/coins/transfer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fromUid: user.uid, toUid: toUid, amount: amt }) }).then(function(r) { return r.json(); }).then(function(d) { if (d.ok) { user.coins = d.coins; alert(d.msg); closeModal(); render(); } else alert(d.msg); }); }
 function submitSellerRecharge() { var minReq = sellerPayCur === "USDT" ? 10 : 180; if (sellerCustomCost < minReq) { alert(`Minimum is ${minReq} ${sellerPayCur}`); return; } var txRef = (document.getElementById("cs-tx").value || "").trim(); fetch("/api/recharge/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, name: user.name, method: `Coin Seller (${sellerPayCur})`, coins: sellerCustomCoins, txRef: txRef }) }).then(function(r) { return r.json(); }).then(function(d) { if (d.ok) { alert(d.msg); closeModal(); } else alert(d.msg); }); }
 function submitSellerExchange() { var pts = Number(document.getElementById("cs-ex-pts").value || 0); fetch("/api/points/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, mode: "exchange", points: pts }) }).then(function(r) { return r.json(); }).then(function(d) { if (d.ok) { user = d.user; alert(d.msg); closeModal(); render(); } else alert(d.msg); }); }

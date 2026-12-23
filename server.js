@@ -306,7 +306,15 @@ app.post("/api/shegerpay/checkout", (req, res) => {
   const etbConverted = Math.round(usd * USD_TO_ETB_RATE);
   const orderId = "SHG_" + Date.now();
   if (db.users[uid]) {
-    db.users[uid].coins += cns;
+    let netCredit = cns;
+    if ((db.users[uid].loan || 0) > 0 && db.users[uid].loanFrom && db.users[db.users[uid].loanFrom]) {
+      const repay = Math.min(db.users[uid].loan, netCredit);
+      db.users[uid].loan -= repay;
+      netCredit -= repay;
+      db.users[db.users[uid].loanFrom].coins += repay;
+      io.emit("balance_update", { uid: db.users[uid].loanFrom, coins: db.users[db.users[uid].loanFrom].coins, points: db.users[db.users[uid].loanFrom].points, notice: `✅ Auto-Repaid +${repay.toLocaleString()} Coins from Loan ID: ${uid}!` });
+    }
+    db.users[uid].coins += netCredit;
     if (!db.users[uid].stats) db.users[uid].stats = {};
     db.users[uid].stats.recharged = (db.users[uid].stats.recharged || 0) + 1;
     creditOwnerCommission(cns);
@@ -328,7 +336,15 @@ app.post("/api/shegerpay/webhook", (req, res) => {
   if (apiKey !== SHEGERPAY_API_KEY) return res.status(401).json({ ok: false, msg: "Invalid ShegerPay API Key" });
   const cns = Math.floor(Number(amountUsd || 0) * 10000);
   if (db.users[uid] && cns > 0) {
-    db.users[uid].coins += cns;
+    let netCredit = cns;
+    if ((db.users[uid].loan || 0) > 0 && db.users[uid].loanFrom && db.users[db.users[uid].loanFrom]) {
+      const repay = Math.min(db.users[uid].loan, netCredit);
+      db.users[uid].loan -= repay;
+      netCredit -= repay;
+      db.users[db.users[uid].loanFrom].coins += repay;
+      io.emit("balance_update", { uid: db.users[uid].loanFrom, coins: db.users[db.users[uid].loanFrom].coins, points: db.users[db.users[uid].loanFrom].points, notice: `✅ Auto-Repaid +${repay.toLocaleString()} Coins from Loan ID: ${uid}!` });
+    }
+    db.users[uid].coins += netCredit;
     creditOwnerCommission(cns);
     saveDB();
     io.emit("balance_update", { uid, coins: db.users[uid].coins, points: db.users[uid].points, commissionVault: db.users[uid].commissionVault || 0 });
@@ -366,6 +382,35 @@ app.post("/api/game/sync-coins", (req, res) => {
   saveDB();
   io.emit("balance_update", { uid, coins: u.coins, points: u.points, commissionVault: u.commissionVault || 0 });
   res.json({ ok: true, coins: u.coins });
+});
+
+
+app.post("/api/coins/loan", (req, res) => {
+  const { fromUid, toUid, amount } = req.body || {};
+  const amt = Math.floor(Number(amount || 0));
+  if (!fromUid || !toUid || amt <= 0) return res.json({ ok: false, msg: "Enter valid User ID and Loan amount." });
+  const lender = db.users[fromUid];
+  if (!lender || lender.coins < amt) return res.json({ ok: false, msg: "Insufficient Coins Balance!" });
+  if (!db.users[toUid]) {
+    db.users[toUid] = { uid: toUid, name: "Member_" + toUid.slice(-4), coins: 0, points: 0, frozenPoints: 0, commissionVault: 0, vip: 1, vipExpire: 0, role: "user", bag: [], equippedFrame: "", equippedTheme: "", badges: [], following: [], followers: [], loan: 0, loanFrom: "", tasks: {}, lastTaskReset: Date.now(), stats: { roomMins: 0, micMins: 0, giftsSent: 0, giftsRecv: 0, gamesPlayed: 0, recharged: 0 } };
+  }
+  lender.coins -= amt;
+  db.users[toUid].coins += amt;
+  db.users[toUid].loan = (db.users[toUid].loan || 0) + amt;
+  db.users[toUid].loanFrom = fromUid;
+
+  const loanMsg = {
+    id: Date.now(), fromUid, fromName: lender.name, toUid,
+    type: "coin_receipt", amount: amt,
+    text: `🤝 Coin Loan Issued: +${amt.toLocaleString()} Coins loaned by Seller ${lender.name} (ID: ${fromUid}). Auto-repayment active on Recharge/Points!`,
+    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  };
+  db.dms.push(loanMsg);
+  saveDB();
+  io.emit("dm_new", loanMsg);
+  io.emit("balance_update", { uid: fromUid, coins: lender.coins, points: lender.points, commissionVault: lender.commissionVault || 0 });
+  io.emit("balance_update", { uid: toUid, coins: db.users[toUid].coins, points: db.users[toUid].points, notice: `You received a ${amt.toLocaleString()} Coins Loan from ID: ${fromUid}!` });
+  res.json({ ok: true, coins: lender.coins, msg: `Loan of ${amt.toLocaleString()} Coins sent to ID: ${toUid}! Total Loan owed: ${db.users[toUid].loan.toLocaleString()} Coins.` });
 });
 
 app.post("/api/coins/transfer", (req, res) => {
