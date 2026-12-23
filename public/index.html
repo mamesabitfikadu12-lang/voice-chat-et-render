@@ -53,10 +53,10 @@
 <script>
 (function(){
   var s = document.createElement("script");
-  s.src = "https://jsdelivr.net";
+  s.src = "https://jsdelivr.net" + "zego-express-engine-webrtc@3.5.0/ZegoExpressWebRTC.js";
   s.onerror = function() {
     var b = document.createElement("script");
-    b.src = "https://unpkg.com";
+    b.src = "https://unpkg.com" + "zego-express-engine-webrtc@3.5.0/ZegoExpressWebRTC.js";
     document.head.appendChild(b);
   };
   document.head.appendChild(s);
@@ -160,7 +160,12 @@ async function ensureLocalMic() {
 
 function createRtcPeer(peerSocketId, roomId, isInitiator) {
   if (rtcPeers[peerSocketId]) return rtcPeers[peerSocketId];
-  var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:google.com" }, { urls: "stun:google.com" }] });
+  var pc = new RTCPeerConnection({ iceServers: [
+      { urls: "stun:google.com" },
+      { urls: "stun:google.com" },
+      { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" }
+    ] });
   rtcPeers[peerSocketId] = pc;
   if (localMicStream) {
     localMicStream.getTracks().forEach(function(tr) { pc.addTrack(tr, localMicStream); });
@@ -221,7 +226,7 @@ async function startZego(roomId) {
   if (window.ZegoExpressEngine) {
     try {
       if (!zego) {
-        zego = new window.ZegoExpressEngine(617639146, "wss://coolzcloud.com");
+        zego = new window.ZegoExpressEngine(617639146, "wss://webliveroom617639146-api." + "coolzcloud.com");
         zego.on("roomStreamUpdate", function(rId, type, list) {
           if (type === "ADD") list.forEach(function(s) {
             zego.startPlayingStream(s.streamID).then(function(st) { var a = document.createElement("audio"); a.autoplay = true; a.playsInline = true; a.srcObject = st; document.body.appendChild(a); }).catch(function() {});
@@ -1595,6 +1600,10 @@ setInterval(function() {
   }
 }, 60000);
 
+
+document.addEventListener("touchstart", function() {
+  document.querySelectorAll("audio").forEach(function(a) { a.muted = false; a.volume = 1.0; a.play().catch(function(){}); });
+}, { passive: true });
 render();
 </script>
 </body>
