@@ -51,17 +51,9 @@
 <div id="vc-toast" style="display:none;position:fixed;top:48px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border:1.5px solid #f59e0b;padding:11px 18px;border-radius:14px;font-size:13px;font-weight:800;z-index:99999;box-shadow:0 10px 25px rgba(0,0,0,0.35);max-width:88%;text-align:center;"></div>
 <div id="vc-prompt-box"></div>
 <script>
-(function(){
-  var s = document.createElement("script");
-  s.src = "https://jsdelivr.net" + "zego-express-engine-webrtc@3.5.0/ZegoExpressWebRTC.js";
-  s.onerror = function() {
-    var b = document.createElement("script");
-    b.src = "https://unpkg.com" + "zego-express-engine-webrtc@3.5.0/ZegoExpressWebRTC.js";
-    document.head.appendChild(b);
-  };
-  document.head.appendChild(s);
-})();
-
+</script>
+<script src="/zego-sdk.js"></script>
+<script>
 window.alert = function(msg) {
   var el = document.getElementById("vc-toast");
   if (!el) return;
@@ -226,7 +218,7 @@ async function startZego(roomId) {
   if (window.ZegoExpressEngine) {
     try {
       if (!zego) {
-        zego = new window.ZegoExpressEngine(617639146, "wss://webliveroom617639146-api." + "coolzcloud.com");
+        zego = new window.ZegoExpressEngine(617639146, "wss://webliveroom617639146-api.coolzcloud.com/ws");
         zego.on("roomStreamUpdate", function(rId, type, list) {
           if (type === "ADD") list.forEach(function(s) {
             zego.startPlayingStream(s.streamID).then(function(st) { var a = document.createElement("audio"); a.autoplay = true; a.playsInline = true; a.srcObject = st; document.body.appendChild(a); }).catch(function() {});
