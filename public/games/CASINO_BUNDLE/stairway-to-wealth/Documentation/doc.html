@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stairway to Wealth – documentation</title>
+  <style>
+    /* ---------- RESET & BASE ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #f8fafc;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      line-height: 1.6;
+      color: #0f172a;
+      padding: 2rem 1rem;
+    }
+
+    .documentation-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 2rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* header / footer */
+    .doc-header {
+      background: linear-gradient(145deg, #0f172a, #1e293b);
+      color: white;
+      padding: 3rem 2.5rem 2.5rem 2.5rem;
+    }
+
+    .doc-header h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 0.4rem;
+    }
+
+    .doc-header .subhead {
+      font-size: 1.2rem;
+      color: #94a3b8;
+      font-weight: 400;
+      border-left: 4px solid #10b981;
+      padding-left: 1.3rem;
+      margin-top: 0.6rem;
+    }
+
+    .doc-footer {
+      background: #f1f5f9;
+      padding: 1.8rem 2.5rem;
+      border-top: 1px solid #cbd5e1;
+      font-size: 0.95rem;
+      color: #334155;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .doc-footer .version {
+      font-family: 'Courier New', monospace;
+      background: #e2e8f0;
+      padding: 0.2rem 1rem;
+      border-radius: 30px;
+      font-weight: 500;
+    }
+
+    /* main content */
+    .doc-content {
+      padding: 2.5rem;
+    }
+
+    /* headings */
+    h2 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 2.5rem 0 1.2rem 0;
+      padding-bottom: 0.6rem;
+      border-bottom: 3px solid #e2e8f0;
+      color: #0f172a;
+    }
+
+    h2:first-of-type {
+      margin-top: 0.2rem;
+    }
+
+    h3 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin: 1.8rem 0 0.8rem 0;
+      color: #1e293b;
+    }
+
+    h4 {
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin: 1.5rem 0 0.3rem 0;
+      color: #334155;
+    }
+
+    /* paragraph and lists */
+    p {
+      margin-bottom: 1.1rem;
+      color: #1e293b;
+    }
+
+    ul, ol {
+      margin: 0.8rem 0 1.5rem 1.8rem;
+    }
+
+    li {
+      margin-bottom: 0.4rem;
+    }
+
+    li > ul, li > ol {
+      margin-top: 0.2rem;
+      margin-bottom: 0.2rem;
+    }
+
+    /* tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0 2rem 0;
+      font-size: 0.95rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    th {
+      background-color: #f1f5f9;
+      font-weight: 600;
+      text-align: left;
+      padding: 0.9rem 1rem;
+      border: 1px solid #cbd5e1;
+    }
+
+    td {
+      padding: 0.8rem 1rem;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+
+    /* code blocks, inline code */
+    code {
+      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
+      background: #f1f5f9;
+      padding: 0.2rem 0.5rem;
+      border-radius: 8px;
+      font-size: 0.9em;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1.5rem;
+      border-radius: 20px;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin: 1.8rem 0;
+      box-shadow: inset 0 0 0 1px #334155;
+    }
+
+    pre code {
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 0;
+      font-size: 0.9rem;
+    }
+
+    /* blockquotes / notes */
+    blockquote {
+      background: #fef9c3;
+      border-left: 6px solid #eab308;
+      padding: 1rem 2rem;
+      margin: 1.8rem 0;
+      border-radius: 20px;
+      font-weight: 400;
+      color: #1e293b;
+    }
+
+    /* file tree */
+    .file-tree {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 24px;
+      padding: 1.6rem 2rem;
+      font-family: 'Courier New', 'Fira Code', monospace;
+      line-height: 1.9;
+      margin: 1.5rem 0;
+      white-space: pre-wrap;
+    }
+
+    /* tables for file descriptions */
+    .file-table td:first-child {
+      font-weight: 600;
+      font-family: monospace;
+    }
+
+    /* responsive */
+    @media (max-width: 700px) {
+      .doc-header { padding: 2rem 1.5rem; }
+      .doc-header h1 { font-size: 2rem; }
+      .doc-content { padding: 1.8rem; }
+      h2 { font-size: 1.6rem; }
+      .file-tree { padding: 1rem; }
+    }
+
+    /* subtle spacing */
+    hr {
+      margin: 2.5rem 0;
+      border: 0;
+      border-top: 2px dashed #cbd5e1;
+    }
+
+    /* q&a / faq style */
+    .faq-item {
+      margin-bottom: 1.2rem;
+    }
+    .faq-question {
+      font-weight: 700;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+<div class="documentation-wrapper">
+  <div class="doc-header">
+    <h1>Stairway to Wealth<br><span style="font-size:1.4rem; color:#94a3b8;">HTML5 Casino Game Documentation</span></h1>
+    <div class="subhead">Complete production‑ready guide – CodeCanyon submission</div>
+  </div>
+
+  <div class="doc-content">
+    <!-- exactly the provided documentation, verbatim, only structured with semantic html -->
+
+    <h2>1. Product Overview</h2>
+
+    <h3>Product Name</h3>
+    <p><strong>Stairway to Wealth</strong> - HTML5 Casino Style Platform Game</p>
+
+    <h3>Description</h3>
+    <p>Stairway to Wealth is a fully responsive HTML5 casino-style platform game where players climb a staircase of platforms, each with increasing multipliers. The game features provably fair mechanics, smooth animations, and a modern UI built with Tailwind CSS. Players place bets, climb platforms by jumping, and must cash out before a random crash point to win multipliers on their bet.</p>
+
+    <h3>Target Users</h3>
+    <ul>
+      <li>Web developers integrating casino-style games into websites</li>
+      <li>Game developers looking for customizable HTML5 game templates</li>
+      <li>Online casino operators and gambling platforms</li>
+      <li>Beginners seeking a ready-to-deploy interactive game</li>
+      <li>Agencies requiring white-label gaming solutions</li>
+    </ul>
+
+    <h3>Use Cases</h3>
+    <ul>
+      <li>Online casino websites and platforms</li>
+      <li>Social casino games</li>
+      <li>Gambling simulation and entertainment portals</li>
+      <li>Educational demonstrations of provably fair systems</li>
+      <li>Custom gaming websites and applications</li>
+    </ul>
+
+    <h3>Platform Compatibility</h3>
+    <ul>
+      <li><strong>Browsers:</strong> Chrome, Firefox, Safari, Edge, Opera (latest versions)</li>
+      <li><strong>Devices:</strong> Desktop, tablets, and mobile phones</li>
+      <li><strong>Operating Systems:</strong> Windows, macOS, Linux, iOS, Android</li>
+      <li><strong>Technology:</strong> Pure HTML5, CSS3, JavaScript (no server-side required)</li>
+    </ul>
+
+    <h2>2. Key Features</h2>
+
+    <h3>Core Game Features</h3>
+    <ul>
+      <li><strong>Provably Fair System</strong> – Each game round uses cryptographic hashing to ensure fair crash point generation</li>
+      <li><strong>Dynamic Multiplier System</strong> – Multipliers increase exponentially (1.2x per platform)</li>
+      <li><strong>Random Crash Points</strong> – Game ends randomly based on house edge calculation</li>
+      <li><strong>Betting System</strong> – Configurable bet amounts with balance management</li>
+      <li><strong>Jump Mechanics</strong> – Players advance by jumping to next platforms</li>
+      <li><strong>Cash Out Option</strong> – Take profits before crash occurs</li>
+    </ul>
+
+    <h3>Visual &amp; Audio Features</h3>
+    <ul>
+      <li><strong>Smooth Animations</strong> – GSAP-powered jump, crash, and transition animations</li>
+      <li><strong>Parallax Background</strong> – 4-layer scrolling background for depth perception</li>
+      <li><strong>Sprite-based Character</strong> – Idle, happy, and jump animations</li>
+      <li><strong>Crash Effects</strong> – Platform shattering with particle fragments</li>
+      <li><strong>Sound Effects</strong> – Jump, crash, cashout, and click sounds (mutable)</li>
+      <li><strong>Responsive UI</strong> – Automatically scales to all screen sizes</li>
+    </ul>
+
+    <h3>Technical Features</h3>
+    <ul>
+      <li><strong>No Server Required</strong> – Runs entirely client-side</li>
+      <li><strong>Tailwind CSS</strong> – Utility-first styling for easy customization</li>
+      <li><strong>Lucide Icons</strong> – Scalable vector icons</li>
+      <li><strong>GSAP Integration</strong> – Professional-grade animations</li>
+      <li><strong>Canvas Rendering</strong> – Optimized 2D drawing for game elements</li>
+      <li><strong>Mobile Optimized</strong> – Touch-friendly interface</li>
+    </ul>
+
+    <h3>Customization Options</h3>
+    <ul>
+      <li><strong>Configurable Constants</strong> – House edge, jump arc, platform spacing, player size</li>
+      <li><strong>Asset Replacement</strong> – Easy swap of images and sounds</li>
+      <li><strong>Color Schemes</strong> – Modify via Tailwind classes</li>
+      <li><strong>Game Logic</strong> – Adjust difficulty, multipliers, and mechanics</li>
+    </ul>
+
+    <h2>3. Demo &amp; Preview Information</h2>
+
+    <h3>How the Demo Works</h3>
+    <p>The game operates through a simple betting and climbing mechanism:</p>
+    <ol>
+      <li><strong>Betting Phase</strong> – Set bet amount (supports half, double, max buttons)</li>
+      <li><strong>Game Start</strong> – System generates random crash point using provably fair</li>
+      <li><strong>Climbing Phase</strong> – Click "Jump" to advance platforms and increase multiplier</li>
+      <li><strong>Cash Out</strong> – Click "Cash Out" to secure winnings at current multiplier</li>
+      <li><strong>Crash</strong> – If crash point is reached, game ends with loss</li>
+    </ol>
+
+    <h3>Preview Testing</h3>
+    <p>Users can test the game by:</p>
+    <ul>
+      <li>Opening index.html in any modern browser</li>
+      <li>Setting a bet amount (must be ≤ balance)</li>
+      <li>Clicking "Start Game"</li>
+      <li>Using "Jump" to climb (multiplier increases)</li>
+      <li>Clicking "Cash Out" before crash to win</li>
+    </ul>
+
+    <h3>Expected Behavior</h3>
+    <ul>
+      <li>Balance deducts on game start</li>
+      <li>Multiplier displays in real-time</li>
+      <li>Character animates during jumps</li>
+      <li>Platform highlights current position</li>
+      <li>Crash triggers shatter animation</li>
+      <li>Results panel shows win/loss details</li>
+    </ul>
+
+    <h2>4. Folder &amp; File Structure Explanation</h2>
+
+    <div class="file-tree">
+stairway-to-wealth/<br>
+│<br>
+├── index.html          # Main entry point - loads all resources<br>
+├── game.js             # Complete game logic (IIFE module)<br>
+├── style.css           # Custom styles and animations<br>
+├── LICENSE.txt         # CodeCanyon license information<br>
+│<br>
+├── assets/             # All game media files<br>
+│   ├── Idle.png        # Idle character sprite (2 frames)<br>
+│   ├── Happy.png       # Happy character sprite (2 frames)<br>
+│   ├── Jump.png        # Jump sprite sheet (11 frames)<br>
+│   ├── 1.png           # Parallax background layer 1 (furthest)<br>
+│   ├── 2.png           # Parallax background layer 2<br>
+│   ├── 3.png           # Parallax background layer 3<br>
+│   └── 4.png           # Parallax background layer 4 (closest)<br>
+    </div>
+
+    <h3>File Descriptions</h3>
+    <table class="file-table">
+      <tr><th>File</th><th>Purpose</th></tr>
+      <tr><td><strong>index.html</strong></td><td>Main HTML document, includes all CDN resources and mounts the game</td></tr>
+      <tr><td><strong>game.js</strong></td><td>Complete game implementation – state management, rendering, logic, UI</td></tr>
+      <tr><td><strong>style.css</strong></td><td>Custom CSS for animations, layout fixes, and performance optimizations</td></tr>
+      <tr><td><strong>LICENSE.txt</strong></td><td>License terms and conditions for buyers</td></tr>
+      <tr><td><strong>assets/</strong></td><td>Directory containing all image assets for character and backgrounds</td></tr>
+    </table>
+
+    <h3>Asset Details</h3>
+    <ul>
+      <li><strong>Idle.png</strong> – 2-frame sprite (width: frame_width × 2) for standing animation</li>
+      <li><strong>Happy.png</strong> – 2-frame sprite for celebration animation</li>
+      <li><strong>Jump.png</strong> – 11-frame sprite sheet for jump sequence</li>
+      <li><strong>1.png through 4.png</strong> – Parallax layers (should be transparent PNGs)</li>
+    </ul>
+
+    <h2>5. Installation Guide (Step-by-Step)</h2>
+
+    <h3>Local Installation (Testing)</h3>
+    <h4>Required Tools</h4>
+    <ul>
+      <li>Modern web browser (Chrome, Firefox, Safari, Edge)</li>
+      <li>Text editor (optional, for customization)</li>
+      <li>Local web server (optional, for sound files)</li>
+    </ul>
+
+    <h4>Steps</h4>
+    <ol>
+      <li><strong>Extract Files</strong> – Unzip the downloaded package to your desired location</li>
+      <li><strong>Maintain Folder Structure</strong> – Keep all files in their original structure, ensure assets folder contains all images</li>
+      <li><strong>Open in Browser</strong> – Double-click <code>index.html</code> OR drag and drop <code>index.html</code> into a browser window</li>
+      <li><strong>Sound Consideration</strong> – For sound to work properly, serve files via a local server:
+        <ul>
+          <li>Using Python: <code>python -m http.server 8000</code></li>
+          <li>Using Node: <code>npx http-server</code></li>
+          <li>Open <code>http://localhost:8000</code> in browser</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>Web Server Installation (Production)</h3>
+    <h4>Requirements</h4>
+    <ul>
+      <li>Web hosting with FTP access or cPanel</li>
+      <li>Domain name (optional)</li>
+    </ul>
+
+    <h4>Steps</h4>
+    <ol>
+      <li><strong>Upload Files</strong> – Connect to your server via FTP or file manager, upload all files maintaining the original structure. Recommended location: public_html/game/ or subdomain folder</li>
+      <li><strong>Set Permissions</strong> – Files: 644 (read/write for owner, read for others); Folders: 755</li>
+      <li><strong>Test Installation</strong> – Navigate to your domain/game/, verify all assets load correctly, check console for errors (F12 > Console)</li>
+      <li><strong>Configure Domain (Optional)</strong> – Point domain to the folder containing index.html, ensure .htaccess or web.config allows proper MIME types</li>
+    </ol>
+
+    <h2>6. Configuration &amp; Customization</h2>
+
+    <h3>Game Constants (game.js - Top Section)</h3>
+    <pre><code>// Modify these values to adjust gameplay
+const PLATFORM_GAP = 400;        // Distance between platforms
+const STAIR_HEIGHT = 0;           // Vertical stair step (0 for flat)
+const PLATFORM_WIDTH = 180;       // Platform width in pixels
+const PLATFORM_HEIGHT = 24;       // Platform height
+const PLAYER_SIZE = 280;          // Character size
+const JUMP_ARC_HEIGHT = 100;      // Jump peak height
+const JUMP_SPEED = 0.025;         // Jump animation speed
+const INITIAL_BALANCE = 1000.00;  // Starting balance
+const HOUSE_EDGE = 0.05;          // 5% house edge</code></pre>
+
+    <h3>Multiplier Configuration</h3>
+    <pre><code>// Modify multiplier progression in getMultiplierForStep()
+function getMultiplierForStep(step) {
+    if (step === 0) return 1.0;
+    return parseFloat(Math.pow(1.2, step).toFixed(2)); // 1.2x per step
+}</code></pre>
+
+    <h3>Visual Customization</h3>
+    <h4>Changing Colors</h4>
+    <p>Modify Tailwind classes in UI elements or add custom CSS:</p>
+    <pre><code>/* style.css - Add custom color overrides */
+.bg-slate-900 { background-color: #your-color; }
+.text-emerald-400 { color: #your-color; }</code></pre>
+
+    <h4>Replacing Images</h4>
+    <ol>
+      <li>Prepare new images with same dimensions:
+        <ul>
+          <li>Idle.png: Width divisible by 2, any height</li>
+          <li>Happy.png: Width divisible by 2, any height</li>
+          <li>Jump.png: Width divisible by 11, any height</li>
+          <li>Backgrounds: Any size (will scale to fit)</li>
+        </ul>
+      </li>
+      <li>Replace files in assets/ folder with same names</li>
+    </ol>
+
+    <h4>Replacing Sounds</h4>
+    <ol>
+      <li>Prepare MP3 files (preview quality recommended)</li>
+      <li>Update URLs in SoundService.loadSound calls (game.js):</li>
+    </ol>
+    <pre><code>SoundService.loadSound('jump', 'your-jump-sound.mp3');
+SoundService.loadSound('crash', 'your-crash-sound.mp3');
+SoundService.loadSound('cashout', 'your-cashout-sound.mp3');
+SoundService.loadSound('click', 'your-click-sound.mp3');</code></pre>
+
+    <h3>Gameplay Adjustments</h3>
+    <h4>Difficulty Settings</h4>
+    <ul>
+      <li><strong>House Edge</strong>: Increase HOUSE_EDGE for harder game, decrease for easier</li>
+      <li><strong>Multiplier Growth</strong>: Change 1.2 in getMultiplierForStep()</li>
+      <li><strong>Jump Arc</strong>: Modify JUMP_ARC_HEIGHT</li>
+      <li><strong>Platform Spacing</strong>: Adjust PLATFORM_GAP</li>
+    </ul>
+
+    <h4>Provably Fair Configuration</h4>
+    <pre><code>// Change client seed (game.js)
+AppState.clientSeed = 'your-custom-seed';
+
+// Modify hash algorithm (if needed)
+// Currently uses SHA-256 via Web Crypto API</code></pre>
+
+    <h2>7. Code Architecture &amp; Logic Overview</h2>
+
+    <h3>System Architecture</h3>
+    <p>The game follows a modular IIFE (Immediately Invoked Function Expression) pattern with these core components:</p>
+    <pre><code>game.js
+├── Constants
+├── GameState Enum
+├── ProvablyFair Module
+├── SoundService Module
+├── AppState (Central State)
+├── UI Rendering System
+├── Canvas Drawing Loop
+└── Event Handlers</code></pre>
+
+    <h3>Core Logic Flow</h3>
+    <ol>
+      <li><strong>Initialization</strong> – Load assets (images, sounds), build UI structure, initialize canvas, start animation loop</li>
+      <li><strong>Betting Phase</strong> – User inputs bet amount, balance validation, start game triggers crash point generation</li>
+      <li><strong>Crash Point Generation (Provably Fair)</strong><br>
+        <code>Server Seed + Client Seed + Nonce → SHA-256 → Random Value → Multiplier</code><br>
+        Uses Web Crypto API, formula: (1 - houseEdge) / (1 - random) [capped at 1.0]
+      </li>
+      <li><strong>Gameplay Loop</strong>
+        <ul>
+          <li>Platforms generated with multipliers</li>
+          <li>Player on current platform</li>
+          <li>Jump triggers animation and advances step</li>
+          <li>Check if current multiplier > crash point → crash</li>
+          <li>Cash out triggers win calculation</li>
+        </ul>
+      </li>
+      <li><strong>UI Update System</strong> – Non-flickering updates via DOM element reuse, conditional rendering, scale transformation</li>
+    </ol>
+
+    <h3>Key Functions</h3>
+    <table>
+      <tr><th>Function</th><th>Purpose</th></tr>
+      <tr><td><code>handleStartGame()</code></td><td>Validates bet, generates crash point, initializes platforms</td></tr>
+      <tr><td><code>handleJump()</code></td><td>Triggers jump animation and advances platform</td></tr>
+      <tr><td><code>handleTakeProfit()</code></td><td>Calculates winnings, updates balance, ends game</td></tr>
+      <tr><td><code>startCrashAnimation()</code></td><td>Platform shatter effect and player fall</td></tr>
+      <tr><td><code>drawLoop()</code></td><td>Continuous canvas rendering (60 FPS)</td></tr>
+      <tr><td><code>updateUI()</code></td><td>Dynamic DOM updates without flicker</td></tr>
+    </table>
+
+    <h3>State Management</h3>
+    <p>All game state centralized in <code>AppState</code> object:<br>
+    balance, betAmount, gameState, currentStep, crashPoint, platforms array, player position and jump state, provably fair seeds and nonce.</p>
+
+    <h2>8. Performance &amp; Optimization Notes</h2>
+
+    <h3>Optimizations Implemented</h3>
+    <ol>
+      <li><strong>Canvas Rendering</strong> – RequestAnimationFrame for smooth 60 FPS, scale transforms for resolution independence, dirty rectangle avoidance (full redraw).</li>
+      <li><strong>UI Rendering</strong> – DOM element reuse instead of recreation, conditional updates only when needed, CSS transforms for scaling (no layout thrashing).</li>
+      <li><strong>Asset Loading</strong> – Parallel image loading with completion tracking, audio preloading, fallback for missing assets.</li>
+      <li><strong>Memory Management</strong> – Animation frame cancellation on resize, event listener cleanup via cloneNode replacement, limited particle count (24 fragments).</li>
+      <li><strong>CSS Optimizations</strong> – will-change hints for GPU acceleration, backface-visibility: hidden (anti-flicker), transform-origin for smooth scaling.</li>
+    </ol>
+
+    <h3>Performance Recommendations</h3>
+    <ul>
+      <li><strong>Production Deployment</strong>: Enable gzip compression for JS/CSS</li>
+      <li><strong>Image Optimization</strong>: Compress PNGs (TinyPNG) before deployment</li>
+      <li><strong>CDN Usage</strong>: Host assets on CDN for faster global access</li>
+      <li><strong>Cache Control</strong>: Set appropriate cache headers for static assets</li>
+    </ul>
+
+    <h3>Metrics (Typical)</h3>
+    <ul>
+      <li><strong>FPS</strong>: 60 (consistent on modern devices)</li>
+      <li><strong>Load Time</strong>: &lt; 2 seconds on broadband</li>
+      <li><strong>Memory Usage</strong>: ~50-80 MB</li>
+      <li><strong>Bundle Size</strong>: ~50 KB (JS) + assets</li>
+    </ul>
+
+    <h2>9. Compatibility &amp; Requirements</h2>
+
+    <h3>Supported Browsers</h3>
+    <table>
+      <tr><th>Browser</th><th>Minimum Version</th></tr>
+      <tr><td>Chrome</td><td>60+</td></tr>
+      <tr><td>Firefox</td><td>55+</td></tr>
+      <tr><td>Safari</td><td>13+</td></tr>
+      <tr><td>Edge</td><td>79+</td></tr>
+      <tr><td>Opera</td><td>50+</td></tr>
+      <tr><td>Samsung Internet</td><td>10+</td></tr>
+    </table>
+
+    <h3>Supported Devices</h3>
+    <ul>
+      <li><strong>Desktop</strong>: Windows, macOS, Linux (any resolution)</li>
+      <li><strong>Mobile</strong>: iOS 12+, Android 8+ (touch optimized)</li>
+      <li><strong>Tablets</strong>: iPadOS, Android tablets</li>
+    </ul>
+
+    <h3>Minimum System Requirements</h3>
+    <ul>
+      <li><strong>Processor</strong>: 1 GHz or faster</li>
+      <li><strong>RAM</strong>: 1 GB minimum</li>
+      <li><strong>Graphics</strong>: Any GPU supporting Canvas 2D</li>
+      <li><strong>Internet</strong>: Required for CDN resources (Tailwind, GSAP, Lucide)</li>
+      <li><strong>Storage</strong>: 5 MB free space</li>
+    </ul>
+
+    <h3>Known Limitations</h3>
+    <ul>
+      <li><strong>Sound Autoplay</strong>: Browsers may block autoplay; user interaction required</li>
+      <li><strong>Web Crypto API</strong>: Requires HTTPS in production (or localhost)</li>
+      <li><strong>Offline Mode</strong>: CDN resources unavailable offline</li>
+      <li><strong>Screen Size</strong>: Minimum 320px width recommended</li>
+    </ul>
+
+    <h2>10. Common Issues &amp; Troubleshooting</h2>
+
+    <h3>Installation Issues</h3>
+
+    <div class="faq-item"><span class="faq-question">Q: Game shows blank screen</span><br>
+    - Check browser console (F12) for errors<br>
+    - Ensure all files uploaded correctly<br>
+    - Verify CDN URLs are accessible<br>
+    - Check file permissions (644 for files, 755 for folders)</div>
+
+    <div class="faq-item"><span class="faq-question">Q: Sounds don't play</span><br>
+    - Browsers require user interaction first (click/tap)<br>
+    - Serve via local server (file:// protocol blocks audio)<br>
+    - Check browser autoplay policies<br>
+    - Verify sound URLs are accessible</div>
+
+    <div class="faq-item"><span class="faq-question">Q: Images not loading</span><br>
+    - Confirm assets folder in correct location<br>
+    - Check image file names (case-sensitive)<br>
+    - Verify image formats (PNG only)<br>
+    - Check network tab for 404 errors</div>
+
+    <div class="faq-item"><span class="faq-question">Q: Game lags or stutters</span><br>
+    - Close other browser tabs<br>
+    - Update graphics drivers<br>
+    - Reduce browser zoom level<br>
+    - Check for memory leaks (long play sessions)</div>
+
+    <div class="faq-item"><span class="faq-question">Q: Mobile touch not working</span><br>
+    - Ensure viewport meta tag present<br>
+    - Check if elements have pointer-events: auto<br>
+    - Test on physical device (not just emulator)</div>
+
+    <h3>Gameplay Issues</h3>
+
+    <div class="faq-item"><span class="faq-question">Q: Can't jump after crash</span><br>
+    - Game automatically resets after showing results<br>
+    - Click "BET AGAIN" button to restart</div>
+
+    <div class="faq-item"><span class="faq-question">Q: Balance not updating</span><br>
+    - Check if bet amount exceeds balance<br>
+    - Verify cash out clicked before crash<br>
+    - Refresh page to reset</div>
+
+    <div class="faq-item"><span class="faq-question">Q: Multiplier shows 1.00x always</span><br>
+    - Ensure game is in PLAYING state<br>
+    - Check currentStep is updating<br>
+    - Verify platforms array populated</div>
+
+    <h3>Debugging Tips</h3>
+    <ol>
+      <li><strong>Enable Console Logging</strong>
+        <pre><code>// Add at top of game.js
+const DEBUG = true;
+// Then add console.log statements</code></pre>
+      </li>
+      <li><strong>Check Game State</strong>
+        <pre><code>// In browser console
+console.log(AppState);</code></pre>
+      </li>
+      <li><strong>Force Crash Point</strong>
+        <pre><code>// Override for testing
+AppState.crashPoint = 1.5; // Crash at 1.5x</code></pre>
+      </li>
+    </ol>
+
+    <h2>11. Security &amp; Best Practices (If Applicable)</h2>
+
+    <h3>Input Validation</h3>
+    <ul>
+      <li>Bet amount validated against balance</li>
+      <li>Numeric input sanitization</li>
+      <li>No external user input accepted (except bet amount)</li>
+    </ul>
+
+    <h3>Anti-Tampering Notes</h3>
+    <ul>
+      <li><strong>Provably Fair</strong>: Crash points cannot be predicted or manipulated</li>
+      <li><strong>Client-side Limitations</strong>: Balance can be modified via browser tools (for testing only)</li>
+      <li><strong>Production Recommendation</strong>: Implement server-side validation for real-money gambling</li>
+    </ul>
+
+    <h3>Safe Deployment Practices</h3>
+    <ol>
+      <li><strong>HTTPS Required</strong> for Web Crypto API in production</li>
+      <li><strong>Content Security Policy</strong> (CSP) recommended:
+        <pre><code>&lt;meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' https://cdn.tailwindcss.com;"&gt;</code></pre>
+      </li>
+      <li><strong>Cross-Origin Isolation</strong> if using advanced features</li>
+      <li><strong>Regular Security Updates</strong> for dependencies</li>
+    </ol>
+
+    <h3>Integrity Checks</h3>
+    <ul>
+      <li>Game verifies image loading completion</li>
+      <li>Crash point verification via hash display</li>
+      <li>Nonce increments prevent replay attacks</li>
+    </ul>
+
+    <h2>12. Update &amp; Maintenance Guide</h2>
+
+    <h3>Updating Game Files</h3>
+    <p><strong>Minor Updates</strong> (bug fixes, tweaks)</p>
+    <ol>
+      <li>Backup current files</li>
+      <li>Replace only modified files (game.js, style.css)</li>
+      <li>Test thoroughly in staging environment</li>
+      <li>Deploy to production</li>
+    </ol>
+
+    <p><strong>Major Updates</strong> (new features)</p>
+    <ol>
+      <li>Complete backup of existing installation</li>
+      <li>Compare new files with customizations</li>
+      <li>Merge customizations into new version</li>
+      <li>Test all functionality</li>
+      <li>Deploy with version number update</li>
+    </ol>
+
+    <h3>Version Control Recommendations</h3>
+    <pre><code># Initialize git repository
+git init
+git add .
+git commit -m "Initial version 1.0.0"
+
+# Track changes
+git tag v1.0.0
+git checkout -b development</code></pre>
+
+    <h3>Safe Update Checklist</h3>
+    <ul>
+      <li>[ ] Backup database (if applicable)</li>
+      <li>[ ] Backup customized files</li>
+      <li>[ ] Test in development environment</li>
+      <li>[ ] Check browser compatibility</li>
+      <li>[ ] Verify all assets load</li>
+      <li>[ ] Test on mobile devices</li>
+      <li>[ ] Validate provably fair functionality</li>
+    </ul>
+
+    <h3>File Overwrite Strategy</h3>
+    <ol>
+      <li><strong>Core Files</strong>: Replace entirely (game.js, index.html)</li>
+      <li><strong>Assets</strong>: Replace only if new versions provided</li>
+      <li><strong>Customizations</strong>: Keep separate changelog of modifications</li>
+    </ol>
+
+    <h2>13. License &amp; Usage Information</h2>
+
+    <h3>CodeCanyon Regular License</h3>
+    <p><strong>Permitted:</strong></p>
+    <ul>
+      <li>Use in one single end product (website, app, platform)</li>
+      <li>Free for end users (no subscription or paywall)</li>
+      <li>Customize and modify for client work</li>
+      <li>Integrate into personal or commercial projects</li>
+    </ul>
+    <p><strong>Not Permitted:</strong></p>
+    <ul>
+      <li>Use in multiple projects</li>
+      <li>Resell or redistribute source code</li>
+      <li>Claim original authorship</li>
+      <li>Use in paid/subscription services</li>
+    </ul>
+
+    <h3>CodeCanyon Extended License</h3>
+    <p><strong>Permitted:</strong></p>
+    <ul>
+      <li>All Regular License terms</li>
+      <li>Use in paid applications (subscription, pay-per-use)</li>
+      <li>Monetize directly through the game</li>
+    </ul>
+    <p><strong>Not Permitted:</strong></p>
+    <ul>
+      <li>Reselling source code</li>
+      <li>Using in multiple projects (one license per project)</li>
+      <li>Sub-licensing or distribution</li>
+    </ul>
+
+    <h3>Attribution</h3>
+    <p>No attribution required, but appreciated:</p>
+    <pre><code>Game by ImpressDev - Stairway to Wealth</code></pre>
+
+    <h2>14. Support Information</h2>
+
+    <h3>How to Request Support</h3>
+    <p>Contact: <strong>khondokarragib@gmail.com</strong></p>
+
+    <h3>Information to Provide</h3>
+    <p>When requesting support, include:</p>
+    <ol>
+      <li><strong>License Purchase Code</strong> (proof of purchase)</li>
+      <li><strong>Detailed Issue Description</strong></li>
+      <li><strong>Steps to Reproduce</strong></li>
+      <li><strong>Browser &amp; Version</strong> (e.g., Chrome 120)</li>
+      <li><strong>Device &amp; OS</strong> (e.g., iPhone 14, iOS 17)</li>
+      <li><strong>Screenshots/Video</strong> (if applicable)</li>
+      <li><strong>Console Errors</strong> (F12 > Console, copy errors)</li>
+      <li><strong>Customizations Made</strong> (if any)</li>
+    </ol>
+
+    <h3>Support Policy</h3>
+    <ul>
+      <li><strong>Response Time</strong>: Within 24-48 hours (business days)</li>
+      <li><strong>Scope</strong>: Installation issues, bugs, customization guidance</li>
+      <li><strong>Exclusions</strong>: Custom development, third-party integrations, design services</li>
+      <li><strong>Updates</strong>: Free updates for 6 months from purchase</li>
+    </ul>
+
+    <h3>Frequently Asked Questions</h3>
+
+    <div class="faq-item"><span class="faq-question">Q: Can I use this for my online casino?</span><br> A: Yes, with Extended License for commercial use.</div>
+    <div class="faq-item"><span class="faq-question">Q: Is this HTML5 or Flash?</span><br> A: Pure HTML5, CSS3, JavaScript – no Flash required.</div>
+    <div class="faq-item"><span class="faq-question">Q: Can I change the character sprite?</span><br> A: Yes, replace images in assets folder with same dimensions.</div>
+    <div class="faq-item"><span class="faq-question">Q: Does it work on mobile?</span><br> A: Fully responsive and touch-optimized.</div>
+    <div class="faq-item"><span class="faq-question">Q: How do I change the house edge?</span><br> A: Modify HOUSE_EDGE constant in game.js (0.05 = 5%).</div>
+    <div class="faq-item"><span class="faq-question">Q: Is the crash point truly random?</span><br> A: Yes, using cryptographic hashing (provably fair).</div>
+    <div class="faq-item"><span class="faq-question">Q: Can I remove the sound?</span><br> A: Set SoundService.enabled = false or remove sound calls.</div>
+    <div class="faq-item"><span class="faq-question">Q: How many platforms are there?</span><br> A: 100 platforms generated (configurable in setupGame).</div>
+
+    <hr>
+
+    <p style="margin-top: 2rem;"><strong>Document Version:</strong> 1.0.0<br><strong>Last Updated:</strong> February 2026<br><strong>Compatible With:</strong> All modern browsers and devices<br><strong>Support Contact:</strong> khondokarragib@gmail.com</p>
+  </div><!-- end doc-content -->
+
+  <div class="doc-footer">
+    <span class="version">Documentation v1.0.0</span>
+    <span>© 2026 ImpressDev – for CodeCanyon</span>
+  </div>
+</div><!-- end wrapper -->
+</body>
+</html>

@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AstroDice 3D — Product Documentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:        #0d0f1a;
+      --ink-mid:    #2a2d3e;
+      --ink-soft:   #4a4e6a;
+      --rule:       #dde0ef;
+      --bg:         #f7f8fc;
+      --bg-card:    #ffffff;
+      --accent:     #5b3ff8;
+      --accent-dim: #ede9ff;
+      --gold:       #c8922a;
+      --gold-dim:   #fdf5e6;
+      --teal:       #0d8c82;
+      --teal-dim:   #e4f7f5;
+      --code-bg:    #1a1d2e;
+      --code-txt:   #c8d3f5;
+      --warn:       #b35c00;
+      --warn-dim:   #fff3e0;
+
+      --font-sans:  'Inter', system-ui, sans-serif;
+      --font-head:  'Space Grotesk', system-ui, sans-serif;
+      --font-mono:  'JetBrains Mono', 'Courier New', monospace;
+
+      --radius:     6px;
+      --shadow:     0 1px 4px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+    }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+
+    /* ── Layout ───────────────────────────────────────────────── */
+    .doc-wrap {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ──────────────────────────────────────────────── */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--ink);
+      color: #c5c8de;
+      padding: 0 0 40px;
+      scrollbar-width: thin;
+      scrollbar-color: #333 transparent;
+    }
+
+    .sidebar-brand {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid #1e2235;
+    }
+
+    .sidebar-brand .product-name {
+      font-family: var(--font-head);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+    }
+
+    .sidebar-brand .product-ver {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #7b83a8;
+      margin-top: 3px;
+    }
+
+    .nav-section-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #4a5070;
+      padding: 20px 24px 6px;
+    }
+
+    .sidebar nav a {
+      display: block;
+      padding: 7px 24px;
+      font-size: 0.82rem;
+      color: #9098bc;
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      transition: color .15s, border-color .15s, background .15s;
+    }
+
+    .sidebar nav a:hover {
+      color: #ffffff;
+      background: rgba(255,255,255,.04);
+      border-left-color: var(--accent);
+    }
+
+    /* ── Main Content ─────────────────────────────────────────── */
+    .main-content {
+      padding: 0 64px 80px;
+      max-width: 860px;
+    }
+
+    /* ── Hero Header ──────────────────────────────────────────── */
+    .doc-hero {
+      padding: 56px 0 44px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 60px;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .hero-title span { color: var(--accent); }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      color: var(--ink-soft);
+      max-width: 580px;
+      margin-bottom: 28px;
+    }
+
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid #c9bcff;
+    }
+
+    .tag.gold  { background: var(--gold-dim);  color: var(--gold);  border-color: #edd8a8; }
+    .tag.teal  { background: var(--teal-dim);  color: var(--teal);  border-color: #a4ddd8; }
+
+    /* ── Sections ─────────────────────────────────────────────── */
+    .doc-section {
+      margin-bottom: 72px;
+      scroll-margin-top: 32px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #a8adc8;
+      min-width: 28px;
+    }
+
+    .section-title {
+      font-family: var(--font-head);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 32px 0 12px;
+    }
+
+    p { color: var(--ink-soft); margin-bottom: 14px; }
+    p:last-child { margin-bottom: 0; }
+
+    strong { color: var(--ink); font-weight: 600; }
+
+    /* ── Lists ────────────────────────────────────────────────── */
+    ul, ol {
+      padding-left: 1.4em;
+      color: var(--ink-soft);
+    }
+
+    li { margin-bottom: 7px; }
+
+    ul.checklist { list-style: none; padding-left: 0; }
+    ul.checklist li { padding-left: 1.6em; position: relative; }
+    ul.checklist li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    /* ── Code Blocks ──────────────────────────────────────────── */
+    pre {
+      background: var(--code-bg);
+      color: var(--code-txt);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.65;
+      padding: 20px 24px;
+      border-radius: var(--radius);
+      overflow-x: auto;
+      margin: 18px 0;
+      border: 1px solid #252838;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: #ebebf5;
+      color: #3d2fa0;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    pre code {
+      background: none;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .comment { color: #5b637a; }
+    .kw      { color: #82aaff; }
+    .str     { color: #c3e88d; }
+    .val     { color: #f78c6c; }
+    .prop    { color: #89ddff; }
+
+    /* ── Cards / Info Boxes ───────────────────────────────────── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .callout {
+      border-left: 3px solid;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 14px 20px;
+      margin: 18px 0;
+      font-size: 0.9rem;
+    }
+
+    .callout.note  { border-color: var(--accent); background: var(--accent-dim); color: #2d1f80; }
+    .callout.warn  { border-color: var(--gold);   background: var(--gold-dim);   color: var(--warn); }
+    .callout.tip   { border-color: var(--teal);   background: var(--teal-dim);   color: #0a4f4b; }
+
+    .callout strong { color: inherit; }
+
+    /* ── Feature Grid ─────────────────────────────────────────── */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .feature-card .fc-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .feature-card p {
+      font-size: 0.88rem;
+      margin: 0;
+      color: var(--ink-soft);
+    }
+
+    /* ── File Tree ────────────────────────────────────────────── */
+    .file-tree {
+      background: var(--code-bg);
+      color: var(--code-txt);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.8;
+      padding: 22px 26px;
+      border-radius: var(--radius);
+      border: 1px solid #252838;
+      margin: 18px 0;
+    }
+
+    .file-tree .dir  { color: #82aaff; font-weight: 600; }
+    .file-tree .file { color: #c3e88d; }
+    .file-tree .note { color: #5b637a; margin-left: 12px; }
+
+    /* ── Table ────────────────────────────────────────────────── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin: 18px 0;
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    th {
+      background: var(--ink);
+      color: #c5c8de;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 11px 16px;
+      text-align: left;
+    }
+
+    td { padding: 10px 16px; border-bottom: 1px solid var(--rule); color: var(--ink-soft); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f3f4fb; }
+
+    td strong { color: var(--ink); }
+
+    /* ── Steps ────────────────────────────────────────────────── */
+    .steps { list-style: none; padding: 0; counter-reset: step; }
+    .steps li {
+      counter-increment: step;
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      align-items: flex-start;
+    }
+
+    .steps li::before {
+      content: counter(step);
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .steps li p { margin: 0; }
+
+    /* ── FAQ ──────────────────────────────────────────────────── */
+    .faq-item { margin-bottom: 24px; }
+    .faq-q {
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .faq-a { color: var(--ink-soft); font-size: 0.92rem; }
+
+    /* ── Symbol Table ─────────────────────────────────────────── */
+    .symbol-badge {
+      display: inline-block;
+      font-size: 1.1rem;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* ── Footer ───────────────────────────────────────────────── */
+    .doc-footer {
+      border-top: 1px solid var(--rule);
+      padding: 32px 0 0;
+      margin-top: 60px;
+      color: #9098bc;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+    .doc-footer a:hover { text-decoration: underline; }
+
+    /* ── Responsive ───────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .doc-wrap { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .main-content { padding: 0 24px 60px; max-width: 100%; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="doc-wrap">
+
+  <!-- ═══════════ SIDEBAR ═══════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="product-name">AstroDice 3D</div>
+      <div class="product-ver">Documentation — v3.2 PRO</div>
+    </div>
+    <nav>
+      <div class="nav-section-label">Getting Started</div>
+      <a href="#overview">Product Overview</a>
+      <a href="#features">Key Features</a>
+      <a href="#demo">Demo &amp; Preview</a>
+
+      <div class="nav-section-label">Setup</div>
+      <a href="#files">File Structure</a>
+      <a href="#install">Installation Guide</a>
+      <a href="#config">Configuration &amp; Customization</a>
+
+      <div class="nav-section-label">Technical</div>
+      <a href="#architecture">Code Architecture</a>
+      <a href="#performance">Performance &amp; Optimization</a>
+      <a href="#compatibility">Compatibility &amp; Requirements</a>
+
+      <div class="nav-section-label">Support</div>
+      <a href="#troubleshooting">Troubleshooting</a>
+      <a href="#security">Security &amp; Best Practices</a>
+      <a href="#updates">Updates &amp; Maintenance</a>
+      <a href="#license">License Information</a>
+      <a href="#support">Support</a>
+    </nav>
+  </aside>
+
+  <!-- ═══════════ MAIN ═══════════ -->
+  <main class="main-content">
+
+    <!-- HERO -->
+    <header class="doc-hero">
+      <div class="hero-eyebrow">CodeCanyon — HTML5 Casino Game</div>
+      <h1 class="hero-title">AstroDice <span>3D</span></h1>
+      <p class="hero-desc">
+        A browser-based, galactic-themed 3D dice slot machine built entirely with
+        vanilla JavaScript, Three.js WebGL, and the Web Audio API. No frameworks,
+        no back-end, no dependencies to install — open a browser and play.
+      </p>
+      <div class="hero-tags">
+        <span class="tag">HTML5</span>
+        <span class="tag">Three.js r128</span>
+        <span class="tag">Web Audio API</span>
+        <span class="tag gold">Zero Dependencies</span>
+        <span class="tag teal">Responsive</span>
+        <span class="tag teal">Fully Customisable</span>
+      </div>
+    </header>
+
+
+    <!-- ══ 1. PRODUCT OVERVIEW ══ -->
+    <section class="doc-section" id="overview">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2 class="section-title">Product Overview</h2>
+      </div>
+
+      <p>
+        <strong>AstroDice 3D</strong> is a fully self-contained, browser-playable slot-machine
+        game with a space exploration theme. Nine 3D dice cubes — each carrying one of six
+        cosmic symbols — spin simultaneously inside a WebGL scene rendered by Three.js.
+        A win is detected when matching symbols appear across all three columns in any row,
+        column, or diagonal direction (8 paylines in total). Winning cubes animate with a
+        heartbeat pulse and are connected by procedurally-generated SVG lightning arcs;
+        a coin-burst particle effect fires on every winning outcome.
+      </p>
+
+      <h3>Target Users</h3>
+      <p>
+        This product is aimed at developers, freelancers, studios, and entrepreneurs who
+        want a polished, ready-to-deploy casino-style mini-game for a website, gaming
+        portal, entertainment landing page, or educational demo. Minimal technical knowledge
+        is required to install and run the game. Configuration and reskinning tasks are
+        contained in a single, clearly annotated file (<code>config.js</code>) and the
+        assets folder.
+      </p>
+
+      <h3>Use Cases</h3>
+      <ul>
+        <li>Gaming portals and casino demo sites</li>
+        <li>Entertainment sections of web applications</li>
+        <li>Gamification reward mechanics (spin-to-win promotions)</li>
+        <li>Educational demos of WebGL, Web Audio, and probability systems</li>
+        <li>White-label game templates for client projects</li>
+      </ul>
+
+      <h3>Platform Compatibility</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Platform</th>
+            <th>Compatibility</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Desktop Web</strong></td><td>Full support</td><td>Three-column cabinet layout with side panels</td></tr>
+          <tr><td><strong>Mobile Web</strong></td><td>Full support</td><td>Responsive single-column layout auto-detected at &lt; 1024 px</td></tr>
+          <tr><td><strong>Chrome / Edge</strong></td><td>Recommended</td><td>Full WebGL + Web Audio support</td></tr>
+          <tr><td><strong>Firefox</strong></td><td>Full support</td><td>Verified compatible</td></tr>
+          <tr><td><strong>Safari (iOS / macOS)</strong></td><td>Full support</td><td>Web Audio requires a user gesture before sound plays</td></tr>
+          <tr><td><strong>Node.js / PHP</strong></td><td>Not required</td><td>Pure static HTML — no server-side runtime needed</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+
+    <!-- ══ 2. KEY FEATURES ══ -->
+    <section class="doc-section" id="features">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2 class="section-title">Key Features</h2>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="fc-label">3D Graphics</div>
+          <p>Nine rounded-corner dice cubes rendered in real-time WebGL via Three.js r128. Each face shows a unique PNG symbol mapped as a canvas texture.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-label">Web Audio Synthesizer</div>
+          <p>A fully procedural audio engine built on the Web Audio API. All sounds (click, tumble, win, jackpot, no-win, bet change) are synthesized at runtime — no audio files required.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-label">Provably Fair PRNG</div>
+          <p>Outcomes are generated by a seeded Linear Congruential Generator (Knuth parameters). The active seed and roll hash are exposed in the UI for transparency.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-label">Dynamic RTP Calibration</div>
+          <p>A binary-search weight solver recalculates symbol landing probabilities at startup to converge on a configurable target RTP (default 95%). Adjustable via a range slider in the desktop console.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-label">8-Payline Engine</div>
+          <p>Evaluates wins across 3 horizontal rows, 3 vertical columns, and 2 diagonals simultaneously. Multiple winning paylines in a single spin stack their multipliers.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-label">SVG Lightning Arcs</div>
+          <p>Winning cube triplets are visually connected by procedurally-generated, animated SVG lightning paths with glowing outer stroke and branching sparks, rendered 20 times per second.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-label">Coin Burst Particles</div>
+          <p>35 gold coin particles explode upward on each win. Coins are rendered on a background Canvas 2D layer with radial-gradient shading, gleam highlights, and realistic arc physics.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-label">Three Spin Speed Modes</div>
+          <p>Normal (1.5 s), Turbo (0.6 s), and Instant (0.1 s) rolling durations selectable at runtime without interrupting gameplay.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-label">Auto-Spin</div>
+          <p>Automated continuous spinning with a 1.9 s inter-spin delay. Auto-spin halts automatically when the balance falls below the active bet amount.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-label">Desktop Cabinet Mode</div>
+          <p>A three-column layout on screens wider than 1024 px. Left panel shows the paytable; right panel shows real-time analytics and a filterable history log.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-label">Real-Time Analytics</div>
+          <p>Tracks total spins, biggest single win, cumulative winnings, and live session RTP calculated from actual wager and win amounts.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-label">Claymorphic Splash Screen</div>
+          <p>An animated CSS 3D rotating clay cube loader with a branded progress bar and five loading-phase status messages plays before the game begins.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-label">Free Credit Restock</div>
+          <p>When the player's balance drops below the current bet, a modal prompts a +$1,000 free restock, preventing dead-end game states.</p>
+        </div>
+        <div class="feature-card">
+          <div class="fc-label">Quick Bet Presets</div>
+          <p>One-click preset buttons for $10, $25, $50, and $100 bet values appear in the desktop console panel alongside manual increment/decrement controls.</p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ══ 3. DEMO & PREVIEW ══ -->
+    <section class="doc-section" id="demo">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2 class="section-title">Demo &amp; Preview Information</h2>
+      </div>
+
+      <p>
+        The game runs entirely in-browser with no installation beyond placing the project
+        files on any web server or opening <code>index.html</code> directly in a modern
+        browser. The steps below describe expected behavior when the demo is loaded.
+      </p>
+
+      <h3>Splash Screen (0 – 3 seconds)</h3>
+      <p>
+        A full-screen claymorphic loading card appears over a dark cosmic background.
+        A CSS 3D cube rotates in the center while a progress bar advances through five
+        labeled phases — from "CONNECTING SYSTEMS &amp; MEMORY CHIPS" to
+        "FINALIZING GRAPHICS VIEWPORT STAGE." The splash dismisses automatically once
+        all symbol images have preloaded and the Three.js scene is initialized.
+      </p>
+
+      <h3>Main Game Screen</h3>
+      <p>
+        After the splash, the player sees a 3 × 3 grid of 3D dice cubes in the center.
+        On a wide screen, a left panel displays the symbol paytable and a right panel
+        shows live analytics and a scrollable game log. On narrow screens, both panels
+        collapse into the main flow below the dice grid.
+      </p>
+
+      <h3>Playing a Round</h3>
+      <ul class="checklist">
+        <li>Adjust the bet amount using the +/- buttons, Min/Max shortcuts, or preset buttons ($10 / $25 / $50 / $100).</li>
+        <li>Press <strong>SPIN</strong>. All nine cubes begin rotating simultaneously. Each cube follows a seeded Euler-angle trajectory toward its randomly assigned result symbol face.</li>
+        <li>Cubes land sequentially; the last cube to land triggers win evaluation.</li>
+        <li>If any symbol appears in all three columns simultaneously, a win is recorded. The matching cubes pulse with a heartbeat animation and are joined by SVG lightning arcs. A coin-burst particle effect fires and the Web Audio engine plays the appropriate sound.</li>
+        <li>The balance, session statistics, and history log update automatically after each round.</li>
+      </ul>
+
+      <h3>Game Controls Reference</h3>
+      <table>
+        <thead>
+          <tr><th>Control</th><th>Function</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>SPIN</strong></td><td>Execute one spin; deducts the current bet from the balance.</td></tr>
+          <tr><td><strong>AUTO SPIN</strong></td><td>Toggle continuous automated spinning. Stops when balance &lt; bet.</td></tr>
+          <tr><td><strong>+ / −</strong></td><td>Increment or decrement bet by $10 (min $10, max $100 or current balance).</td></tr>
+          <tr><td><strong>MIN / MAX</strong></td><td>Jump bet directly to minimum ($10) or maximum ($100 or balance).</td></tr>
+          <tr><td><strong>Preset buttons</strong></td><td>Set bet to $10, $25, $50, or $100 directly (desktop only).</td></tr>
+          <tr><td><strong>NORMAL / TURBO / INSTANT</strong></td><td>Change spin animation duration (desktop console).</td></tr>
+          <tr><td><strong>Mute</strong></td><td>Toggle all synthesized audio on or off.</td></tr>
+          <tr><td><strong>Reset Balance</strong></td><td>Restore the player balance to $1,000.</td></tr>
+          <tr><td><strong>RTP Slider</strong></td><td>Adjust the target RTP (50% – 100%); recalculates symbol weights immediately.</td></tr>
+          <tr><td><strong>PRNG Seed Input</strong></td><td>Enter a numeric seed to reproduce specific outcome sequences.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+
+    <!-- ══ 4. FILE STRUCTURE ══ -->
+    <section class="doc-section" id="files">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2 class="section-title">Folder &amp; File Structure</h2>
+      </div>
+
+      <div class="file-tree">
+<span class="dir">astrodice-3d/</span><br>
+├── <span class="file">index.html</span>          <span class="note">— Main entry point; all HTML markup and script includes</span><br>
+├── <span class="file">LICENSE.txt</span>         <span class="note">— Envato license terms</span><br>
+│<br>
+├── <span class="dir">css/</span><br>
+│   └── <span class="file">style.css</span>       <span class="note">— All styles: layout, claymorphism, modals, animations</span><br>
+│<br>
+├── <span class="dir">js/</span><br>
+│   ├── <span class="file">config.js</span>       <span class="note">— Symbol definitions, paylines, PRNG engine, RTP solver</span><br>
+│   ├── <span class="file">audio.js</span>        <span class="note">— Web Audio API synthesizer class (WebSynthAudioEngine)</span><br>
+│   ├── <span class="file">three-engine.js</span> <span class="note">— Three.js scene, dice geometry, particle system, lightning</span><br>
+│   └── <span class="file">game.js</span>         <span class="note">— Game loop, win evaluation, UI controller, event bindings</span><br>
+│<br>
+└── <span class="dir">assets/</span><br>
+    ├── <span class="file">satellite.png</span>    <span class="note">— Symbol: Satellite (×0.7 multiplier)</span><br>
+    ├── <span class="file">astronaut.png</span>    <span class="note">— Symbol: Astronaut (×1.5)</span><br>
+    ├── <span class="file">alien.png</span>        <span class="note">— Symbol: Alien (×2.7)</span><br>
+    ├── <span class="file">earth.png</span>        <span class="note">— Symbol: Earth (×3.2)</span><br>
+    ├── <span class="file">jupiter.png</span>      <span class="note">— Symbol: Jupiter (×4.3)</span><br>
+    └── <span class="file">wild.png</span>         <span class="note">— Symbol: Wild / Jackpot (×10.0)</span><br>
+      </div>
+
+      <h3>Script Loading Order</h3>
+      <p>
+        The four JavaScript files must be loaded in the exact order shown in
+        <code>index.html</code>. Each module depends on globals established by the
+        preceding one:
+      </p>
+      <ol>
+        <li><code>config.js</code> — declares all <code>window.*</code> variables and the PRNG class.</li>
+        <li><code>audio.js</code> — creates <code>window.AudioEngine</code>.</li>
+        <li><code>three-engine.js</code> — initializes the Canvas 2D background, the Three.js WebGL scene, and the lightning SVG system.</li>
+        <li><code>game.js</code> — attaches DOM event listeners and starts the initialization sequence on <code>DOMContentLoaded</code>.</li>
+      </ol>
+    </section>
+
+
+    <!-- ══ 5. INSTALLATION ══ -->
+    <section class="doc-section" id="install">
+      <div class="section-header">
+        <span class="section-num">05</span>
+        <h2 class="section-title">Installation Guide</h2>
+      </div>
+
+      <h3>Prerequisites</h3>
+      <ul>
+        <li>A modern web browser (Chrome 90+, Firefox 88+, Safari 14+, or Edge 90+)</li>
+        <li>A static web server for the hosted option (Apache, Nginx, GitHub Pages, Netlify, Vercel, or any similar platform)</li>
+        <li>No Node.js, PHP, database, or package manager is required</li>
+      </ul>
+
+      <h3>Option A — Local File (Quickest)</h3>
+      <ol class="steps">
+        <li><p>Unzip the downloaded package to a folder on your computer.</p></li>
+        <li><p>Open <code>index.html</code> directly in your browser (double-click or drag to a browser window).</p></li>
+        <li><p>The game loads immediately. No configuration is required.</p></li>
+      </ol>
+
+      <div class="callout note">
+        <strong>Note on asset loading:</strong> Some browsers block local cross-origin requests when
+        <code>index.html</code> is opened as a <code>file://</code> URL. If the symbol images
+        do not appear on the dice faces, use a local development server instead (see Option B).
+      </div>
+
+      <h3>Option B — Local Development Server</h3>
+      <p>If you have Python installed:</p>
+      <pre><code><span class="comment"># Python 3</span>
+cd path/to/astrodice-3d
+python -m http.server 8080
+<span class="comment"># Then open http://localhost:8080 in your browser</span></code></pre>
+
+      <p>If you have Node.js installed:</p>
+      <pre><code>npx serve .
+<span class="comment"># Then open the URL shown in the terminal</span></code></pre>
+
+      <h3>Option C — Web Server / Hosting</h3>
+      <ol class="steps">
+        <li><p>Unzip the package on your local machine.</p></li>
+        <li><p>Upload the entire folder contents to your web hosting via FTP, SFTP, cPanel File Manager, or your hosting provider's deployment tool. Ensure the folder structure is preserved exactly as described in Section 04.</p></li>
+        <li><p>Navigate to the public URL where <code>index.html</code> resides. The game starts automatically.</p></li>
+        <li><p>No <code>.htaccess</code> rules or server configuration are needed. The game is entirely static.</p></li>
+      </ol>
+
+      <div class="callout tip">
+        <strong>Tip:</strong> For best performance, enable GZIP compression on your server
+        and set long cache-control headers on the <code>assets/</code> folder. Neither step
+        is mandatory for the game to function.
+      </div>
+    </section>
+
+
+    <!-- ══ 6. CONFIGURATION ══ -->
+    <section class="doc-section" id="config">
+      <div class="section-header">
+        <span class="section-num">06</span>
+        <h2 class="section-title">Configuration &amp; Customization</h2>
+      </div>
+
+      <p>
+        All gameplay parameters are centralized in <code>js/config.js</code>. Open this file
+        in any text editor to adjust the values described below.
+      </p>
+
+      <h3>Changing Symbols</h3>
+      <p>
+        The <code>window.ANIMALS</code> object defines every symbol in the game. To rename,
+        revalue, or replace a symbol, edit its entry:
+      </p>
+      <pre><code>window.ANIMALS = {
+  <span class="prop">setalite</span>: {
+    id: <span class="str">'setalite'</span>,
+    name: <span class="str">'Satellite'</span>,      <span class="comment">// Display name in the paytable</span>
+    multiplier: <span class="val">0.7</span>,            <span class="comment">// Payout multiplier for a 3-across match</span>
+    label: <span class="str">'🛰️'</span>,               <span class="comment">// Emoji label used in logs and probability UI</span>
+    imgUrl: <span class="str">'assets/satellite.png'</span> <span class="comment">// Path to the symbol PNG image</span>
+  },
+  <span class="comment">// … additional symbols …</span>
+};</code></pre>
+
+      <p>
+        To replace the satellite with a custom symbol, swap <code>assets/satellite.png</code>
+        with your own PNG file (recommended size: 256 × 256 px, transparent background) and
+        update the <code>imgUrl</code> and <code>name</code> fields accordingly.
+      </p>
+
+      <h3>Adjusting the Target RTP</h3>
+      <p>
+        The default target Return-to-Player percentage is <strong>95%</strong>. To change it,
+        edit the following line:
+      </p>
+      <pre><code>window.targetRTP = <span class="val">95</span>; <span class="comment">// Set to any value between 50 and 100</span></code></pre>
+      <p>
+        The binary-search weight solver automatically recalculates all symbol probabilities
+        to match the new target whenever <code>window.recalculateEngineWeights()</code> is
+        called (which happens at startup and every time the RTP slider changes at runtime).
+      </p>
+
+      <h3>Changing the PRNG Seed</h3>
+      <pre><code>window.prngSeed = <span class="val">5571</span>; <span class="comment">// Any positive integer</span></code></pre>
+      <p>
+        Changing the seed produces a different but fully reproducible sequence of outcomes.
+        Players can also enter a seed directly in the desktop console UI.
+      </p>
+
+      <h3>Adjusting Starting Balance and Bet Limits</h3>
+      <pre><code>window.balance = <span class="val">1000</span>;  <span class="comment">// Starting coin balance</span>
+window.bet     = <span class="val">10</span>;    <span class="comment">// Initial bet amount</span></code></pre>
+      <p>Bet increment/decrement step size and minimum/maximum values are set inside <code>game.js</code>:</p>
+      <pre><code><span class="comment">// Minimum bet</span>
+window.bet = Math.max(<span class="val">10</span>, window.bet - <span class="val">10</span>);
+
+<span class="comment">// Maximum bet cap</span>
+window.bet >= Math.min(<span class="val">100</span>, window.balance)</code></pre>
+      <p>Edit the numeric literals (<code>10</code> and <code>100</code>) to change the step size, minimum, and maximum bet values.</p>
+
+      <h3>Replacing Symbol Images</h3>
+      <ol class="steps">
+        <li><p>Prepare your replacement PNG files at 256 × 256 px with a transparent background.</p></li>
+        <li><p>Place them in the <code>assets/</code> folder, replacing the existing files or adding new ones with different names.</p></li>
+        <li><p>Update the <code>imgUrl</code> property for each relevant symbol entry in <code>window.ANIMALS</code> inside <code>config.js</code>.</p></li>
+        <li><p>Update the <code>alt</code> attributes and <code>src</code> paths in the paytable HTML in <code>index.html</code> to match.</p></li>
+      </ol>
+
+      <h3>Changing Colors and Visual Theme</h3>
+      <p>
+        All visual styles are in <code>css/style.css</code>. The background gradient of the
+        cosmos canvas is set inside <code>three-engine.js</code> in the <code>runBgLoop</code>
+        function:
+      </p>
+      <pre><code>bgGrad.addColorStop(<span class="val">0</span>,   <span class="str">'#0a0b16'</span>); <span class="comment">// Top</span>
+bgGrad.addColorStop(<span class="val">0.5</span>, <span class="str">'#0d0726'</span>); <span class="comment">// Middle</span>
+bgGrad.addColorStop(<span class="val">1</span>,   <span class="str">'#180738'</span>); <span class="comment">// Bottom</span></code></pre>
+      <p>Change these hex values to retheme the background without touching any other file.</p>
+
+      <h3>Changing Fonts</h3>
+      <p>
+        The game uses three Google Fonts loaded via a <code>&lt;link&gt;</code> tag in
+        <code>index.html</code>: <strong>Inter</strong> (body), <strong>JetBrains Mono</strong>
+        (numbers and code values), and <strong>Space Grotesk</strong> (headings). Replace
+        the Google Fonts URL and update the corresponding <code>font-family</code> rules in
+        <code>style.css</code> to substitute different typefaces.
+      </p>
+
+      <h3>Modifying Spin Speed Values</h3>
+      <p>Spin durations are controlled in <code>three-engine.js</code> inside the dice rotation logic:</p>
+      <table>
+        <thead><tr><th>Mode</th><th>Approximate Duration</th><th>Where to Adjust</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Normal</strong></td><td>1.5 s</td><td><code>spinSpeedMode === 'normal'</code> branch in <code>three-engine.js</code></td></tr>
+          <tr><td><strong>Turbo</strong></td><td>0.6 s</td><td><code>spinSpeedMode === 'turbo'</code> branch</td></tr>
+          <tr><td><strong>Instant</strong></td><td>0.1 s</td><td><code>spinSpeedMode === 'instant'</code> branch</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Muting or Removing Audio</h3>
+      <p>
+        Audio can be disabled globally at runtime via the mute button in the UI, which calls
+        <code>window.AudioEngine.toggleMute()</code>. To disable audio permanently for all
+        users, set <code>this.isMuted = true</code> as the initial value in the
+        <code>WebSynthAudioEngine</code> constructor inside <code>audio.js</code>.
+      </p>
+    </section>
+
+
+    <!-- ══ 7. ARCHITECTURE ══ -->
+    <section class="doc-section" id="architecture">
+      <div class="section-header">
+        <span class="section-num">07</span>
+        <h2 class="section-title">Code Architecture &amp; Logic Overview</h2>
+      </div>
+
+      <p>
+        The project is divided into four decoupled modules loaded sequentially. There is no
+        build step; all modules communicate through properties attached to the global
+        <code>window</code> object.
+      </p>
+
+      <h3>Module Responsibilities</h3>
+
+      <div class="card">
+        <strong>config.js — Data Layer &amp; PRNG</strong>
+        <p style="margin-top:8px;">
+          Declares every piece of shared state: symbol definitions (<code>window.ANIMALS</code>),
+          the 8-payline map (<code>window.PAYLINES</code>), the active balance, bet, and spin
+          state flags. Contains the <code>LinearCongruentialGenerator</code> class, which
+          implements the Knuth LCG algorithm (<code>seed × 1,664,525 + 1,013,904,223 mod 2³²</code>)
+          to generate uniform random values in [0, 1). Also implements
+          <code>window.solveWeightsForRTP</code>, a 12-iteration binary-search that finds
+          the beta exponent causing the expected theoretical payout to converge on
+          <code>window.targetRTP</code>.
+        </p>
+      </div>
+
+      <div class="card">
+        <strong>audio.js — Web Audio Synthesizer</strong>
+        <p style="margin-top:8px;">
+          The <code>WebSynthAudioEngine</code> class wraps the browser's <code>AudioContext</code>.
+          Each sound is generated by creating oscillators, biquad filters, and gain nodes on
+          demand, scheduling their parameters with the AudioContext clock, and discarding them
+          after playback. No audio files are loaded. The class exposes six methods:
+          <code>playClick</code>, <code>playBetChange</code>, <code>playTumble</code>,
+          <code>playWinLine</code>, <code>playJackpot</code>, and <code>playNoWin</code>.
+        </p>
+      </div>
+
+      <div class="card">
+        <strong>three-engine.js — Renderer, Particles &amp; Lightning</strong>
+        <p style="margin-top:8px;">
+          Sets up two parallel rendering layers. The <em>background layer</em> is a fullscreen
+          Canvas 2D element (<code>#cosmic_canvas</code>) running a <code>requestAnimationFrame</code>
+          loop that draws animated gold coins and sparkle particles over a deep-space gradient.
+          The <em>foreground layer</em> is a Three.js <code>WebGLRenderer</code> that displays
+          nine rounded-box dice meshes in a 3 × 3 grid. Symbol images are painted onto
+          <code>CanvasTexture</code> instances, one per face, using preloaded <code>Image</code>
+          elements. A separate SVG overlay element (<code>#lightning_svg</code>) renders
+          procedurally-generated lightning paths between winning cube world-space positions,
+          converted to SVG coordinates via Three.js camera projection.
+        </p>
+      </div>
+
+      <div class="card">
+        <strong>game.js — Controller &amp; Game Loop</strong>
+        <p style="margin-top:8px;">
+          Runs on <code>DOMContentLoaded</code>. Preloads all symbol images, initializes the
+          Three.js engine, solves the RTP weights, and attaches all button event listeners.
+          The core win-evaluation function (<code>window.evaluateGameRound</code>) iterates
+          every symbol key, checks whether that symbol appears in at least one cell in each
+          of the three columns, and accumulates matching multipliers. If one or more symbols
+          match, winnings are calculated as <code>bet × totalMultiplier</code>, the balance
+          is updated, and the appropriate visual and audio effects are triggered. Session
+          statistics are accumulated into <code>window.totalSpins</code>,
+          <code>window.biggestWin</code>, <code>window.totalWon</code>, and
+          <code>window.totalBetAmount</code>.
+        </p>
+      </div>
+
+      <h3>Data Flow Summary</h3>
+      <ol>
+        <li>On load: <code>config.js</code> seeds the PRNG and runs the RTP weight solver.</li>
+        <li>Player clicks SPIN: <code>game.js</code> deducts the bet, sets <code>window.isSpinning = true</code>, and triggers the Three.js animation in <code>three-engine.js</code>.</li>
+        <li>For each of the 9 dice: <code>window.selectSeededAnimal()</code> in <code>config.js</code> draws one PRNG value and maps it to a symbol using the current weight table.</li>
+        <li>Each cube rotates to the Euler angle that places the selected symbol face forward.</li>
+        <li>When all nine cubes have landed, <code>window.evaluateGameRound()</code> in <code>game.js</code> reads <code>window.diceResults</code>, computes wins, updates the balance, and fires visual and audio effects.</li>
+      </ol>
+    </section>
+
+
+    <!-- ══ 8. PERFORMANCE ══ -->
+    <section class="doc-section" id="performance">
+      <div class="section-header">
+        <span class="section-num">08</span>
+        <h2 class="section-title">Performance &amp; Optimization Notes</h2>
+      </div>
+
+      <ul class="checklist">
+        <li><strong>No external runtime dependencies.</strong> Three.js is loaded from a CDN with a pinned version (r128). All other code is vanilla JavaScript.</li>
+        <li><strong>Image preloading.</strong> Symbol PNGs are loaded once at startup and cached in <code>window.preloadedImages</code>. Canvas textures are created from these cached images; no repeated network requests occur during gameplay.</li>
+        <li><strong>Fallback texture on load failure.</strong> If any symbol image fails to load, a plain dark-colored 128 × 128 canvas is used in its place. The game never stalls.</li>
+        <li><strong>History log cap.</strong> The DOM history list is trimmed to a maximum of 25 entries after every update, preventing unbounded DOM growth during extended auto-spin sessions.</li>
+        <li><strong>Web Audio on-demand creation.</strong> Oscillator and gain nodes are created, used, and automatically garbage-collected after each sound event. No persistent audio nodes are maintained.</li>
+        <li><strong>Canvas background loop efficiency.</strong> Coin-burst particles are spliced from the <code>backgroundObjects</code> array 2 seconds after a win, limiting the particle count returned to baseline.</li>
+        <li><strong>Single WebGL renderer.</strong> One <code>THREE.WebGLRenderer</code> instance handles all 9 dice. Meshes share material instances where possible.</li>
+        <li><strong>Adaptive layout detection on resize.</strong> The <code>detectAndApplyLayout</code> function runs on both load and <code>window.resize</code>, applying CSS classes rather than re-rendering HTML.</li>
+      </ul>
+
+      <h3>Recommendations for Production</h3>
+      <ul>
+        <li>Serve all files over HTTPS. Web Audio API and some WebGL features require a secure context on certain browsers.</li>
+        <li>Enable server-side GZIP or Brotli compression on <code>style.css</code>, the four JS files, and <code>index.html</code>.</li>
+        <li>Optimize symbol PNGs with a tool such as TinyPNG before deployment to reduce initial load time.</li>
+        <li>Set a long <code>Cache-Control</code> header on the <code>assets/</code> directory (e.g., <code>max-age=31536000, immutable</code>) and a short one on <code>index.html</code>.</li>
+      </ul>
+    </section>
+
+
+    <!-- ══ 9. COMPATIBILITY ══ -->
+    <section class="doc-section" id="compatibility">
+      <div class="section-header">
+        <span class="section-num">09</span>
+        <h2 class="section-title">Compatibility &amp; Requirements</h2>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Browser</th><th>Minimum Version</th><th>WebGL</th><th>Web Audio</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Google Chrome</strong></td><td>90+</td><td>Full</td><td>Full</td></tr>
+          <tr><td><strong>Microsoft Edge</strong></td><td>90+</td><td>Full</td><td>Full</td></tr>
+          <tr><td><strong>Mozilla Firefox</strong></td><td>88+</td><td>Full</td><td>Full</td></tr>
+          <tr><td><strong>Apple Safari</strong></td><td>14+</td><td>Full</td><td>Requires user gesture</td></tr>
+          <tr><td><strong>iOS Safari</strong></td><td>14+</td><td>Full</td><td>Requires user gesture</td></tr>
+          <tr><td><strong>Chrome for Android</strong></td><td>90+</td><td>Full</td><td>Full</td></tr>
+          <tr><td><strong>Internet Explorer</strong></td><td>Not supported</td><td>None</td><td>None</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Device Requirements</h3>
+      <ul>
+        <li>Any device capable of running a modern browser as listed above</li>
+        <li>WebGL 1.0 support (present in all mobile and desktop devices manufactured after 2015)</li>
+        <li>Recommended minimum: 2 GB RAM on mobile, 4 GB RAM on desktop</li>
+        <li>A stable internet connection is required only to load the Three.js CDN file and Google Fonts on the first visit; subsequent visits can use the browser cache</li>
+      </ul>
+
+      <h3>Known Limitations</h3>
+      <ul>
+        <li>Internet Explorer is not supported and will not be supported. The game relies on ES6 classes, <code>requestAnimationFrame</code>, WebGL, and the Web Audio API.</li>
+        <li>On Safari and iOS, the Web Audio engine does not initialize until the user interacts with the page (e.g., presses the SPIN button). This is a browser-enforced policy and cannot be bypassed.</li>
+        <li>The game state (balance, statistics) is held in JavaScript memory only. It resets on page reload. Persistent state storage is not included in this version.</li>
+        <li>The project does not include a real-money payment integration. It is a demonstration and entertainment product only.</li>
+      </ul>
+    </section>
+
+
+    <!-- ══ 10. TROUBLESHOOTING ══ -->
+    <section class="doc-section" id="troubleshooting">
+      <div class="section-header">
+        <span class="section-num">10</span>
+        <h2 class="section-title">Common Issues &amp; Troubleshooting</h2>
+      </div>
+
+      <div class="faq-item">
+        <p class="faq-q">Q: The symbol images are not showing on the dice faces. The cubes appear blank or dark.</p>
+        <p class="faq-a">
+          This is caused by browser cross-origin restrictions when the page is opened as a
+          <code>file://</code> URL. Start a local HTTP server (see Section 05, Option B)
+          and access the game via <code>http://localhost:8080</code> instead. Alternatively,
+          deploy the files to a web server or hosting provider.
+        </p>
+      </div>
+
+      <div class="faq-item">
+        <p class="faq-q">Q: No sound plays at all.</p>
+        <p class="faq-a">
+          Verify that the mute button in the game UI is not active. On Safari and iOS devices,
+          sound will not start until the user interacts with the page — press SPIN once and
+          audio should activate. Also confirm that the device volume is not set to zero.
+        </p>
+      </div>
+
+      <div class="faq-item">
+        <p class="faq-q">Q: The 3D dice are not visible; I see a black or transparent area where they should be.</p>
+        <p class="faq-a">
+          The Three.js library is loaded from the Cloudflare CDN. Confirm that the device has
+          internet access, or download <code>three.min.js</code> from
+          <code>https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js</code>,
+          place it in the project folder, and update the <code>&lt;script src=&gt;</code>
+          tag in <code>index.html</code> to point to the local file.
+        </p>
+      </div>
+
+      <div class="faq-item">
+        <p class="faq-q">Q: The page loads but the game splash screen never disappears.</p>
+        <p class="faq-a">
+          Open the browser developer console (F12) and look for error messages. A common
+          cause is a missing or inaccessible asset image. The preloader requires all six
+          symbol images to complete. Verify that the <code>assets/</code> folder contains
+          all six PNG files and that their filenames exactly match the <code>imgUrl</code>
+          values in <code>config.js</code> (case-sensitive on Linux servers).
+        </p>
+      </div>
+
+      <div class="faq-item">
+        <p class="faq-q">Q: The layout appears broken or elements overlap on my screen.</p>
+        <p class="faq-a">
+          Clear the browser cache and reload. If the issue persists, verify that <code>css/style.css</code>
+          is loading correctly (check the Network tab in browser DevTools). The layout switches
+          automatically between desktop cabinet mode (≥ 1024 px wide) and mobile mode
+          (&lt; 1024 px) via JavaScript. If the viewport meta tag is altered in
+          <code>index.html</code>, restore the original value.
+        </p>
+      </div>
+
+      <div class="faq-item">
+        <p class="faq-q">Q: I changed a multiplier in config.js but the paytable UI still shows the old value.</p>
+        <p class="faq-a">
+          The paytable multiplier labels shown in <code>index.html</code> are static HTML text
+          and must be updated manually to match the values in <code>config.js</code>. Search
+          <code>index.html</code> for <code>left-pay-mult</code> (left panel) and
+          <code>pay-val</code> (modal paytable) to locate the relevant elements.
+        </p>
+      </div>
+
+      <div class="faq-item">
+        <p class="faq-q">Q: The game runs slowly or the dice animation is choppy.</p>
+        <p class="faq-a">
+          Ensure hardware acceleration is enabled in the browser settings. Close other
+          GPU-intensive browser tabs or applications. On older mobile devices, switch to
+          Instant spin mode to reduce animation workload. Reduce the particle count by
+          lowering the <code>particlesCount</code> value in the <code>triggerCoinExplosion</code>
+          function inside <code>three-engine.js</code>.
+        </p>
+      </div>
+
+      <div class="faq-item">
+        <p class="faq-q">Q: After deploying to my server, images do not load but they worked locally.</p>
+        <p class="faq-a">
+          Confirm that the <code>assets/</code> folder was uploaded alongside <code>index.html</code>.
+          File and folder names are case-sensitive on Linux servers. For example,
+          <code>Assets/Satellite.PNG</code> and <code>assets/satellite.png</code> are different
+          paths on Linux but equivalent on Windows. Match the case exactly as it appears in
+          <code>config.js</code>.
+        </p>
+      </div>
+    </section>
+
+
+    <!-- ══ 11. SECURITY ══ -->
+    <section class="doc-section" id="security">
+      <div class="section-header">
+        <span class="section-num">11</span>
+        <h2 class="section-title">Security &amp; Best Practices</h2>
+      </div>
+
+      <h3>Client-Side Architecture</h3>
+      <p>
+        AstroDice 3D is a fully client-side product. All game logic, including the PRNG,
+        RTP calibration, and win evaluation, runs in the player's browser. There is no
+        server component and no data is transmitted to any external server during gameplay.
+      </p>
+
+      <div class="callout warn">
+        <strong>Important:</strong> Because all logic runs in the browser, determined users
+        can inspect or modify the JavaScript variables (balance, bet, PRNG seed) using
+        browser developer tools. This product is intended for entertainment, demo, and
+        gamification purposes — not for real-money gambling operations. Do not use it
+        as the sole trust boundary for any financial transaction.
+      </div>
+
+      <h3>PRNG Transparency</h3>
+      <p>
+        The LCG algorithm and its current seed are exposed in the desktop console panel.
+        This is intentional: it implements a "provably fair" pattern where players can verify
+        outcomes independently. If your deployment requires opaque outcomes, remove the
+        seed display elements from the desktop console section in <code>index.html</code>.
+      </p>
+
+      <h3>Safe Deployment Practices</h3>
+      <ul class="checklist">
+        <li>Serve the game over HTTPS to satisfy browser security policies for WebGL and Web Audio.</li>
+        <li>Do not include any API keys, credentials, or sensitive configuration values in the JavaScript files, as all source is visible to end users.</li>
+        <li>If embedding the game in an iframe, set appropriate <code>Content-Security-Policy</code> headers to restrict the sources from which scripts and images may be loaded.</li>
+        <li>Before deploying a modified version, test in all target browsers using the browser developer console to confirm there are no unhandled JavaScript errors.</li>
+      </ul>
+
+      <h3>Third-Party CDN Resources</h3>
+      <p>
+        The game loads two external resources: the Three.js library from
+        <code>cdnjs.cloudflare.com</code> and the Google Fonts stylesheet from
+        <code>fonts.googleapis.com</code>. Both are served from globally distributed,
+        high-availability CDNs with long-term version pinning. If your deployment environment
+        does not permit external network requests, download both resources locally and update
+        the corresponding tags in <code>index.html</code>.
+      </p>
+    </section>
+
+
+    <!-- ══ 12. UPDATES ══ -->
+    <section class="doc-section" id="updates">
+      <div class="section-header">
+        <span class="section-num">12</span>
+        <h2 class="section-title">Update &amp; Maintenance Guide</h2>
+      </div>
+
+      <h3>Applying an Update from the Author</h3>
+      <ol class="steps">
+        <li><p>Download the updated package from your CodeCanyon account Downloads page.</p></li>
+        <li><p>Unzip the new package to a temporary folder — do not overwrite your existing files yet.</p></li>
+        <li><p>Compare the new <code>config.js</code> with your customized version. Note any new or changed properties, then merge your custom values into the updated file manually.</p></li>
+        <li><p>Replace <code>index.html</code>, <code>css/style.css</code>, <code>js/audio.js</code>, <code>js/three-engine.js</code>, and <code>js/game.js</code> with the updated versions.</p></li>
+        <li><p>Keep your customized <code>config.js</code> and your <code>assets/</code> folder (unless the update adds new required assets).</p></li>
+        <li><p>Test locally before pushing to your server.</p></li>
+      </ol>
+
+      <h3>Versioning Recommendations</h3>
+      <ul>
+        <li>Keep a backup of your live deployment folder before applying any update.</li>
+        <li>Use version control (e.g., Git) to track your customizations. Commit your baseline immediately after purchase, then apply your changes as subsequent commits, making future merges straightforward.</li>
+        <li>Record the version number visible in the desktop top bar (<code>v3.2 PRO</code>) to track which release you are running.</li>
+      </ul>
+
+      <h3>Customization Preservation</h3>
+      <p>
+        If you have only edited <code>config.js</code> and the <code>assets/</code> folder,
+        future updates can be applied by replacing the four other JS files and the CSS file
+        without affecting your customizations. Avoid making structural changes to
+        <code>index.html</code> element IDs, as <code>game.js</code> relies on these IDs
+        for DOM queries.
+      </p>
+    </section>
+
+
+    <!-- ══ 13. LICENSE ══ -->
+    <section class="doc-section" id="license">
+      <div class="section-header">
+        <span class="section-num">13</span>
+        <h2 class="section-title">License &amp; Usage Information</h2>
+      </div>
+
+      <p>
+        AstroDice 3D is distributed under the standard Envato CodeCanyon licensing terms.
+        The following is a summary derived from the included <code>LICENSE.txt</code>.
+        For the complete, legally binding terms, refer to
+        <a href="https://codecanyon.net/licenses" target="_blank" rel="noopener">https://codecanyon.net/licenses</a>.
+      </p>
+
+      <h3>Regular License</h3>
+      <ul class="checklist">
+        <li>May be used in one end product — personal, client-facing, or educational — that is free for end users to access.</li>
+        <li>The buyer may customize and modify the game for their own use or for a client's use.</li>
+        <li>The end product may not charge end users to access the game.</li>
+      </ul>
+
+      <h3>Extended License</h3>
+      <ul class="checklist">
+        <li>May be used in one end product (web application, SaaS platform, or commercial site) that charges users for access or monetizes the game directly.</li>
+        <li>The buyer may modify, integrate, and deploy the game within a commercial product.</li>
+      </ul>
+
+      <h3>Not Permitted Under Any License</h3>
+      <ul>
+        <li>Reselling, redistributing, or sharing the source code publicly or privately.</li>
+        <li>Using the same purchased license in more than one project (one license = one project).</li>
+        <li>Claiming original authorship of the source code.</li>
+        <li>Sublicensing the source code to third parties.</li>
+      </ul>
+
+      <div class="callout note">
+        <strong>Note:</strong> If you need to use this game in more than one project, you must
+        purchase a separate license for each project.
+      </div>
+    </section>
+
+
+    <!-- ══ 14. SUPPORT ══ -->
+    <section class="doc-section" id="support">
+      <div class="section-header">
+        <span class="section-num">14</span>
+        <h2 class="section-title">Support Information</h2>
+      </div>
+
+      <p>
+        Support is provided for verified buyers only. Before submitting a support request,
+        please review this documentation thoroughly, especially the Troubleshooting section
+        (Section 10). The majority of reported issues are addressed there.
+      </p>
+
+      <h3>How to Request Support</h3>
+      <ol class="steps">
+        <li><p>Open a support ticket via the CodeCanyon item page, or send an email to <strong>khondokarragib@gmail.com</strong> with the subject line: <code>AstroDice 3D Support — [brief description]</code>.</p></li>
+        <li><p>Include your CodeCanyon purchase code or order number to confirm your license.</p></li>
+        <li><p>Describe the issue in detail: what you expected to happen, what actually happened, and which steps you have already attempted.</p></li>
+        <li><p>Include your browser name and version, device type (desktop / mobile), and operating system.</p></li>
+        <li><p>If applicable, attach a screenshot or a copy of any error messages shown in the browser developer console (F12 → Console tab).</p></li>
+      </ol>
+
+      <h3>Support Policy</h3>
+      <ul>
+        <li>Support covers installation questions, bug reports related to the unmodified source code, and clarification of documentation.</li>
+        <li>Support does not cover customization requests, reskinning work, feature additions, or integration with third-party systems. These are available as paid services — contact the author to discuss.</li>
+        <li>Support requests submitted without a valid purchase code may not receive a response.</li>
+        <li>Response times are typically within 1–3 business days.</li>
+      </ul>
+
+      <div class="callout tip">
+        <strong>Faster resolution:</strong> The more specific your report, the faster the issue
+        can be diagnosed. A console error message or a minimal reproduction of the problem
+        (e.g., which exact file and line you modified) reduces resolution time significantly.
+      </div>
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="doc-footer">
+      <span>AstroDice 3D — Product Documentation &copy; 2026 ImpressDev</span>
+      <span>
+        <a href="https://codecanyon.net/licenses" target="_blank" rel="noopener">Envato License Terms</a>
+        &nbsp;·&nbsp;
+        <a href="mailto:khondokarragib@gmail.com">Contact Support</a>
+      </span>
+    </footer>
+
+  </main>
+</div>
+
+</body>
+</html>

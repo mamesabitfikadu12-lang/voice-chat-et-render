@@ -399,11 +399,12 @@ async function openGameCenter(sub) {
   var gridHtml = showList.map(function(g) {
     var t = (g.name || "Game").replace(/'/g, "");
     var badgeColor = g.badge === "NEW" ? "#ff6b00" : "#ef4444";
-    var thumb = g.img ? `<img src="${g.img}" style="width:100%;height:74px;object-fit:cover;border-radius:12px;display:block;">` : `<div style="width:100%;height:74px;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:30px;">🎰</div>`;
-    return `<div onclick="launchGame('${t}','${g.url}','${g.img||''}')" style="position:relative;text-align:center;cursor:pointer;">
-      <span style="position:absolute;top:4px;right:4px;background:${badgeColor};color:#fff;font-size:9px;font-weight:900;padding:1px 5px;border-radius:6px;z-index:2;">${g.badge||'HOT'}</span>
-      ${thumb}
-      <div style="font-size:11px;font-weight:800;margin-top:4px;color:${inRoom?'#fff':'#0f172a'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t}</div>
+    var bgStyle = g.bg || "linear-gradient(135deg,#ff6b00,#f59e0b)";
+    var innerIcon = g.img ? `<img src="${g.img}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" style="width:46px;height:46px;object-fit:contain;margin:0 auto;"><div style="display:none;font-size:34px;">${g.emoji||'🎰'}</div>` : `<div style="font-size:34px;">${g.emoji||'🎰'}</div>`;
+    return `<div onclick="launchGame('${t}','${g.url}','${g.img||''}')" style="position:relative;background:${bgStyle};border-radius:14px;padding:12px 6px 10px;text-align:center;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.18);">
+      <span style="position:absolute;top:4px;right:4px;background:${badgeColor};color:#fff;font-size:8.5px;font-weight:900;padding:1px 5px;border-radius:6px;">${g.badge||'HOT'}</span>
+      <div style="height:46px;display:flex;align-items:center;justify-content:center;">${innerIcon}</div>
+      <div style="font-size:11px;font-weight:900;margin-top:6px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.4);line-height:1.2;">${t}</div>
     </div>`;
   }).join("");
 

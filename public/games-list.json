@@ -1,92 +1,130 @@
 [
   {
-    "name": "Money Wheel",
+    "name": "Daily Lucky Wheel",
     "url": "/games/CASINO_BUNDLE/Money-Wheel/Main/index.html",
-    "img": "/game-icons/game_1.svg",
-    "badge": "HOT"
-  },
-  {
-    "name": "Rps",
-    "url": "/games/rps/index.html",
-    "img": "/game-icons/game_2.svg",
+    "img": "/games/CASINO_BUNDLE/images/money_wheel.jpg",
+    "emoji": "\ud83c\udfa1",
+    "bg": "linear-gradient(135deg,#f97316,#ea580c)",
     "badge": "HOT"
   },
   {
     "name": "Astrodice 3D",
-    "url": "/games/Astrodice_3D/Main/index.html",
-    "img": "/game-icons/game_3.svg",
-    "badge": "NEW"
-  },
-  {
-    "name": "Balloon Crash",
-    "url": "/games/Balloon-Crash/Main/index.html",
-    "img": "/game-icons/game_4.svg",
+    "url": "/games/CASINO_BUNDLE/Astrodice_3D/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/astrodice.jpg",
+    "emoji": "\ud83c\udfb2",
+    "bg": "linear-gradient(135deg,#6366f1,#4338ca)",
     "badge": "HOT"
   },
   {
+    "name": "Balloon Crash",
+    "url": "/games/CASINO_BUNDLE/Balloon-Crash/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/balloon_crash.jpg",
+    "emoji": "\ud83c\udf88",
+    "bg": "linear-gradient(135deg,#f43f5e,#e11d48)",
+    "badge": "NEW"
+  },
+  {
     "name": "Chicken Road",
-    "url": "/games/Chicken-Road/Main/index.html",
-    "img": "/game-icons/game_5.svg",
+    "url": "/games/CASINO_BUNDLE/Chicken-Road/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/chicken_road.jpg",
+    "emoji": "\ud83d\udc14",
+    "bg": "linear-gradient(135deg,#22c55e,#15803d)",
     "badge": "HOT"
   },
   {
     "name": "Fx Casino",
-    "url": "/games/FX_Casino/Main/index.html",
-    "img": "/game-icons/game_6.svg",
+    "url": "/games/CASINO_BUNDLE/FX_Casino/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/casino_rps.png",
+    "emoji": "\ud83d\udcc8",
+    "bg": "linear-gradient(135deg,#3b82f6,#1d4ed8)",
     "badge": "HOT"
   },
   {
     "name": "Jungle Crash",
-    "url": "/games/Jungle_Crash/Main/index.html",
-    "img": "/game-icons/game_7.svg",
+    "url": "/games/CASINO_BUNDLE/Jungle_Crash/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/balloon_crash.jpg",
+    "emoji": "\ud83c\udf34",
+    "bg": "linear-gradient(135deg,#16a34a,#14532d)",
     "badge": "HOT"
   },
   {
     "name": "Lucky Card",
-    "url": "/games/Lucky_Card/Main/index.html",
-    "img": "/game-icons/game_8.svg",
+    "url": "/games/CASINO_BUNDLE/Lucky_Card/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/lucky_card.jpg",
+    "emoji": "\ud83c\udccf",
+    "bg": "linear-gradient(135deg,#e11d48,#881337)",
+    "badge": "HOT"
+  },
+  {
+    "name": "Money Wheel",
+    "url": "/games/CASINO_BUNDLE/Money-Wheel/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/money_wheel.jpg",
+    "emoji": "\ud83d\udcb0",
+    "bg": "linear-gradient(135deg,#f59e0b,#b45309)",
     "badge": "HOT"
   },
   {
     "name": "Orbit Crash",
-    "url": "/games/Orbit-Crash/Main/index.html",
-    "img": "/game-icons/game_9.svg",
+    "url": "/games/CASINO_BUNDLE/Orbit-Crash/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/balloon_crash.jpg",
+    "emoji": "\ud83d\ude80",
+    "bg": "linear-gradient(135deg,#7c3aed,#4c1d95)",
     "badge": "NEW"
   },
   {
     "name": "Royal Step Casino",
-    "url": "/games/Royal-step-Casino/Main/index.html",
-    "img": "/game-icons/game_10.svg",
+    "url": "/games/CASINO_BUNDLE/Royal-step-Casino/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/casino_rps.png",
+    "emoji": "\ud83d\udc51",
+    "bg": "linear-gradient(135deg,#d97706,#92400e)",
     "badge": "HOT"
   },
   {
     "name": "Royal Under Over7",
-    "url": "/games/Royal_Under_Over7/Main/index.html",
-    "img": "/game-icons/game_11.svg",
+    "url": "/games/CASINO_BUNDLE/Royal_Under_Over7/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/royal_step.jpg",
+    "emoji": "7\ufe0f\u20e3",
+    "bg": "linear-gradient(135deg,#eab308,#a16207)",
+    "badge": "HOT"
+  },
+  {
+    "name": "Casino RPS",
+    "url": "/games/CASINO_BUNDLE/casino-rps/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/casino_rps.png",
+    "emoji": "\u270c\ufe0f",
+    "bg": "linear-gradient(135deg,#0d9488,#115e59)",
     "badge": "HOT"
   },
   {
     "name": "Chick Thimble",
-    "url": "/games/chick-thimble/Main/index.html",
-    "img": "/game-icons/game_12.svg",
+    "url": "/games/CASINO_BUNDLE/chick-thimble/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/chick_thimble.jpg",
+    "emoji": "\ud83d\udc24",
+    "bg": "linear-gradient(135deg,#0284c7,#1e3a8a)",
     "badge": "HOT"
   },
   {
     "name": "Mini Rullet",
-    "url": "/games/mini-rullet/Main/index.html",
-    "img": "/game-icons/game_13.svg",
+    "url": "/games/CASINO_BUNDLE/mini-rullet/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/mini_roulette.png",
+    "emoji": "\ud83c\udfaf",
+    "bg": "linear-gradient(135deg,#9333ea,#581c87)",
     "badge": "HOT"
   },
   {
     "name": "Plinko",
-    "url": "/games/plinko/Main/index.html",
-    "img": "/game-icons/game_14.svg",
+    "url": "/games/CASINO_BUNDLE/plinko/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/plinko.jpg",
+    "emoji": "\ud83d\udd2e",
+    "bg": "linear-gradient(135deg,#db2777,#831843)",
     "badge": "HOT"
   },
   {
     "name": "Stairway To Wealth",
-    "url": "/games/stairway-to-wealth/Main/index.html",
-    "img": "/game-icons/game_15.svg",
+    "url": "/games/CASINO_BUNDLE/stairway-to-wealth/Main/index.html",
+    "img": "/games/CASINO_BUNDLE/images/stairway_wealth.jpg",
+    "emoji": "\ud83c\udff0",
+    "bg": "linear-gradient(135deg,#92400e,#451a03)",
     "badge": "HOT"
   }
 ]

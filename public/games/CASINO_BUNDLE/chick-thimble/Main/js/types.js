@@ -1,0 +1,22 @@
+
+export const GameStatus = {
+  IDLE: 'IDLE',
+  PRE_SHUFFLE_REVEAL: 'PRE_SHUFFLE_REVEAL',
+  SHUFFLING: 'SHUFFLING',
+  WAITING_FOR_SELECTION: 'WAITING_FOR_SELECTION',
+  REVEALING: 'REVEALING',
+  RESULT: 'RESULT'
+};
+
+export const Mode = {
+  ONE_CHICKEN: 'ONE_CHICKEN',
+  TWO_CHICKENS: 'TWO_CHICKENS'
+};
+
+export const SoundType = {
+  CLICK: 'CLICK',
+  SHUFFLE: 'SHUFFLE',
+  CRACK: 'CRACK',
+  WIN: 'WIN',
+  MISS: 'MISS'
+};

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orbit Crash - Complete Documentation | Space Betting Game</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0a0c15;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #e2e8f0;
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: #0f111f;
+      border-radius: 2rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+
+    .doc-header {
+      background: linear-gradient(135deg, #0b081a 0%, #1a1a3a 100%);
+      padding: 3rem 2.5rem;
+      border-bottom: 1px solid rgba(123, 97, 255, 0.3);
+    }
+
+    .doc-header h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 0%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.75rem;
+    }
+
+    .version-badge {
+      display: inline-block;
+      background: #7b61ff;
+      padding: 0.3rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+
+    .doc-header p {
+      color: #9ca3af;
+      max-width: 800px;
+      margin-top: 1rem;
+      font-size: 1.05rem;
+    }
+
+    .doc-content {
+      padding: 2.5rem;
+    }
+
+    h2 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin: 2.5rem 0 1.2rem 0;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid #7b61ff;
+      color: #ffffff;
+    }
+
+    h3 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin: 1.8rem 0 0.8rem 0;
+      color: #c4b5fd;
+    }
+
+    h4 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 1.2rem 0 0.6rem;
+      color: #a78bfa;
+    }
+
+    p {
+      margin-bottom: 1rem;
+      color: #cbd5e1;
+    }
+
+    ul, ol {
+      margin: 0.75rem 0 1rem 1.8rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      background: #1e1b3e;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      color: #fbbf24;
+    }
+
+    pre {
+      background: #0a0c1a;
+      border: 1px solid #2d2a5e;
+      color: #e2e8f0;
+      padding: 1.25rem;
+      border-radius: 1rem;
+      overflow-x: auto;
+      margin: 1.2rem 0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .tree {
+      background: #0a0c18;
+      border-left: 4px solid #7b61ff;
+      padding: 1.2rem 1.8rem;
+      border-radius: 1rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+      margin: 1.2rem 0;
+      color: #a5b4fc;
+    }
+
+    .note {
+      background: rgba(123, 97, 255, 0.1);
+      border-left: 4px solid #7b61ff;
+      padding: 1rem 1.5rem;
+      border-radius: 0.75rem;
+      margin: 1.2rem 0;
+    }
+
+    .warning {
+      background: rgba(239, 68, 68, 0.1);
+      border-left: 4px solid #ef4444;
+      padding: 1rem 1.5rem;
+      border-radius: 0.75rem;
+      margin: 1.2rem 0;
+    }
+
+    .tip {
+      background: rgba(16, 185, 129, 0.1);
+      border-left: 4px solid #10b981;
+      padding: 1rem 1.5rem;
+      border-radius: 0.75rem;
+      margin: 1.2rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      background: #0a0c18;
+    }
+
+    th, td {
+      border: 1px solid #2d2a5e;
+      padding: 0.85rem;
+      text-align: left;
+    }
+
+    th {
+      background: #1a1c3a;
+      font-weight: 600;
+      color: #c4b5fd;
+    }
+
+    hr {
+      margin: 2rem 0;
+      border: 0;
+      height: 1px;
+      background: #2d2a5e;
+    }
+
+    .footer {
+      background: #0a0c15;
+      padding: 2rem;
+      text-align: center;
+      border-top: 1px solid #2d2a5e;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    .toc {
+      background: #0a0c18;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .toc h3 {
+      margin-top: 0;
+      color: #ffffff;
+    }
+
+    .toc ul {
+      columns: 2;
+      column-gap: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .doc-content {
+        padding: 1.5rem;
+      }
+      .doc-header h1 {
+        font-size: 2rem;
+      }
+      .toc ul {
+        columns: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="doc-header">
+    <h1>🌌 Orbit Crash<br><span style="font-size: 1.5rem;">Complete Technical Documentation</span></h1>
+    <div class="version-badge">Version 1.0.0 | CodeCanyon Release</div>
+    <p>Professional crash-style betting game with orbital visuals, dual betting system, auto-bet mechanics, and fully responsive architecture. This documentation covers everything from installation to deep customization.</p>
+  </div>
+
+  <div class="doc-content">
+    <!-- Table of Contents -->
+    <div class="toc">
+      <h3>📑 Documentation Contents</h3>
+      <ul>
+        <li><a href="#overview" style="color: #a78bfa;">1. Product Overview</a></li>
+        <li><a href="#features" style="color: #a78bfa;">2. Complete Feature List</a></li>
+        <li><a href="#demo" style="color: #a78bfa;">3. Demo & Preview Guide</a></li>
+        <li><a href="#structure" style="color: #a78bfa;">4. File Structure Deep Dive</a></li>
+        <li><a href="#installation" style="color: #a78bfa;">5. Installation Guide</a></li>
+        <li><a href="#customization" style="color: #a78bfa;">6. Configuration & Customization</a></li>
+        <li><a href="#architecture" style="color: #a78bfa;">7. Code Architecture Deep Dive</a></li>
+        <li><a href="#performance" style="color: #a78bfa;">8. Performance Optimization</a></li>
+        <li><a href="#compatibility" style="color: #a78bfa;">9. Compatibility & Requirements</a></li>
+        <li><a href="#troubleshooting" style="color: #a78bfa;">10. Troubleshooting Guide</a></li>
+        <li><a href="#security" style="color: #a78bfa;">11. Security Considerations</a></li>
+        <li><a href="#updates" style="color: #a78bfa;">12. Update & Maintenance</a></li>
+        <li><a href="#license" style="color: #a78bfa;">13. License Terms</a></li>
+        <li><a href="#support" style="color: #a78bfa;">14. Support & Contact</a></li>
+        <li><a href="#api" style="color: #a78bfa;">15. JavaScript API Reference</a></li>
+      </ul>
+    </div>
+
+    <!-- 1. Overview -->
+    <h2 id="overview">🚀 1. Product Overview</h2>
+    <p><strong>Product Name:</strong> Orbit Crash – Space-Themed Crash Betting Game</p>
+    <p><strong>Description:</strong> Orbit Crash is a fully-featured, client-side crash game inspired by popular "multiplier" betting games. Players place bets before each round, watch a dynamically growing multiplier, and must cash out before the rocket crashes (flies away). The game features realistic exponential multiplier growth, orbital rocket animations, dual independent betting panels, auto-bet/auto-cashout systems, bot simulation for multiplayer feel, and a complete audio system with background music and sound effects.</p>
+    <p><strong>Target Audience:</strong> Web developers, gaming platforms, crypto casino operators, portfolio projects, educational institutions teaching probability, and anyone needing a professional crash game integration.</p>
+    <p><strong>Use Cases:</strong></p>
+    <ul>
+      <li><strong>Online Casino Demo:</strong> Showcase crash game mechanics without backend complexity.</li>
+      <li><strong>Faucet/Gamification:</strong> Reward users with virtual currency gameplay.</li>
+      <li><strong>Twitch/Streamer Games:</strong> Interactive betting simulations for entertainment.</li>
+      <li><strong>Educational Tool:</strong> Demonstrate exponential growth, probability, and risk management.</li>
+      <li><strong>Portfolio Project:</strong> Showcase advanced JavaScript game development skills.</li>
+    </ul>
+    <p><strong>Platform Compatibility:</strong> Runs on any modern web browser (Chrome 60+, Firefox 55+, Safari 13+, Edge 80+). Fully responsive design works seamlessly on desktop, tablet, and mobile devices. No server-side dependencies — pure HTML5/CSS3/JavaScript.</p>
+
+    <!-- 2. Features -->
+    <h2 id="features">✨ 2. Complete Feature List</h2>
+    <h3>🎮 Core Gameplay</h3>
+    <ul>
+      <li><strong>Real-time Multiplier Growth:</strong> Exponential curve formula <code>multiplier = e^(k * t)</code> with configurable k-rate.</li>
+      <li><strong>Provably Fair RNG:</strong> Crash point generation using <code>window.crypto.getRandomValues()</code> with 95% RTP (house edge 5%).</li>
+      <li><strong>6-Second Countdown:</strong> Pre-round waiting period with visual progress bar.</li>
+      <li><strong>Dual Betting Panels:</strong> Two independent bet slots per round, each with separate bet amount, auto-cashout, and auto-bet settings.</li>
+      <li><strong>Manual Cashout:</strong> One-click cashout at any multiplier during flight.</li>
+    </ul>
+    <h3>🤖 Automation Features</h3>
+    <ul>
+      <li><strong>Auto-Bet:</strong> Automatically places the same bet amount each round (persists across rounds).</li>
+      <li><strong>Auto-Cashout:</strong> Automatically cashes out at a user-defined multiplier (e.g., x2.00).</li>
+      <li><strong>Bot Simulation:</strong> Randomly generated bot players with varied bets and target multipliers (creates multiplayer atmosphere).</li>
+    </ul>
+    <h3>🎨 Visual & Audio</h3>
+    <ul>
+      <li><strong>Orbital Rocket Animation:</strong> SVG rocket orbits Earth at configurable speed; flames flicker on launch.</li>
+      <li><strong>Parallax Starfield:</strong> Three rotating star layers with twinkling effects.</li>
+      <li><strong>Earth Map Rotation:</strong> Continents texture scrolls for realistic planetary motion.</li>
+      <li><strong>Shooting Stars:</strong> Random meteor effects across the scene.</li>
+      <li><strong>Full Audio System:</strong> Background music, click SFX, cashout chime, crash sound (mute toggle).</li>
+      <li><strong>Dynamic Notifications:</strong> System popups for wins/losses and cashout balloons.</li>
+    </ul>
+    <h3>📊 UI & Data</h3>
+    <ul>
+      <li><strong>History Bar:</strong> Shows last 15 crash multipliers with color coding based on value.</li>
+      <li><strong>Current Bets Table:</strong> Real-time display of all active bets (players + bots) with cashout status.</li>
+      <li><strong>My Bets History:</strong> Persistent bet history with timestamps, multipliers, and win amounts.</li>
+      <li><strong>Total Bets Counter:</strong> Live count of active bets in current round.</li>
+      <li><strong>Balance Display:</strong> Shows current balance (BDT currency format) with reset button.</li>
+    </ul>
+    <h3>⚙️ Technical Features</h3>
+    <ul>
+      <li><strong>Responsive Design:</strong> Mobile-first grid layout with breakpoint at 1024px.</li>
+      <li><strong>60 FPS Game Loop:</strong> requestAnimationFrame-driven updates for smooth animations.</li>
+      <li><strong>Modular Architecture:</strong> Separated state, UI, game logic, and audio modules.</li>
+      <li><strong>GSAP Animations:</strong> Smooth rocket escape and UI transitions.</li>
+      <li><strong>Loading Screen:</strong> Professional preloader with asset readiness check.</li>
+      <li><strong>How-to-Play Modal:</strong> Built-in tutorial accessible via help icon.</li>
+    </ul>
+
+    <!-- 3. Demo -->
+    <h2 id="demo">🎮 3. Demo & Preview Guide</h2>
+    <p><strong>How the Demo Works:</strong> The game starts with a loading screen (1-second minimum). After loading, the countdown begins (6 seconds). During this waiting phase, users can:</p>
+    <ul>
+      <li>Adjust bet amounts using +/- buttons or quick-bet presets (10, 100, 500, 1000 BDT).</li>
+      <li>Enable Auto-Bet and/or Auto-Cashout via checkboxes.</li>
+      <li>Set auto-cashout multiplier (e.g., x2.50).</li>
+      <li>Click "BET" to place a wager (balance deducts immediately).</li>
+    </ul>
+    <p><strong>During Flight:</strong> The multiplier increases from x1.00 upward. The rocket orbits Earth. Players can click "CASH OUT" to lock winnings. If the multiplier reaches the crash point, the rocket flies away and all active bets lose.</p>
+    <div class="tip">💡 <strong>Testing Tip:</strong> To quickly test high multipliers, modify <code>K_RATE</code> in constants.js to a lower value (e.g., 0.05) for slower growth, or adjust RTP in utils.js to 0.99 for higher crash points.</div>
+    <p><strong>Expected Behavior:</strong></p>
+    <ul>
+      <li>Balance updates instantly on bet/cashout.</li>
+      <li>Notifications appear for wins/losses.</li>
+      <li>Cashout balloons float from the right side.</li>
+      <li>Bot bets appear randomly during waiting and flying phases.</li>
+      <li>Auto-bet triggers automatically in next round if enabled.</li>
+    </ul>
+
+    <!-- 4. File Structure -->
+    <h2 id="structure">📁 4. File Structure Deep Dive</h2>
+    <div class="tree">
+      orbit-crash/<br/>
+      │<br/>
+      ├── 📄 index.html                 # Main HTML document (SVG, containers, modals)<br/>
+      │<br/>
+      ├── 📁 css/<br/>
+      │   └── style.css                 # 1500+ lines of comprehensive styling<br/>
+      │       • CSS variables (colors, shadows)<br/>
+      │       • Responsive breakpoints (mobile/desktop)<br/>
+      │       • Keyframe animations (spin, pulse, flicker, shooting stars)<br/>
+      │       • Custom scrollbar hiding, table styles, modal styles<br/>
+      │<br/>
+      ├── 📁 js/<br/>
+      │   ├── main.js                   # 🎯 Application entry point<br/>
+      │   │   • initGame() initialization sequence<br/>
+      │   │   • gameLoop() (60fps core loop)<br/>
+      │   │   • Event listener binding<br/>
+      │   │   • Autoplay handler, panel listeners<br/>
+      │   │<br/>
+      │   ├── state.js                  # 📊 Central state store<br/>
+      │   │   • gameState (WAITING/FLYING/FLEW_AWAY)<br/>
+      │   │   • balance, multiplier, crashPoint<br/>
+      │   │   • panels {1,2} objects (betAmount, autoCashout, flags)<br/>
+      │   │   • botBets[], history[], myBets[]<br/>
+      │   │<br/>
+      │   ├── game.js                   # 🎲 Core game logic<br/>
+      │   │   • startRound() - reset for new round<br/>
+      │   │   • launch() - begin flight phase<br/>
+      │   │   • flewAway() - handle crash, animations, losses<br/>
+      │   │   • checkAutoCashout() - process auto-cashout conditions<br/>
+      │   │   • addSystemNotification(), addCashoutPopup()<br/>
+      │   │<br/>
+      │   ├── ui.js                     # 🖼️ DOM manipulation & rendering<br/>
+      │   │   • updateBalanceDisplay()<br/>
+      │   │   • renderCashoutPopups(), renderSystemNotifications()<br/>
+      │   │   • updateCurrentBetsTable(), updateMyBetsTable()<br/>
+      │   │   • updatePanelButton() - dynamic button states<br/>
+      │   │   • switchTab() - tab navigation<br/>
+      │   │<br/>
+      │   ├── constants.js              # ⚙️ Configuration constants<br/>
+      │   │   • MIN_BET = 10, MAX_BET = 10000<br/>
+      │   │   • COUNTDOWN_DURATION = 6.0<br/>
+      │   │   • K_RATE = 0.1 (multiplier growth speed)<br/>
+      │   │   • ROCKET_ROTATION_SPEED = 45<br/>
+      │   │   • USER_MASKED_NAME = '********59'<br/>
+      │   │<br/>
+      │   ├── utils.js                  # 🔢 Math & RNG utilities<br/>
+      │   │   • CrashRNG class (provably fair algorithm)<br/>
+      │   │   • generateCrashPoint() - multiplier = (1 - houseEdge) / (1 - random)<br/>
+      │   │   • getMultiplierAtTime(t) - exponential growth<br/>
+      │   │   • formatCurrency(), generateId(), generateBotName()<br/>
+      │   │   • getHistoryColor() - color coding logic<br/>
+      │   │<br/>
+      │   └── audio.js                  # 🔊 Audio management<br/>
+      │       • initAudio() - create Audio objects<br/>
+      │       • playSFX(key) - play with mute check<br/>
+      │       • toggleMute() - mute/unmute + BGM control<br/>
+      │<br/>
+      ├── 📁 sounds/                    # 🎵 Audio assets (MP3 format)<br/>
+      │   ├── bgm.mp3                   # Looping background music<br/>
+      │   ├── click.mp3                 # UI button feedback<br/>
+      │   ├── crash.mp3                 # Rocket fly-away sound<br/>
+      │   └── cashout.mp3               # Winning cashout chime<br/>
+      │<br/>
+      └── 📄 licence.txt                # Envato license terms (Regular/Extended)<br/>
+    </div>
+    <p><strong>Critical Files Explained:</strong></p>
+    <ul>
+      <li><code>index.html</code>: Contains the complete SVG structure for Earth, rocket, stars, and all UI containers. Modifying the rocket shape or Earth continents requires editing the SVG groups.</li>
+      <li><code>js/constants.js</code>: Central configuration — change game difficulty, bet limits, timing here.</li>
+      <li><code>js/utils.js</code>: The RNG implementation determines crash point distribution. The formula ensures 95% RTP mathematically.</li>
+      <li><code>css/style.css</code>: All visual styling including animations. CSS variables allow quick theming.</li>
+    </ul>
+
+    <!-- 5. Installation -->
+    <h2 id="installation">🛠️ 5. Installation Guide (Step-by-Step)</h2>
+    <h3>📦 Local Installation (No Server Required)</h3>
+    <ol>
+      <li>Download and extract the ZIP package to a folder (e.g., <code>Desktop/orbit-crash/</code>).</li>
+      <li>Ensure folder structure remains intact (css/, js/, sounds/).</li>
+      <li>Place your MP3 files in the <code>sounds/</code> directory (or use placeholder files).</li>
+      <li>Double-click <code>index.html</code> — opens in default browser. All dependencies (GSAP, Google Fonts) load from CDNs.</li>
+    </ol>
+    <h3>🌐 Web Server Installation (Shared Hosting / VPS)</h3>
+    <ol>
+      <li>Upload the entire folder via FTP (FileZilla) or cPanel File Manager to your desired location (e.g., <code>public_html/games/orbit-crash/</code>).</li>
+      <li>Set file permissions to 644 for files and 755 for directories (standard).</li>
+      <li>Navigate to <code>https://yourdomain.com/games/orbit-crash/</code>.</li>
+      <li>Verify that all assets load (check browser console for 404 errors).</li>
+    </ol>
+    <div class="note">📌 <strong>Note:</strong> No PHP, MySQL, or Node.js required. The game runs entirely client-side.</div>
+    <h3>🔧 Required Tools</h3>
+    <ul>
+      <li><strong>Text Editor:</strong> VS Code, Sublime Text, or any code editor for customization.</li>
+      <li><strong>Browser:</strong> Chrome (DevTools recommended for debugging).</li>
+      <li><strong>Audio Editor (optional):</strong> For custom sound effects.</li>
+    </ul>
+
+    <!-- 6. Customization -->
+    <h2 id="customization">⚙️ 6. Configuration & Customization</h2>
+    <h3>🎨 Changing Visual Theme</h3>
+    <p>Edit <code>css/style.css</code> root variables:</p>
+    <pre><code>:root {
+  --bg-dark: #0b081a;        /* Dark background */
+  --primary: #7b61ff;        /* Main accent color */
+  --emerald: #10b981;        /* Win/cashout color */
+  --red: #ef4444;            /* Loss color */
+  --text-main: #ffffff;
+}</code></pre>
+    <h3>⚡ Adjusting Game Difficulty</h3>
+    <p>Modify <code>js/constants.js</code>:</p>
+    <pre><code>// Multiplier growth speed (higher = faster growth)
+export const K_RATE = 0.1;      // Increase to 0.15 for faster, riskier rounds
+
+// House edge / RTP (in utils.js)
+constructor(rtp = 0.95) {       // Change to 0.90 for 10% house edge
+  this.rtp = rtp;
+}</code></pre>
+    <h3>🎵 Replacing Audio Assets</h3>
+    <p>Replace MP3 files in <code>sounds/</code> directory with same filenames. Supported formats: MP3 (recommended), WAV, OGG (browser dependent).</p>
+    <h3>💰 Bet Limits & Currency</h3>
+    <pre><code>// constants.js
+export const MIN_BET = 10;      // Minimum wager
+export const MAX_BET = 10000;   // Maximum wager
+
+// To change currency label, search for "BDT" in index.html and ui.js</code></pre>
+    <h3>🕹️ Countdown Duration & Round Timing</h3>
+    <pre><code>export const COUNTDOWN_DURATION = 6.0;   // Seconds between rounds</code></pre>
+    <h3>🤖 Bot Generation Frequency</h3>
+    <p>In <code>main.js</code> gameLoop, adjust probability:</p>
+    <pre><code>if (Math.random() > 0.95) startBotGeneration();   // Change 0.95 to 0.8 for more bots</code></pre>
+    <h3>🪐 Rocket Animation Speed</h3>
+    <pre><code>export const ROCKET_ROTATION_SPEED = 45;   // Degrees per second</code></pre>
+    <div class="tip">💡 <strong>Pro Tip:</strong> To create a "provably fair" system, you can integrate a server-side hash seed by modifying <code>utils.js</code> CrashRNG class to accept external random values.</div>
+
+    <!-- 7. Architecture -->
+    <h2 id="architecture">🧠 7. Code Architecture Deep Dive</h2>
+    <h3>🏗️ MVC-like Pattern</h3>
+    <p><strong>Model (state.js):</strong> Centralized state store. All game data (balance, multiplier, bets) is held in a single object. This ensures predictable updates and easy debugging.</p>
+    <p><strong>View (ui.js):</strong> All DOM updates are isolated in ui.js. Functions like <code>updateBalanceDisplay()</code>, <code>renderCashoutPopups()</code>, and <code>updateCurrentBetsTable()</code> re-render UI based on state changes.</p>
+    <p><strong>Controller (main.js + game.js):</strong> Handles user input (bet clicks, cashout) and orchestrates game flow. The main game loop runs at 60fps, updating multiplier, checking crash conditions, and triggering animations.</p>
+    <h3>🔄 Game Flow Diagram</h3>
+    <pre><code>WAITING (countdown) → FLYING (multiplier rises) → CRASH (rocket escapes) → WAITING (reset)
+    ↑                       ↓                           ↓
+Auto-bet checks      Auto-cashout checks          Loss calculation
+Place bets           Manual cashout               Reset round</code></pre>
+    <h3>📐 RNG Algorithm (Provably Fair Style)</h3>
+    <p>The crash point is generated using:</p>
+    <pre><code>multiplier = (1 - houseEdge) / (1 - randomValue)
+where randomValue ∈ [0, 1) from crypto.getRandomValues()</code></pre>
+    <p>This ensures a geometric distribution typical of crash games. With 5% house edge, the expected multiplier is ~1.0526, but the distribution allows high multipliers occasionally.</p>
+    <h3>🔊 Audio System</h3>
+    <p>Audio is preloaded but muted by default to respect browser autoplay policies. Users must click the speaker icon to unmute. BGM loops seamlessly; SFX use <code>currentTime = 0</code> to allow rapid replay.</p>
+
+    <!-- 8. Performance -->
+    <h2 id="performance">⚡ 8. Performance Optimization Notes</h2>
+    <ul>
+      <li><strong>requestAnimationFrame:</strong> The game loop uses rAF, which syncs with monitor refresh rate (typically 60fps) and pauses when tab is inactive, saving CPU.</li>
+      <li><strong>DOM Batching:</strong> UI updates are batched; only changed elements are re-rendered.</li>
+      <li><strong>CSS Hardware Acceleration:</strong> All animations use <code>transform</code> and <code>opacity</code> properties, which are GPU-accelerated.</li>
+      <li><strong>SVG Optimization:</strong> The Earth and rocket are SVG vector graphics with minimal path complexity.</li>
+      <li><strong>Memory Management:</strong> History, notifications, and cashout popups are limited to 15-20 items to prevent memory bloat.</li>
+      <li><strong>Event Delegation:</strong> Minimal event listeners (only on interactive elements).</li>
+      <li><strong>Lazy Loading:</strong> Fonts and GSAP load asynchronously; loading screen hides only after assets are ready.</li>
+    </ul>
+    <div class="tip">📊 <strong>Benchmark:</strong> The game runs smoothly on low-end devices (e.g., Raspberry Pi, 2015 Android phones) at 60fps.</div>
+
+    <!-- 9. Compatibility -->
+    <h2 id="compatibility">🌐 9. Compatibility & Requirements</h2>
+    <table>
+      <tr><th>Browser</th><th>Minimum Version</th><th>Notes</th></tr>
+      <tr><td>Google Chrome</td><td>60+</td><td>Full support</td></tr>
+      <tr><td>Mozilla Firefox</td><td>55+</td><td>Full support</td></tr>
+      <tr><td>Safari (macOS/iOS)</td><td>13+</td><td>Audio may require user interaction</td></tr>
+      <tr><td>Microsoft Edge</td><td>80+</td><td>Chromium-based, full support</td></tr>
+      <tr><td>Opera</td><td>50+</td><td>Full support</td></tr>
+    </table>
+    <p><strong>Device Requirements:</strong> Any device with a modern browser and 1GB+ RAM. Touchscreen fully supported (tap buttons).</p>
+    <p><strong>Known Limitations:</strong></p>
+    <ul>
+      <li>Audio autoplay requires user gesture (unmute button resolves this).</li>
+      <li>Internet connection required for CDN resources (GSAP, Google Fonts).</li>
+      <li>Client-side RNG is not certified for real-money gambling; use server-side for regulated environments.</li>
+    </ul>
+
+    <!-- 10. Troubleshooting -->
+    <h2 id="troubleshooting">🔧 10. Troubleshooting Guide</h2>
+    <div class="warning">⚠️ <strong>Issue: Game stuck on loading screen</strong><br>Solution: Check browser console for errors. If fonts fail to load, the timeout (1 second) will hide overlay. Ensure internet connection for CDNs.</div>
+    <div class="note">❓ <strong>Issue: Audio not playing</strong><br>Solution: Click the speaker icon (muted by default). Some browsers require a user click before playing audio.</div>
+    <div class="note">❓ <strong>Issue: Bet button disabled</strong><br>Solution: Verify balance >= bet amount. During last second of countdown, betting is disabled. Also ensure MIN_BET is respected.</div>
+    <div class="note">❓ <strong>Issue: Multiplier not updating or rocket stuck</strong><br>Solution: Open console. Check if gameLoop is running. Verify no JavaScript errors. The game should auto-reset on crash.</div>
+    <div class="note">❓ <strong>Issue: Mobile layout broken</strong><br>Solution: Ensure viewport meta tag is present. CSS uses flexbox and grid; modern browsers render correctly.</div>
+    <div class="tip">🛠️ <strong>Debugging Steps:</strong> 1) Open DevTools (F12). 2) Check Console for errors. 3) Verify all files loaded (Network tab). 4) Test with clean browser profile.</div>
+
+    <!-- 11. Security -->
+    <h2 id="security">🛡️ 11. Security Considerations</h2>
+    <ul>
+      <li><strong>Input Validation:</strong> All bet amounts are clamped to MIN_BET/MAX_BET and checked against balance before deduction.</li>
+      <li><strong>Cryptographic RNG:</strong> Uses <code>window.crypto.getRandomValues()</code> for unpredictable crash points.</li>
+      <li><strong>No Server-Side Storage:</strong> All data is client-side; no databases or external APIs, reducing attack surface.</li>
+      <li><strong>Content Security Policy (CSP):</strong> No inline eval; all scripts are external or module-based.</li>
+      <li><strong>XSS Prevention:</strong> All dynamic content is inserted using textContent or sanitized DOM manipulation.</li>
+      <li><strong>HTTPS Recommended:</strong> For production, serve over HTTPS to prevent man-in-the-middle modifications.</li>
+    </ul>
+    <div class="warning">⚠️ <strong>Important:</strong> This game is intended for entertainment or demo purposes. For real-money gambling, implement server-side verification, session management, and regulatory compliance.</div>
+
+    <!-- 12. Updates -->
+    <h2 id="updates">🔄 12. Update & Maintenance Guide</h2>
+    <h3>Updating to a New Version</h3>
+    <ol>
+      <li>Backup your customized files: <code>css/style.css</code>, <code>js/constants.js</code>, <code>sounds/</code> folder.</li>
+      <li>Download the latest version from CodeCanyon.</li>
+      <li>Replace core files (index.html, js/, css/) while preserving your backups.</li>
+      <li>Reapply your custom modifications (merge changes manually).</li>
+      <li>Test thoroughly before going live.</li>
+    </ol>
+    <h3>Version Control Recommendations</h3>
+    <p>Use Git to track changes: <code>git init</code>, commit your base version, then create a branch for customizations. This simplifies future updates.</p>
+    <h3>Regular Maintenance</h3>
+    <ul>
+      <li>Periodically check CDN links for GSAP and fonts (update if needed).</li>
+      <li>Monitor browser console for deprecated API warnings.</li>
+      <li>Test on new browser versions after major updates.</li>
+    </ul>
+
+    <!-- 13. License -->
+    <h2 id="license">📄 13. License & Usage Information</h2>
+    <p><strong>Regular License (Single Use):</strong></p>
+    <ul>
+      <li>Use in one end product that is free for end users.</li>
+      <li>Customize and modify for personal or client projects.</li>
+      <li>Cannot sell or redistribute source code.</li>
+      <li>Cannot use in paid apps, SaaS, or subscription services.</li>
+    </ul>
+    <p><strong>Extended License (Commercial):</strong></p>
+    <ul>
+      <li>Use in one end product that charges users for access.</li>
+      <li>Modify, integrate, and monetize directly.</li>
+      <li>Still cannot resell source code as-is.</li>
+    </ul>
+    <p><strong>Prohibited Actions (Both Licenses):</strong></p>
+    <ul>
+      <li>Reselling or sharing source code publicly or privately.</li>
+      <li>Using in multiple projects without multiple licenses.</li>
+      <li>Claiming authorship of original code.</li>
+    </ul>
+    <p>Full license details: <code>licence.txt</code> in package and <a href="https://codecanyon.net/licenses" style="color: #a78bfa;">Envato License Terms</a></p>
+
+    <!-- 14. Support -->
+    <h2 id="support">📞 14. Support Information</h2>
+    <p><strong>Support Policy:</strong> Free support is provided for all legitimate buyers. Support includes bug fixes, installation assistance, and basic customization guidance.</p>
+    <p><strong>How to Request Support:</strong> Contact via CodeCanyon profile page or email (provided in licence.txt). Include:</p>
+    <ul>
+      <li>Purchase code / Order ID.</li>
+      <li>Detailed description of the issue (steps to reproduce).</li>
+      <li>Browser, OS, and device information.</li>
+      <li>Screenshots or video if applicable.</li>
+      <li>Any modifications made to the original code.</li>
+    </ul>
+    <p><strong>Response Time:</strong> Usually within 24-48 hours (business days).</p>
+    <div class="note">📧 <strong>Contact Email:</strong> khondokarragib@gmail.com (as per licence.txt)</div>
+
+    <!-- 15. API Reference -->
+    <h2 id="api">📚 15. JavaScript API Reference</h2>
+    <h3>Global State Object (<code>state</code>)</h3>
+    <pre><code>state.balance          // Current balance (number)
+state.gameState        // 'WAITING' | 'FLYING' | 'FLEW_AWAY'
+state.multiplier       // Current multiplier (number)
+state.crashPoint       // Crash multiplier threshold
+state.panels[1]        // Panel 1 configuration</code></pre>
+    <h3>Core Functions</h3>
+    <pre><code>startRound(elements)   // Initialize new round
+launch(elements)       // Begin flight phase
+flewAway(finalMult)    // Handle crash event
+checkAutoCashout()     // Process auto-cashout triggers
+addSystemNotification(type, amount, multiplier)</code></pre>
+    <h3>UI Functions</h3>
+    <pre><code>updateBalanceDisplay()
+updateCurrentBetsTable()
+updateMyBetsTable()
+switchTab(tab)         // 'CURRENT' or 'MY_BETS'</code></pre>
+    <h3>Audio Functions</h3>
+    <pre><code>playSFX(key)           // 'click', 'crash', 'cashout'
+toggleMute(elements)
+initAudio()</code></pre>
+    <hr>
+    <p style="text-align: center; font-size: 0.9rem;">Thank you for purchasing Orbit Crash! We hope this documentation helps you deploy and customize your space betting game with confidence.</p>
+  </div>
+  <div class="footer">
+    Orbit Crash Documentation v1.0.0 — © 2026 | Built for CodeCanyon Buyers
+  </div>
+</div>
+</body>
+</html>
