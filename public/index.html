@@ -35,7 +35,7 @@
   .gift-box-roar { text-align: center; color: #fff; animation: giftRoar 3.5s ease-in-out forwards; }
   @keyframes catWalk { 0%, 100% { transform: translateX(-12px) rotate(-4deg); } 50% { transform: translateX(12px) rotate(4deg); } }
   .mascot-walk { display: inline-block; font-size: 36px; animation: catWalk 1.2s infinite ease-in-out; }
-  .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.82); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 12px; }
+  .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.82); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 12px; }
   .mbox { background: #fff; color: #0f172a; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; border-radius: 20px; padding: 16px; }
   .acc-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 10px; margin-bottom: 8px; font-size: 12px; }
   .code-pill { background: #fff; border: 1px dashed #fb923c; padding: 3px 7px; border-radius: 6px; font-family: monospace; font-weight: 800; color: #c2410c; user-select: all; }
@@ -549,6 +549,7 @@ function openTaskCenter(subTab) {
 }
 function taskAct(taskId, action, reward, type) { fetch("/api/task/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, taskId: taskId, action: action, reward: reward, type: type }) }).then(r=>r.json()).then(d=>{ if (d.ok) { user = d.user; if (d.msg) alert(d.msg); openTaskCenter(taskId.indexOf("h_") === 0 ? "host" : (taskId.indexOf("ev_") === 0 ? "events" : "tasks")); render(); } else if (d.msg) alert(d.msg); }); }
 
+var giftTab = "Hot", giftMult = 1, giftTargetSeat = 1;
 function openGiftPicker(cat) {
   if (cat) giftTab = cat;
   var catalog = {
@@ -591,7 +592,6 @@ function openGiftPicker(cat) {
   var tabs = ["Hot", "Lucky", "Luxury", "Intimacy"].map(function(t) {
     return `<div class="tab-btn ${giftTab===t?'act':''}" onclick="openGiftPicker('${t}')">${t}</div>`;
   }).join("");
-
   var grid = list.map(function(g) {
     var total = g.cost * giftMult;
     return `<div onclick="sendGiftItem('${g.name}','${g.icon}','${g.anim}',${total})" class="pkg-box" style="padding:8px;">
@@ -600,11 +600,15 @@ function openGiftPicker(cat) {
       <div style="font-size:11px;color:#ea580c;font-weight:900;">🪙 ${total.toLocaleString()}</div>
     </div>`;
   }).join("");
-
+  var seatOpts = [];
+  for (var s = 1; s <= 30; s++) {
+    var occ = roomState && roomState.seats && roomState.seats[s];
+    seatOpts.push(`<option value="${s}" ${giftTargetSeat===s?'selected':''}>Seat ${s}${occ ? ' ('+occ.name+')' : ''}</option>`);
+  }
   openModal("Send Gift",
     `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;">
-      <span>To Seat: <select onchange="giftTargetSeat=Number(this.value)" style="padding:3px 6px;border-radius:6px;border:1px solid #cbd5e1;">${[1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}" ${giftTargetSeat===n?'selected':''}>Seat ${n}</option>`).join("")}</select></span>
-      <span>Qty: ${[1, 10, 99].map(m=>`<button onclick="giftMult=${m};openGiftPicker()" style="margin-left:3px;padding:3px 7px;border-radius:6px;border:1px solid #f59e0b;background:${giftMult===m?'#f59e0b':'#fff'};color:${giftMult===m?'#fff':'#0f172a'};font-weight:800;">x${m}</button>`).join("")}</span>
+      <span>To: <select onchange="giftTargetSeat=Number(this.value)" style="padding:4px 6px;border-radius:6px;border:1px solid #cbd5e1;">${seatOpts.join("")}</select></span>
+      <span>Qty: ${[1, 10, 99].map(m=>`<button onclick="giftMult=${m};openGiftPicker()" style="margin-left:3px;padding:3px 7px;border-radius:6px;border:1px solid #ff6b00;background:${giftMult===m?'#ff6b00':'#fff'};color:${giftMult===m?'#fff':'#0f172a'};font-weight:800;">x${m}</button>`).join("")}</span>
     </div>
     <div class="tab-row">${tabs}</div>
     <div class="pkg-grid">${grid}</div>
@@ -620,7 +624,6 @@ function sendGiftItem(giftName, giftIcon, giftAnim, cost) {
   socket.emit("send_gift", { roomId: activeRoomId, fromUid: user.uid, fromName: user.name, seatNum: giftTargetSeat || 1, giftName: giftName, giftIcon: giftIcon, giftAnim: giftAnim, cost: cost });
 }
 
-var gameDrawerTab = "Hot", recentGames = [];
 async function openGameCenter(sub) {
   if (sub) gameDrawerTab = sub;
   var inRoom = Boolean(activeRoomId && roomState && !isRoomMinimized);
