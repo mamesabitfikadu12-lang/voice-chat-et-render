@@ -37,7 +37,8 @@ function loadDB() {
     recharges: [],
     cashouts: [],
     moments: [],
-    dms: []
+    dms: [],
+    supports: []
   };
 }
 let db = loadDB();
@@ -142,18 +143,44 @@ app.get("/api/users/discover", (req, res) => {
   res.json({ ok: true, users: list });
 });
 
+app.post("/api/auth/login", (req, res) => {
+  const { mode, name, email, password, refUid, loginUid } = req.body || {};
+  if (mode === "login") {
+    const id = String(loginUid || "").trim();
+    const found = db.users[id] || Object.values(db.users).find(u => u.email && u.email.toLowerCase() === id.toLowerCase());
+    if (!found) return res.json({ ok: false, msg: "Account not found! Please check your User ID or Email, or Sign Up." });
+    if (found.password && password && found.password !== password) return res.json({ ok: false, msg: "Incorrect password!" });
+    return res.json({ ok: true, user: found });
+  }
+  let newUid = "";
+  do {
+    newUid = String(Math.floor(2000000 + Math.random() * 7999999));
+  } while (db.users[newUid]);
+
+  const cleanName = (name || (email ? email.split("@")[0] : "") || ("User_" + newUid.slice(-4))).trim();
+  const newUser = {
+    uid: newUid, name: cleanName, email: email || "", password: password || "",
+    coins: 0, points: 0, frozenPoints: 0, commissionVault: 0, vip: 1, vipExpire: 0, role: "user",
+    bag: [], equippedFrame: "", equippedTheme: "", badges: [],
+    following: [], followers: [], loan: 0, tasks: {}, lastTaskReset: Date.now(),
+    stats: { roomMins: 0, micMins: 0, giftsSent: 0, giftsRecv: 0, gamesPlayed: 0, recharged: 0 }
+  };
+  if (refUid && db.users[refUid] && refUid !== newUid) {
+    newUser.invitedBy = refUid;
+    newUser.coins = 2000;
+    if (!db.users[refUid].invitedUsers) db.users[refUid].invitedUsers = [];
+    db.users[refUid].invitedUsers.push(newUid);
+    db.users[refUid].coins += 5000;
+    db.users[refUid].inviteEarnings = (db.users[refUid].inviteEarnings || 0) + 5000;
+  }
+  db.users[newUid] = newUser;
+  saveDB();
+  res.json({ ok: true, user: newUser });
+});
+
 app.post("/api/user/sync", (req, res) => {
   const { uid, name } = req.body || {};
-  if (!uid) return res.json({ ok: false });
-  if (!db.users[uid]) {
-    db.users[uid] = {
-      uid, name: name || "Member_" + uid.slice(-4), coins: 5000, points: 0,
-      frozenPoints: 0, commissionVault: 0, vip: 1, vipExpire: 0, role: "user",
-      bag: [], equippedFrame: "", equippedTheme: "", badges: ["Star Host"],
-      following: [], followers: [], loan: 0, tasks: {}, lastTaskReset: Date.now(),
-      stats: { roomMins: 0, micMins: 0, giftsSent: 0, giftsRecv: 0, gamesPlayed: 0, recharged: 0 }
-    };
-  }
+  if (!uid || !db.users[uid]) return res.json({ ok: false, needAuth: true });
   const u = db.users[uid];
   if (!u.stats) u.stats = { roomMins: 0, micMins: 0, giftsSent: 0, giftsRecv: 0, gamesPlayed: 0, recharged: 0 };
   if (name && u.name !== name) u.name = name;
@@ -163,7 +190,28 @@ app.post("/api/user/sync", (req, res) => {
   }
   saveDB();
   const userDms = db.dms.filter(m => m.toUid === uid || m.fromUid === uid).slice(-40);
-  res.json({ ok: true, user: u, moments: db.moments, dms: userDms, rooms: Object.values(rooms), agencies: [] });
+  const isOwner = (uid === "1005167" || uid === "1502782");
+  const supList = (db.supports || []).filter(x => isOwner || x.uid === uid).slice(-50);
+  res.json({ ok: true, user: u, moments: db.moments, dms: userDms, supports: supList, rooms: Object.values(rooms) });
+});
+
+app.post("/api/support/send", (req, res) => {
+  const { uid, name, text, img, isAdminReply, targetUid } = req.body || {};
+  if (!uid || (!text && !img)) return res.json({ ok: false });
+  if (!db.supports) db.supports = [];
+  const item = {
+    id: Date.now(),
+    uid: isAdminReply ? targetUid : uid,
+    senderName: isAdminReply ? "Voice Chat ET Support" : name,
+    fromAdmin: Boolean(isAdminReply),
+    text: text || "",
+    img: img || "",
+    time: new Date().toLocaleString()
+  };
+  db.supports.push(item);
+  saveDB();
+  io.emit("support_new", item);
+  res.json({ ok: true, item });
 });
 
 app.post("/api/task/action", (req, res) => {
