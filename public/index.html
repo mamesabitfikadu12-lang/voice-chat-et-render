@@ -393,8 +393,19 @@ function openTaskCenter(subTab) {
     var evB = evC ? `<button disabled style="background:#e2e8f0;color:#64748b;border:none;border-radius:99px;padding:6px 14px;font-weight:800;">Done</button>` :
       (evR ? `<button onclick="taskAct('ev_vip_daily','claim',5000,'coins')" class="btn" style="border-radius:99px;padding:6px 14px;">Claim</button>` :
       `<button onclick="openVipClub()" class="btn" style="border-radius:99px;padding:6px 16px;">Go</button>`);
-    bodyHtml = `<div class="acc-box" style="display:flex;justify-content:space-between;align-items:center;">
-      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:32px;">💎</span><div><b style="color:#9a3412;font-size:14px;">VIP Daily Rewards</b><div style="font-size:11px;color:#78350f;">Unlock with VIP 2+ (Current: VIP ${user.vip})</div><div style="font-size:12px;color:#ff6b00;font-weight:900;">🪙 185,000</div></div></div>${evB}</div>`;
+
+    var dwDone = (st.gamesPlayed || 0) >= 1;
+    var dwClaimed = tState["t_game1"] && tState["t_game1"].claimed;
+    var dwBtn = dwClaimed ? `<button disabled style="background:#e2e8f0;color:#64748b;border:none;border-radius:99px;padding:6px 14px;font-weight:800;">Done</button>` :
+      (dwDone ? `<button onclick="taskAct('t_game1','claim',500,'coins')" class="btn" style="border-radius:99px;padding:6px 14px;">Claim</button>` :
+      `<button onclick="launchGame('Daily Wheel Bonus','/games/Daily-Wheel-Bonus/index.html','')" class="btn" style="border-radius:99px;padding:6px 16px;">Spin</button>`);
+
+    bodyHtml = `<div style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1.5px solid #fb923c;border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:32px;">🎡</span><div><b style="color:#9a3412;font-size:14px;">Daily Wheel Bonus Event</b><div style="font-size:11px;color:#78350f;">Spin Daily Wheel &amp; win up to 10x Coins!</div><div style="font-size:12px;color:#ff6b00;font-weight:900;">🪙 +500 Bonus Coins</div></div></div>${dwBtn}</div>
+    <div class="acc-box" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:32px;">💎</span><div><b style="color:#9a3412;font-size:14px;">VIP Daily Rewards</b><div style="font-size:11px;color:#78350f;">Unlock with VIP 2+ (Current: VIP ${user.vip})</div><div style="font-size:12px;color:#ff6b00;font-weight:900;">🪙 185,000</div></div></div>${evB}</div>
+    <div class="acc-box" style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:32px;">⚔️</span><div><b style="color:#9a3412;font-size:14px;">Room &amp; Game PK Arena</b><div style="font-size:11px;color:#78350f;">Compete live to win +1,000 Coins</div><div style="font-size:12px;color:#ff6b00;font-weight:900;">🪙 1,000</div></div></div><button onclick="closeModal();openPersonalRoom()" class="btn" style="border-radius:99px;padding:6px 16px;">Join</button></div>`;
   }
 
   openModal("Task Center", headerCard + tabsHtml + bodyHtml);
@@ -524,6 +535,7 @@ var __gameSyncTimer = null, __gameBetCoins = 100;
 function exitGameModal() { if (__gameSyncTimer) { clearInterval(__gameSyncTimer); __gameSyncTimer = null; } closeModal(); render(); }
 function setGameBet(amt) {
   __gameBetCoins = amt;
+  localStorage.setItem('vc_live_bet', String(amt));
   [100, 500, 1000, 5000, 10000].forEach(function(v) {
     var b = document.getElementById("gb-" + v);
     if (b) { b.style.background = (v === amt) ? "#fde047" : "rgba(255,255,255,0.15)"; b.style.color = (v === amt) ? "#0f172a" : "#fff"; }
@@ -535,6 +547,8 @@ function launchGame(title, url, img) {
   }
   fetch("/api/task/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, taskId: "gamesPlayed", action: "progress", reward: 1 }) }).catch(function(){});
   var startCoins = Number(user.coins || 0);
+  localStorage.setItem('vc_live_coins', String(startCoins));
+  localStorage.setItem('vc_live_bet', String(__gameBetCoins));
   var lastGameVal = null;
   var inRoom = Boolean(activeRoomId && roomState && !isRoomMinimized);
 
@@ -575,6 +589,16 @@ function launchGame(title, url, img) {
     try {
       var w = fr.contentWindow;
       if (!w || !w.document || !w.document.body) return;
+      var directCoins = Number(localStorage.getItem("vc_live_coins"));
+      if (!isNaN(directCoins) && directCoins !== user.coins && title === "Daily Wheel Bonus") {
+        var dStep = directCoins - user.coins;
+        user.coins = directCoins;
+        var bEl = document.getElementById("gm-bal"), dEl = document.getElementById("gm-diff");
+        if (bEl) bEl.innerText = user.coins.toLocaleString();
+        if (dEl) { dEl.style.color = dStep >= 0 ? "#4ade80" : "#f87171"; dEl.innerText = (dStep >= 0 ? "+" : "") + dStep.toLocaleString(); }
+        fetch("/api/game/sync-coins", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, coins: user.coins }) }).catch(function(){});
+        return;
+      }
       var txt = w.document.body.innerText || "";
       var m = txt.match(/BALANCE[:\s\$€]*([0-9,]+(?:\.[0-9]+)?)/i) || txt.match(/\$([0-9,]+(?:\.[0-9]+)?)/);
       if (m && m[1]) {
@@ -1303,7 +1327,7 @@ function render() {
 
   var miniPill = (activeRoomId && roomState && isRoomMinimized) ?
     `<div class="mini-room-pill" onclick="restoreRoom()"><div class="spin-disc">🎙️</div><div style="font-size:11px;font-weight:800;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${roomState.name}</div><span onclick="event.stopPropagation();exitRoom()" style="background:rgba(0,0,0,0.4);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;">X</span></div>` :
-    `<div class="mini-room-pill" onclick="openPersonalRoom()" style="padding:10px 13px;"><span style="font-size:18px;">🎙️</span></div>`;
+    `<div class="mini-room-pill" onclick="openPersonalRoom()" style="padding:9px 11px;bottom:108px;right:10px;"><span style="font-size:16px;">🎙️</span></div>`;
 
   root.innerHTML = body + miniPill + `<div class="nav"><div class="nav-i ${tab==='room'?'act':''}" onclick="setTab('room')"><span style="font-size:18px;">🎙️</span><br>Room</div><div class="nav-i ${tab==='moment'?'act':''}" onclick="setTab('moment')"><span style="font-size:18px;">🪐</span><br>Moment</div><div class="nav-i ${tab==='message'?'act':''}" onclick="setTab('message')"><span style="font-size:18px;">🔔</span><br>Message</div><div class="nav-i ${tab==='me'?'act':''}" onclick="setTab('me')"><span style="font-size:18px;">👤</span><br>Me</div></div>`;
 }
