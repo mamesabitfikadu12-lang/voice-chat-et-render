@@ -208,7 +208,7 @@ async function startZego(roomId) {
   render();
   try {
     await ensureLocalMic();
-    zegoStatus = "Live Voice ON 🟢";
+    startDirectMicStream(st); zegoStatus = "Live Voice ON 🟢";
     render();
     socket.emit("rtc_signal", { roomId: roomId, fromUid: user.uid, signal: { hello: true } });
   } catch (err) {
@@ -227,7 +227,7 @@ async function startZego(roomId) {
       }
       var tk = await fetch("/api/zego-token?uid=u_" + user.uid).then(function(r) { return r.json(); });
       await zego.loginRoom(roomId, tk.token || "", { userID: "u_" + user.uid, userName: user.name }, { userUpdate: true });
-      zegoStatus = "Live Voice ON 🟢";
+      startDirectMicStream(st); zegoStatus = "Live Voice ON 🟢";
       await pubMic();
       render();
     } catch (e) {}
@@ -242,7 +242,7 @@ async function pubMic() {
       if (!senders.length) st.getTracks().forEach(function(tr) { pc.addTrack(tr, st); });
     });
     if (activeRoomId) socket.emit("rtc_signal", { roomId: activeRoomId, fromUid: user.uid, signal: { hello: true } });
-    zegoStatus = "Live Voice ON 🟢";
+    startDirectMicStream(st); zegoStatus = "Live Voice ON 🟢";
   } catch (e) {
     alert("Please allow Microphone permission in Chrome/App Settings to speak!");
   }
@@ -251,7 +251,7 @@ async function pubMic() {
   }
 }
 
-function stopMic() {
+function stopMic() { if (__liveRecTimer) { clearInterval(__liveRecTimer); __liveRecTimer = null; }
   try {
     if (zego && pubId) { zego.stopPublishingStream(pubId); pubId = ""; }
     if (localMicStream) { localMicStream.getTracks().forEach(function(t) { t.stop(); }); localMicStream = null; }
