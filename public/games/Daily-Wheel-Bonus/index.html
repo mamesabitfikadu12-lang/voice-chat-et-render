@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Daily Wheel Bonus</title>
+<style>
+  body { margin:0; background:radial-gradient(circle,#311042,#0f172a); color:#fff; font-family:sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; overflow:hidden; }
+  .bal { background:rgba(0,0,0,0.45); border:1.5px solid #fde047; padding:6px 16px; border-radius:99px; font-weight:900; color:#fde047; margin-bottom:14px; font-size:15px; }
+  .wheel-wrap { position:relative; width:270px; height:270px; }
+  .ptr { position:absolute; top:-14px; left:50%; transform:translateX(-50%); font-size:28px; z-index:10; filter:drop-shadow(0 3px 4px #000); }
+  canvas { width:270px; height:270px; border-radius:50%; border:6px solid #fde047; box-shadow:0 0 28px rgba(245,158,11,0.6); transition:transform 4s cubic-bezier(0.17,0.67,0.12,0.99); }
+  .spin-btn { margin-top:18px; background:linear-gradient(135deg,#ff6b00,#f59e0b); color:#fff; border:2px solid #fde047; border-radius:99px; padding:12px 36px; font-size:16px; font-weight:900; cursor:pointer; box-shadow:0 6px 20px rgba(255,107,0,0.5); }
+  .msg { margin-top:10px; font-size:14px; font-weight:800; color:#4ade80; min-height:20px; }
+</style>
+</head>
+<body>
+<div class="bal">BALANCE $<span id="b">1000.00</span></div>
+<div class="wheel-wrap"><div class="ptr">🔻</div><canvas id="w" width="300" height="300"></canvas></div>
+<button class="spin-btn" id="sb" onclick="spinWheel()">🎡 SPIN DAILY WHEEL ($10)</button>
+<div class="msg" id="m">Spin to win up to 10x Multiplier!</div>
+<script>
+const slices = [
+  { label: "2x WIN", mult: 2, color: "#ff6b00" },
+  { label: "0x", mult: 0, color: "#334155" },
+  { label: "5x WIN", mult: 5, color: "#10b981" },
+  { label: "0.5x", mult: 0.5, color: "#6366f1" },
+  { label: "10x JACKPOT", mult: 10, color: "#eab308" },
+  { label: "0x", mult: 0, color: "#1e293b" },
+  { label: "3x WIN", mult: 3, color: "#ec4899" },
+  { label: "1.5x", mult: 1.5, color: "#0284c7" }
+];
+const cv = document.getElementById("w"), ctx = cv.getContext("2d");
+const arc = (2 * Math.PI) / slices.length;
+slices.forEach((s, i) => {
+  ctx.beginPath(); ctx.fillStyle = s.color; ctx.moveTo(150,150);
+  ctx.arc(150,150,150, i*arc, (i+1)*arc); ctx.fill();
+  ctx.save(); ctx.translate(150,150); ctx.rotate(i*arc + arc/2);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 15px sans-serif"; ctx.textAlign = "right";
+  ctx.fillText(s.label, 132, 6); ctx.restore();
+});
+let bal = 1000.00, deg = 0, busy = false;
+function spinWheel() {
+  if (busy || bal < 10) return;
+  busy = true; bal -= 10;
+  document.getElementById("b").innerText = bal.toFixed(2);
+  document.getElementById("m").innerText = "Spinning...";
+  const idx = Math.floor(Math.random() * slices.length);
+  const sliceDeg = 360 / slices.length;
+  const target = 360 * 6 + (270 - (idx * sliceDeg + sliceDeg / 2));
+  deg += target;
+  cv.style.transform = `rotate(${deg}deg)`;
+  setTimeout(() => {
+    const win = 10 * slices[idx].mult;
+    bal += win;
+    document.getElementById("b").innerText = bal.toFixed(2);
+    document.getElementById("m").innerText = win > 0 ? `🎉 ${slices[idx].label}! +$${win.toFixed(2)}` : "Try again!";
+    busy = false;
+  }, 4100);
+}
+</script>
+</body>
+</html>
