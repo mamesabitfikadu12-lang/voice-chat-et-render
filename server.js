@@ -582,7 +582,7 @@ io.on("connection", (socket) => {
 
   
   socket.on("voice_pcm", ({ roomId, fromUid, pcm }) => {
-    if (roomId && pcm) socket.to(roomId).emit("voice_pcm", { fromUid, pcm });
+    if (roomId && pcm) socket.to(roomId).emit("voice_pcm", { fromUid, fromSocket: socket.id, pcm });
   });
 
   socket.on("room_chat", ({ roomId, name, text }) => {
