@@ -53,7 +53,12 @@
 <script>
 (function(){
   var s = document.createElement("script");
-  s.src = "https:" + "unpkg.com";
+  s.src = "https://jsdelivr.net";
+  s.onerror = function() {
+    var b = document.createElement("script");
+    b.src = "https://unpkg.com";
+    document.head.appendChild(b);
+  };
   document.head.appendChild(s);
 })();
 
@@ -144,31 +149,120 @@ socket.on("room_gift_anim", function(g) {
   setTimeout(function() { stage.innerHTML = ""; }, 3600);
 });
 
-async function startZego(roomId) {
-  if (!window.ZegoExpressEngine) { zegoStatus = "Loading SDK..."; return; }
+var rtcPeers = {}, localMicStream = null;
+
+async function ensureLocalMic() {
+  if (localMicStream && localMicStream.getAudioTracks().length > 0) return localMicStream;
+  localMicStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
+  localMicStream.getAudioTracks().forEach(function(t) { t.enabled = !muted; });
+  return localMicStream;
+}
+
+function createRtcPeer(peerSocketId, roomId, isInitiator) {
+  if (rtcPeers[peerSocketId]) return rtcPeers[peerSocketId];
+  var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:google.com" }, { urls: "stun:google.com" }] });
+  rtcPeers[peerSocketId] = pc;
+  if (localMicStream) {
+    localMicStream.getTracks().forEach(function(tr) { pc.addTrack(tr, localMicStream); });
+  }
+  pc.onicecandidate = function(ev) {
+    if (ev.candidate) socket.emit("rtc_signal", { roomId: roomId, toSocket: peerSocketId, fromUid: user.uid, signal: { candidate: ev.candidate } });
+  };
+  pc.ontrack = function(ev) {
+    var aid = "aud_" + peerSocketId;
+    var a = document.getElementById(aid);
+    if (!a) { a = document.createElement("audio"); a.id = aid; a.autoplay = true; a.playsInline = true; document.body.appendChild(a); }
+    a.srcObject = ev.streams[0];
+    a.play().catch(function(){});
+  };
+  if (isInitiator) {
+    pc.createOffer().then(function(off) { return pc.setLocalDescription(off); }).then(function() {
+      socket.emit("rtc_signal", { roomId: roomId, toSocket: peerSocketId, fromUid: user.uid, signal: { sdp: pc.localDescription } });
+    }).catch(function(){});
+  }
+  return pc;
+}
+
+socket.on("rtc_signal", async function(data) {
+  if (!activeRoomId || !data || !data.fromSocket) return;
   try {
-    zegoStatus = "Connecting Voice...";
-    if (!zego) {
-      var wssUrl = "wss://webliveroom617639146-api." + "coolzcloud.com";
-      zego = new window.ZegoExpressEngine(617639146, wssUrl);
-      zego.on("roomStreamUpdate", function(rId, type, list) {
-        if (type === "ADD") list.forEach(function(s) {
-          zego.startPlayingStream(s.streamID).then(function(st) { var a = document.createElement("audio"); a.autoplay = true; a.playsInline = true; a.srcObject = st; document.body.appendChild(a); }).catch(function() {});
-        });
-      });
+    await ensureLocalMic().catch(function(){});
+    var sig = data.signal || {};
+    if (sig.hello) {
+      createRtcPeer(data.fromSocket, activeRoomId, true);
+      return;
     }
-    var tk = await fetch("/api/zego-token?uid=u_" + user.uid).then(function(r) { return r.json(); });
-    await zego.loginRoom(roomId, tk.token || "", { userID: "u_" + user.uid, userName: user.name }, { userUpdate: true });
-    zegoStatus = "Live Voice ON"; await pubMic(); render();
-  } catch (e) { zegoStatus = "Mic Ready"; }
+    var pc = createRtcPeer(data.fromSocket, activeRoomId, false);
+    if (sig.sdp) {
+      await pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
+      if (sig.sdp.type === "offer") {
+        var ans = await pc.createAnswer();
+        await pc.setLocalDescription(ans);
+        socket.emit("rtc_signal", { roomId: activeRoomId, toSocket: data.fromSocket, fromUid: user.uid, signal: { sdp: pc.localDescription } });
+      }
+    } else if (sig.candidate) {
+      await pc.addIceCandidate(new RTCIceCandidate(sig.candidate));
+    }
+  } catch (e) {}
+});
+
+async function startZego(roomId) {
+  zegoStatus = "Connecting Mic...";
+  render();
+  try {
+    await ensureLocalMic();
+    zegoStatus = "Live Voice ON 🟢";
+    render();
+    socket.emit("rtc_signal", { roomId: roomId, fromUid: user.uid, signal: { hello: true } });
+  } catch (err) {
+    zegoStatus = "Tap Mic 🎙️";
+    render();
+  }
+  if (window.ZegoExpressEngine) {
+    try {
+      if (!zego) {
+        zego = new window.ZegoExpressEngine(617639146, "wss://coolzcloud.com");
+        zego.on("roomStreamUpdate", function(rId, type, list) {
+          if (type === "ADD") list.forEach(function(s) {
+            zego.startPlayingStream(s.streamID).then(function(st) { var a = document.createElement("audio"); a.autoplay = true; a.playsInline = true; a.srcObject = st; document.body.appendChild(a); }).catch(function() {});
+          });
+        });
+      }
+      var tk = await fetch("/api/zego-token?uid=u_" + user.uid).then(function(r) { return r.json(); });
+      await zego.loginRoom(roomId, tk.token || "", { userID: "u_" + user.uid, userName: user.name }, { userUpdate: true });
+      zegoStatus = "Live Voice ON 🟢";
+      await pubMic();
+      render();
+    } catch (e) {}
+  }
 }
+
 async function pubMic() {
-  if (!zego) return;
-  try { zegoStream = await zego.createStream({ camera: { audio: true, video: false } }); pubId = "st_" + user.uid + "_" + Date.now(); zego.startPublishingStream(pubId, zegoStream); zego.muteMicrophone(muted); } catch (e) {}
+  try {
+    var st = await ensureLocalMic();
+    Object.values(rtcPeers).forEach(function(pc) {
+      var senders = pc.getSenders();
+      if (!senders.length) st.getTracks().forEach(function(tr) { pc.addTrack(tr, st); });
+    });
+    if (activeRoomId) socket.emit("rtc_signal", { roomId: activeRoomId, fromUid: user.uid, signal: { hello: true } });
+    zegoStatus = "Live Voice ON 🟢";
+  } catch (e) {
+    alert("Please allow Microphone permission in Chrome/App Settings to speak!");
+  }
+  if (zego && localMicStream) {
+    try { pubId = "st_" + user.uid + "_" + Date.now(); zego.startPublishingStream(pubId, localMicStream); zego.muteMicrophone(muted); } catch (e) {}
+  }
 }
+
 function stopMic() {
-  try { if (zego && pubId) { zego.stopPublishingStream(pubId); pubId = ""; } if (zegoStream) { zegoStream.getTracks().forEach(function(t) { t.stop(); }); zegoStream = null; } } catch (e) {}
+  try {
+    if (zego && pubId) { zego.stopPublishingStream(pubId); pubId = ""; }
+    if (localMicStream) { localMicStream.getTracks().forEach(function(t) { t.stop(); }); localMicStream = null; }
+    Object.values(rtcPeers).forEach(function(pc) { try { pc.close(); } catch(e){} });
+    rtcPeers = {};
+  } catch (e) {}
 }
+
 function closeModal() { document.getElementById("modal-root").innerHTML = ""; checkedTargetName = ""; }
 function goBack() { if (document.getElementById("modal-root").innerHTML !== "") { closeModal(); return; } if (activeRoomId && !isRoomMinimized) { minimizeRoom(); return; } if (navHistory.length > 1) { navHistory.pop(); tab = navHistory[navHistory.length - 1]; render(); } }
 function openModal(title, html) {
@@ -901,7 +995,7 @@ function minimizeRoom() { isRoomMinimized = true; render(); }
 function restoreRoom() { isRoomMinimized = false; render(); }
 function exitRoom() { stopMic(); if (activeRoomId) socket.emit("take_seat", { roomId: activeRoomId, seatNum: 0, user: user }); activeRoomId = null; isRoomMinimized = false; roomState = null; mySeat = 0; render(); }
 function tapSeat(num) { if (mySeat === num) { mySeat = 0; stopMic(); } else { mySeat = num; pubMic(); } socket.emit("take_seat", { roomId: activeRoomId, seatNum: mySeat, user: user }); }
-function toggleMute() { muted = !muted; if (zego) zego.muteMicrophone(muted); if (zegoStream) zegoStream.getAudioTracks().forEach(function(t) { t.enabled = !muted; }); render(); }
+function toggleMute() { muted = !muted; if (zego) zego.muteMicrophone(muted); if (localMicStream) localMicStream.getAudioTracks().forEach(function(t) { t.enabled = !muted; }); if (!muted && !localMicStream) pubMic(); render(); }
 function sendChat() { var inp = document.getElementById("c-inp"); var text = (inp.value || "").trim(); if (!text) return; inp.value = ""; socket.emit("room_chat", { roomId: activeRoomId, name: user.name, text: text }); }
 function setTab(t) { tab = t; navHistory.push(t); render(); }
 function sendDm() { var toUid = (document.getElementById("dm-to").value || "").trim(); var text = (document.getElementById("dm-txt").value || "").trim(); fetch("/api/dm/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fromUid: user.uid, fromName: user.name, toUid: toUid, text: text }) }).then(r=>r.json()).then(d=>{ if (d.ok) document.getElementById("dm-txt").value = ""; else alert(d.msg); }); }

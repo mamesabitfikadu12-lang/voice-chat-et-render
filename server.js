@@ -561,6 +561,12 @@ io.on("connection", (socket) => {
     io.to(roomId).emit("room_state", r);
   });
 
+  
+  socket.on("rtc_signal", ({ roomId, toSocket, fromUid, signal }) => {
+    if (toSocket) io.to(toSocket).emit("rtc_signal", { fromSocket: socket.id, fromUid, signal });
+    else socket.to(roomId).emit("rtc_signal", { fromSocket: socket.id, fromUid, signal });
+  });
+
   socket.on("room_chat", ({ roomId, name, text }) => {
     io.to(roomId).emit("room_msg", { name, text, type: "chat" });
   });
