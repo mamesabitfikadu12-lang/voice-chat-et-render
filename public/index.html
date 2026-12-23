@@ -254,19 +254,156 @@ function submitSellerTransfer() { var toUid = (document.getElementById("cs-to").
 function submitSellerRecharge() { var minReq = sellerPayCur === "USDT" ? 10 : 180; if (sellerCustomCost < minReq) { alert(`Minimum is ${minReq} ${sellerPayCur}`); return; } var txRef = (document.getElementById("cs-tx").value || "").trim(); fetch("/api/recharge/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, name: user.name, method: `Coin Seller (${sellerPayCur})`, coins: sellerCustomCoins, txRef: txRef }) }).then(function(r) { return r.json(); }).then(function(d) { if (d.ok) { alert(d.msg); closeModal(); } else alert(d.msg); }); }
 function submitSellerExchange() { var pts = Number(document.getElementById("cs-ex-pts").value || 0); fetch("/api/points/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, mode: "exchange", points: pts }) }).then(function(r) { return r.json(); }).then(function(d) { if (d.ok) { user = d.user; alert(d.msg); closeModal(); render(); } else alert(d.msg); }); }
 
-function openRecharge() {
-  openModal("Recharge", `<div style="display:flex;gap:6px;"><input id="rc-uid" class="inp" style="margin:0;" value="${user.uid}" placeholder="User ID"><button onclick="checkTargetUser('rc-uid','rc-usr-chk')" class="btn-sub" style="flex-shrink:0;">Confirm</button></div>
-    <div id="rc-usr-chk" style="font-size:11.5px;margin:4px 0 8px;color:#ff6b00;font-weight:800;">Account: ${user.name}</div>
-    <div class="acc-box"><b>Official Agency Recharge</b><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;"><div><b>Mosabit Official Agency</b><div style="font-size:10.5px;color:#64748b;">ID: 1005167 • 100,000 Coins / 10 USDT</div></div><a href="https://wa.me" target="_blank" class="btn" style="padding:5px 10px;font-size:11px;text-decoration:none;">Buy</a></div></div>
-    <div class="acc-box"><div><b>1. ShegerPay Auto Gateway:</b> <a href="https://shegerpay.com" target="_blank" style="color:#ff6b00;font-weight:900;">Open ShegerPay.com -&gt;</a></div>
-      <div style="margin-top:5px;"><b>2. CBE Bank (MOHAMMEDSABIT):</b> <span class="code-pill">1000273060937</span></div>
-      <div style="margin-top:5px;"><b>3. Telebirr (MOHAMMEDSABIT):</b> <span class="code-pill">+251919108311</span></div>
-      <div style="margin-top:5px;word-break:break-all;"><b>4. Binance USDT (TRC20/BEP20):</b> <span class="code-pill">TYdr3JdbDzhxjfsGeU3yazNAmTbKHBuNcE</span></div></div>
-    <select id="rc-pkg" class="inp"><option value="10000">10,000 Coins (180 ETB / 1 USDT)</option><option value="100000">100,000 Coins (1,800 ETB / 10 USDT)</option><option value="500000">500,000 Coins (9,000 ETB / 50 USDT)</option></select>
-    <select id="rc-method" class="inp"><option value="ShegerPay Auto">ShegerPay.com</option><option value="Telebirr (+251919108311)">Telebirr (+251919108311)</option><option value="CBE Bank (1000273060937)">CBE Bank (1000273060937)</option><option value="Binance USDT TRC20">Binance USDT (TRC20)</option></select>
-    <input id="rc-ref" class="inp" placeholder="Enter Transaction ID / Receipt Reference"><button onclick="submitRecharge()" class="btn" style="width:100%;">Recharge Now</button>`);
+var rcRegion = "ETB", rcSelCoins = 100000, rcSelPrice = "1,800 ETB", rcPayTab = "sheger";
+function selectRcPkg(c, p) {
+  rcSelCoins = c;
+  rcSelPrice = p;
+  openRecharge();
 }
-function submitRecharge() { var targetUid = (document.getElementById("rc-uid").value || user.uid).trim(); var coins = Number(document.getElementById("rc-pkg").value || 0); var method = document.getElementById("rc-method").value; var txRef = (document.getElementById("rc-ref").value || "").trim(); fetch("/api/recharge/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: targetUid, name: user.name, method: method, coins: coins, txRef: txRef }) }).then(function(r) { return r.json(); }).then(function(d) { if (d.ok) { alert(d.msg); closeModal(); } else alert(d.msg); }); }
+function openRecharge() {
+  var etbPkgs = [
+    { c: 10000, p: "180 ETB" },
+    { c: 50000, p: "900 ETB" },
+    { c: 100000, p: "1,800 ETB" },
+    { c: 500000, p: "9,000 ETB" },
+    { c: 1000000, p: "18,000 ETB" },
+    { c: 5000000, p: "90,000 ETB" }
+  ];
+  var usdPkgs = [
+    { c: 10000, p: "$1 USD / USDT" },
+    { c: 50000, p: "$5 USD / USDT" },
+    { c: 100000, p: "$10 USD / USDT" },
+    { c: 500000, p: "$50 USD / USDT" },
+    { c: 1000000, p: "$100 USD / USDT" },
+    { c: 5000000, p: "$500 USD / USDT" }
+  ];
+  var list = rcRegion === "USD" ? usdPkgs : etbPkgs;
+  var pkgHtml = list.map(function(x) {
+    var act = (rcSelCoins === x.c && rcSelPrice === x.p);
+    return `<div onclick="selectRcPkg(${x.c},'${x.p}')" class="pkg-box" style="border-color:${act?'#ff6b00':'#e2e8f0'};background:${act?'#fff7ed':'#f8fafc'};">
+      <b style="color:#ff6b00;font-size:14px;">🪙 ${x.c.toLocaleString()}</b>
+      <div style="font-size:11px;color:#475569;font-weight:800;margin-top:2px;">${x.p}</div>
+    </div>`;
+  }).join("");
+
+  var usdVal = Math.max(1, Math.round(rcSelCoins / 10000));
+  var etbConv = usdVal * 180;
+
+  var methodBody = "";
+  if (rcPayTab === "sheger") {
+    methodBody = `<div class="acc-box" style="background:#fff7ed;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b>💳 ShegerPay International Visa / Mastercard</b>
+        <a href="https://shegerpay.com" target="_blank" style="color:#ff6b00;font-size:11px;font-weight:900;">ShegerPay.com &gt;</a>
+      </div>
+      <div style="font-size:11px;color:#c2410c;margin:4px 0 8px;">Auto-Conversion: <b>$${usdVal} USD = ${etbConv.toLocaleString()} ETB</b> (🪙 ${rcSelCoins.toLocaleString()} Coins)</div>
+      <input id="shg-holder" class="inp" placeholder="Cardholder Full Name (Visa / Mastercard)">
+      <input id="shg-num" class="inp" maxlength="19" placeholder="Card Number (4xxx xxxx xxxx xxxx)">
+      <div style="display:flex;gap:6px;">
+        <input id="shg-exp" class="inp" placeholder="MM/YY">
+        <input id="shg-cvv" type="password" maxlength="4" class="inp" placeholder="CVV">
+      </div>
+      <button onclick="submitShegerVisa(${usdVal},${rcSelCoins})" class="btn" style="width:100%;">Pay $${usdVal} USD (${etbConv.toLocaleString()} ETB) via ShegerPay</button>
+    </div>`;
+  } else if (rcPayTab === "banks") {
+    methodBody = `<div class="acc-box">
+      <div style="margin-bottom:5px;"><b>1. CBE Bank:</b> <span class="code-pill">1000273060937</span></div>
+      <div style="margin-bottom:5px;"><b>2. Awash Bank:</b> <span class="code-pill">014251157710000</span></div>
+      <div style="margin-bottom:5px;"><b>3. Dashen Bank:</b> <span class="code-pill">2952945930711</span></div>
+      <div style="margin-bottom:5px;"><b>4. Siinqee Bank:</b> <span class="code-pill">1080150011919</span></div>
+      <div style="margin-bottom:5px;"><b>5. Telebirr:</b> <span class="code-pill">+251919108311</span></div>
+      <div style="word-break:break-all;"><b>6. Binance USDT (TRC20):</b> <span class="code-pill">TYdr3JdbDzhxjfsGeU3yazNAmTbKHBuNcE</span></div>
+    </div>
+    <select id="rc-method" class="inp">
+      <option value="CBE Bank (1000273060937)">CBE Bank (1000273060937)</option>
+      <option value="Awash Bank (014251157710000)">Awash Bank (014251157710000)</option>
+      <option value="Dashen Bank (2952945930711)">Dashen Bank (2952945930711)</option>
+      <option value="Siinqee Bank (1080150011919)">Siinqee Bank (1080150011919)</option>
+      <option value="Telebirr (+251919108311)">Telebirr (+251919108311)</option>
+      <option value="Binance USDT TRC20">Binance USDT (TRC20)</option>
+    </select>
+    <input id="rc-ref" class="inp" placeholder="Enter Bank / Telebirr / USDT Transaction ID">
+    <button onclick="submitRecharge()" class="btn" style="width:100%;">Confirm Recharge (${rcSelCoins.toLocaleString()} Coins)</button>`;
+  } else {
+    methodBody = `<div class="acc-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><b>Mosabit Official Agency</b><div style="font-size:11px;color:#64748b;">ID: 1005167 • Fast Direct Coin Top-Up</div></div>
+        <span onclick="openAgencyAdminContact()" style="color:#ff6b00;font-weight:900;font-size:12px;cursor:pointer;">More &gt;</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <a href="https://wa.me{encodeURIComponent('Hello Admin! I want to buy ' + rcSelCoins.toLocaleString() + ' Coins for User ID: ' + user.uid)}" target="_blank" class="btn" style="flex:1;text-align:center;text-decoration:none;font-size:12px;">WhatsApp Admin</a>
+        <a href="https://t.me" target="_blank" class="btn-sub" style="flex:1;text-align:center;text-decoration:none;font-size:12px;">Telegram Admin</a>
+      </div>
+    </div>`;
+  }
+
+  openModal("Recharge Coins",
+    `<div style="display:flex;gap:6px;margin-bottom:8px;">
+      <input id="rc-uid" class="inp" style="margin:0;" value="${user.uid}" placeholder="User ID">
+      <button onclick="checkTargetUser('rc-uid','rc-usr-chk')" class="btn-sub" style="flex-shrink:0;">Confirm</button>
+    </div>
+    <div id="rc-usr-chk" style="font-size:11.5px;margin-bottom:8px;color:#ff6b00;font-weight:800;">Account: ${user.name}</div>
+    <div style="display:flex;gap:6px;margin-bottom:8px;">
+      <button onclick="rcRegion='ETB';selectRcPkg(100000,'1,800 ETB')" class="${rcRegion==='ETB'?'btn':'btn-sub'}" style="flex:1;padding:6px;">🇪🇹 Ethiopia (ETB)</button>
+      <button onclick="rcRegion='USD';selectRcPkg(100000,'$10 USD / USDT')" class="${rcRegion==='USD'?'btn':'btn-sub'}" style="flex:1;padding:6px;">🌍 International (USD/USDT)</button>
+    </div>
+    <div class="pkg-grid">${pkgHtml}</div>
+    <div class="tab-row">
+      <div class="tab-btn ${rcPayTab==='sheger'?'act':''}" onclick="rcPayTab='sheger';openRecharge()">Visa / ShegerPay</div>
+      <div class="tab-btn ${rcPayTab==='banks'?'act':''}" onclick="rcPayTab='banks';openRecharge()">Banks &amp; USDT</div>
+      <div class="tab-btn ${rcPayTab==='agency'?'act':''}" onclick="rcPayTab='agency';openRecharge()">Official Agency</div>
+    </div>${methodBody}`
+  );
+}
+
+function openAgencyAdminContact() {
+  openModal("Contact Admin — Official Agency",
+    `<div class="acc-box">
+      <b>Mosabit Official Coin &amp; Agency Desk</b>
+      <div style="font-size:11.5px;color:#475569;margin-top:4px;">Contact Admin directly on Telegram or WhatsApp for bulk Coins, Agency setup, or Payment verification:</div>
+    </div>
+    <div class="acc-box" style="display:flex;justify-content:space-between;align-items:center;">
+      <div><b>📱 WhatsApp Official</b><div style="font-size:11.5px;color:#64748b;">+251919108311</div></div>
+      <a href="https://wa.me" target="_blank" class="btn" style="text-decoration:none;padding:6px 12px;font-size:11.5px;">Chat WhatsApp</a>
+    </div>
+    <div class="acc-box" style="display:flex;justify-content:space-between;align-items:center;">
+      <div><b>✈️ Telegram Official</b><div style="font-size:11.5px;color:#64748b;">@0919108311 (+251919108311)</div></div>
+      <a href="https://t.me" target="_blank" class="btn" style="text-decoration:none;padding:6px 12px;font-size:11.5px;">Chat Telegram</a>
+    </div>`
+  );
+}
+
+function submitShegerVisa(usdAmt, coinsAmt) {
+  var holder = (document.getElementById("shg-holder").value || "").trim();
+  var num = (document.getElementById("shg-num").value || "").replace(/\s+/g, "");
+  var exp = (document.getElementById("shg-exp").value || "").trim();
+  var cvv = (document.getElementById("shg-cvv").value || "").trim();
+  if (!holder || num.length < 12 || !exp || cvv.length < 3) {
+    alert("Please complete all Visa / Mastercard fields (Name, Card Number, Expiry, CVV).");
+    return;
+  }
+  var targetUid = (document.getElementById("rc-uid") ? document.getElementById("rc-uid").value.trim() : user.uid) || user.uid;
+  fetch("/api/shegerpay/checkout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uid: targetUid, name: user.name, amountUsd: usdAmt, coins: coinsAmt, cardHolder: holder, cardLast4: num.slice(-4) })
+  }).then(r=>r.json()).then(d=>{
+    if (d.ok) {
+      if (d.user && d.user.uid === user.uid) user = d.user;
+      alert(d.msg);
+      closeModal();
+      render();
+    } else alert(d.msg || "Payment failed.");
+  });
+}
+
+function submitRecharge() {
+  var targetUid = (document.getElementById("rc-uid").value || user.uid).trim();
+  var method = document.getElementById("rc-method").value;
+  var txRef = (document.getElementById("rc-ref").value || "").trim();
+  fetch("/api/recharge/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: targetUid, name: user.name, method: method, coins: rcSelCoins, txRef: txRef }) })
+    .then(r=>r.json()).then(d=>{ if (d.ok) { alert(d.msg); closeModal(); } else alert(d.msg); });
+}
 
 function openAgency() {
   var totPts = Number(user.commissionVault || 0) + Number(user.points || 0);
@@ -653,7 +790,7 @@ function openBackpack() { var bag = user.bag || []; openModal("Backpack", bag.le
 function openVipClub() { openModal("VIP Club (30 Days)", `<div class="acc-box" style="display:flex;justify-content:space-between;align-items:center;"><div><b>👑 VIP 1 Baron (30d)</b><div style="font-size:11px;">10,000 Coins</div></div><button onclick="buyVip(1,10000)" class="btn">Get VIP</button></div><div class="acc-box" style="display:flex;justify-content:space-between;align-items:center;"><div><b>👑 VIP 5 Emperor (30d)</b><div style="font-size:11px;">250,000 Coins</div></div><button onclick="buyVip(5,250000)" class="btn">Get VIP</button></div>`); }
 function buyVip(level, cost) { fetch("/api/vip/buy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, level: level, cost: cost }) }).then(r=>r.json()).then(d=>{ if (d.ok) { user = d.user; alert(d.msg); closeModal(); render(); } else alert(d.msg); }); }
 function openAboutModal() { openModal("About Us — Voice Chat ET V4.7.0", `<div class="acc-box"><b>Privacy Policy:</b> We protect your personal account data and live voice privacy.</div><div class="acc-box"><b>User Service Terms:</b> Respect all members and follow community guidelines.</div><div class="acc-box"><b>Streaming Protocol:</b> Keep live audio clean and respectful.</div><div class="acc-box"><b>Child Safety Policy:</b> Strict 18+ policy; zero tolerance for child exploitation.</div><div class="acc-box"><b>User Recharge Agreement:</b> Virtual coins are digital entertainment items.</div>`); }
-function openSettingModal() { openModal("Settings", `<div class="acc-box"><b>Edit Nickname</b><div style="display:flex;gap:6px;margin-top:6px;"><input id="set-name" class="inp" style="margin:0;" value="${user.name}"><button onclick="var n=document.getElementById('set-name').value.trim();if(n){user.name=n;localStorage.setItem('vc_name',n);closeModal();render();}" class="btn">Save</button></div></div><div style="padding:10px;font-size:12px;">App Version: <b>V4.7.0 Cloud</b> • Audio Engine: <b>ZegoCloud HD</b></div><button onclick="logoutAccount()" class="btn" style="width:100%;margin-top:12px;background:#ef4444;">Log Out / Switch Account</button>`); }
+function openSettingModal() { openModal("Settings", `<div class="acc-box"><b>Edit Nickname</b><div style="display:flex;gap:6px;margin-top:6px;"><input id="set-name" class="inp" style="margin:0;" value="${user.name}"><button onclick="var n=document.getElementById('set-name').value.trim();if(n){user.name=n;localStorage.setItem('vc_name',n);closeModal();render();}" class="btn">Save</button></div></div><div style="padding:10px;font-size:12px;">App Version: <b>V4.7.0 Cloud</b> • Audio Engine: <b>ZegoCloud HD</b></div><button onclick="logoutAccount()" class="btn" style="width:100%;margin-top:12px;background:#ef4444;">Log Out / Switch Account</button><button onclick="deleteAccount()" class="btn-sub" style="width:100%;margin-top:8px;color:#ef4444;border-color:#fecaca;">Delete Account Permanently</button>`); }
 
 function openInvitationModal() {
   var invList = user.invitedUsers || [];
@@ -912,6 +1049,16 @@ function submitAuth(modeOverride) {
       alert(d.msg || "Authentication failed.");
     }
   });
+}
+
+
+function deleteAccount() {
+  if (!confirm("Are you sure you want to permanently delete your account and all data? This cannot be undone.")) return;
+  fetch("/api/user/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid }) })
+    .then(r=>r.json()).then(d=>{
+      if (d.ok) { alert(d.msg); logoutAccount(); }
+      else alert(d.msg || "Cannot delete account.");
+    });
 }
 
 function logoutAccount() {

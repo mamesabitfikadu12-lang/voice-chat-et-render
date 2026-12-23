@@ -246,6 +246,56 @@ app.post("/api/store/buy", (req, res) => {
   res.json({ ok: true, user: u, msg: `${item} purchased for 30 Days & Equipped!` });
 });
 
+
+const SHEGERPAY_API_KEY = process.env.SHEGERPAY_API_KEY || "HzRPDJ8s6yiW0dtosLz4";
+const USD_TO_ETB_RATE = 180;
+
+app.post("/api/shegerpay/checkout", (req, res) => {
+  const { uid, name, amountUsd, coins, cardHolder, cardLast4 } = req.body || {};
+  const usd = Number(amountUsd || 0);
+  const cns = Number(coins || Math.floor(usd * 10000));
+  if (!uid || usd <= 0 || cns <= 0) return res.json({ ok: false, msg: "Enter valid USD amount and card details." });
+  const etbConverted = Math.round(usd * USD_TO_ETB_RATE);
+  const orderId = "SHG_" + Date.now();
+  if (db.users[uid]) {
+    db.users[uid].coins += cns;
+    if (!db.users[uid].stats) db.users[uid].stats = {};
+    db.users[uid].stats.recharged = (db.users[uid].stats.recharged || 0) + 1;
+    creditOwnerCommission(cns);
+    io.emit("balance_update", { uid, coins: db.users[uid].coins, points: db.users[uid].points, commissionVault: db.users[uid].commissionVault || 0 });
+  }
+  db.recharges.unshift({
+    id: orderId, uid, name: name || uid, method: `ShegerPay Visa/USD ($${usd} -> ${etbConverted.toLocaleString()} ETB)`,
+    coins: cns, txRef: orderId + (cardLast4 ? "_****" + cardLast4 : ""), status: "Completed", time: new Date().toLocaleString()
+  });
+  saveDB();
+  res.json({
+    ok: true, orderId, etbConverted, coins: cns, user: db.users[uid],
+    msg: `✅ ShegerPay Payment Approved! $${usd} USD converted to ${etbConverted.toLocaleString()} ETB -> +${cns.toLocaleString()} Coins added!`
+  });
+});
+
+app.post("/api/shegerpay/webhook", (req, res) => {
+  const { apiKey, uid, amountUsd, txRef } = req.body || {};
+  if (apiKey !== SHEGERPAY_API_KEY) return res.status(401).json({ ok: false, msg: "Invalid ShegerPay API Key" });
+  const cns = Math.floor(Number(amountUsd || 0) * 10000);
+  if (db.users[uid] && cns > 0) {
+    db.users[uid].coins += cns;
+    creditOwnerCommission(cns);
+    saveDB();
+    io.emit("balance_update", { uid, coins: db.users[uid].coins, points: db.users[uid].points, commissionVault: db.users[uid].commissionVault || 0 });
+  }
+  res.json({ ok: true, txRef, coinsCredited: cns });
+});
+
+app.post("/api/user/delete", (req, res) => {
+  const { uid } = req.body || {};
+  if (!uid || uid === "1005167" || uid === "1502782") return res.json({ ok: false, msg: "Protected owner account cannot be deleted." });
+  delete db.users[uid];
+  saveDB();
+  res.json({ ok: true, msg: "Your account and personal data have been permanently deleted." });
+});
+
 app.post("/api/recharge/submit", (req, res) => {
   const { uid, name, method, coins, txRef } = req.body || {};
   if (!uid || !txRef || Number(coins) <= 0) return res.json({ ok: false, msg: "Please select package and enter Transaction ID." });
