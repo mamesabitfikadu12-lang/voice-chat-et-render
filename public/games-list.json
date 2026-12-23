@@ -1,13 +1,5 @@
 [
   {
-    "name": "Daily Wheel Bonus",
-    "url": "/games/Daily-Wheel-Bonus/index.html",
-    "img": "",
-    "emoji": "\ud83c\udfa1",
-    "bg": "linear-gradient(135deg,#ff6b00,#f59e0b)",
-    "badge": "NEW"
-  },
-  {
     "name": "Daily Lucky Wheel",
     "url": "/games/CASINO_BUNDLE/Money-Wheel/Main/index.html",
     "img": "/games/CASINO_BUNDLE/images/money_wheel.jpg",
