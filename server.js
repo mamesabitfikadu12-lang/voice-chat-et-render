@@ -122,6 +122,26 @@ app.post("/api/invite/claim", (req, res) => {
   res.json({ ok: true, user: u });
 });
 
+
+app.post("/api/user/profile", (req, res) => {
+  const { uid, name, avatar, familyName, familyLogo } = req.body || {};
+  const u = db.users[uid];
+  if (!u) return res.json({ ok: false });
+  if (name) u.name = name;
+  if (avatar !== undefined) u.avatar = avatar;
+  if (familyName !== undefined) u.familyName = familyName;
+  if (familyLogo !== undefined) u.familyLogo = familyLogo;
+  saveDB();
+  res.json({ ok: true, user: u });
+});
+
+app.get("/api/users/discover", (req, res) => {
+  const list = Object.values(db.users).map(u => ({
+    uid: u.uid, name: u.name, avatar: u.avatar || "", coins: u.coins || 0, vip: u.vip || 1
+  })).slice(0, 40);
+  res.json({ ok: true, users: list });
+});
+
 app.post("/api/user/sync", (req, res) => {
   const { uid, name } = req.body || {};
   if (!uid) return res.json({ ok: false });
@@ -419,7 +439,7 @@ io.on("connection", (socket) => {
       if (rec) {
         rec.points += hostShare;
         if (!rec.stats) rec.stats = {};
-        rec.stats.giftsRecv = (rec.stats.giftsRecv || 0) + 1;
+        rec.stats.giftsRecv = (rec.stats.giftsRecv || 0) + 1; if (cost >= 15000) rec.stats.luxGiftsRecv = (rec.stats.luxGiftsRecv || 0) + 1;
         io.emit("balance_update", { uid: rec.uid, coins: rec.coins, points: rec.points, commissionVault: rec.commissionVault || 0 });
       }
     }

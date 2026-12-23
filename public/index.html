@@ -293,28 +293,114 @@ function openTaskCenter(subTab) {
   subTab = subTab || "tasks";
   var tState = user.tasks || {};
   var st = user.stats || {};
+  var todayEarn = 0, weekEarn = 0;
+  Object.keys(tState).forEach(function(k) {
+    if (tState[k] && tState[k].claimed) { todayEarn += Number(tState[k].val || 0); weekEarn += Number(tState[k].val || 0); }
+  });
+  var now = new Date();
+  var remH = 23 - now.getHours(), remM = 59 - now.getMinutes(), remS = 59 - now.getSeconds();
+  var timerStr = (remH<10?"0":"")+remH+":"+(remM<10?"0":"")+remM+":"+(remS<10?"0":"")+remS+" (UTC+3)";
+
   var dailyTasks = [
-    { id: "t_room5", icon: "🎙️", title: "Stay in a Room for 5 Minutes", cur: st.roomMins || 0, req: 5, reward: 500, type: "coins", go: "closeModal();setTab('room')" },
-    { id: "t_flw5", icon: "👤", title: "Follow 5 Hosts", cur: (user.following||[]).length, req: 5, reward: 500, type: "coins", go: "openSocialModal('following')" },
-    { id: "t_rc1", icon: "💳", title: "Recharge Once", cur: st.recharged || 0, req: 1, reward: 100, type: "coins", go: "openRecharge()" },
-    { id: "t_gift100", icon: "🫖", title: "Send 100 Jabanaa Gifts", cur: st.giftsSent || 0, req: 100, reward: 10, type: "coins", go: "closeModal();setTab('room')" },
-    { id: "t_game1", icon: "🎡", title: "Play Money Wheel VIP", cur: st.gamesPlayed || 0, req: 1, reward: 300, type: "coins", go: "openGameCenter()" }
+    { id: "t_room5", icon: "🎙️", title: "Stay in a Live Room for 5 Minutes", cur: st.roomMins || 0, req: 5, reward: 500, label: "500 Coins", type: "coins", go: "closeModal();setTab('room')" },
+    { id: "t_flw5", icon: "👥", title: "Follow 5 Hosts", cur: (user.following||[]).length, req: 5, reward: 1000, label: "1,000 Coins + X7d Frame", type: "coins", go: "openSocialModal('discover')" },
+    { id: "t_store1", icon: "👑", title: "Buy 1 Avatar or VIP Asset in Store", cur: (user.bag||[]).length, req: 1, reward: 1500, label: "1,500 Coins", type: "coins", go: "openStore()" },
+    { id: "t_gift10", icon: "🫖", title: "Send 10 Small Gifts (Jabanaa / Lollipop)", cur: st.giftsSent || 0, req: 10, reward: 300, label: "300 Coins", type: "coins", go: "closeModal();setTab('room')" },
+    { id: "t_gift100", icon: "🐱", title: "Send 100 Gifts (Cat / Crown / Lucky)", cur: st.giftsSent || 0, req: 100, reward: 5000, label: "5,000 Coins", type: "coins", go: "closeModal();setTab('room')" },
+    { id: "t_lux1", icon: "🦁", title: "Send 1 Luxury Gift (Lion / Supercar / Titanic)", cur: st.luxGifts || 0, req: 1, reward: 10000, label: "10,000 Coins", type: "coins", go: "closeModal();setTab('room')" },
+    { id: "t_game1", icon: "🎡", title: "Play Daily Wheel Bonus or Astrodice 3D", cur: st.gamesPlayed || 0, req: 1, reward: 500, label: "500 Coins", type: "coins", go: "openGameCenter()" },
+    { id: "t_game5", icon: "🐔", title: "Play 5 Rounds in Chicken Road / Balloon Crash", cur: st.gamesPlayed || 0, req: 5, reward: 2500, label: "2,500 Coins", type: "coins", go: "openGameCenter()" },
+    { id: "t_pk1", icon: "⚔️", title: "Join 1 Live PK Battle", cur: st.pkCount || 0, req: 1, reward: 1000, label: "1,000 Coins", type: "coins", go: "closeModal();openPersonalRoom()" },
+    { id: "t_rc1", icon: "💳", title: "Recharge Once", cur: st.recharged || 0, req: 1, reward: 1000, label: "1,000 Coins", type: "coins", go: "openRecharge()" }
   ];
+
   var hostTasks = [
-    { id: "h_mic2h", icon: "🎙️", title: "On Mic for 2 Hours", cur: st.micMins || 0, req: 120, reward: 500, type: "points", go: "closeModal();openPersonalRoom()" },
-    { id: "h_party1h", icon: "👑", title: "Party Crowned for 1 Hour", cur: st.micMins || 0, req: 60, reward: 300, type: "points", go: "closeModal();openPersonalRoom()" },
-    { id: "h_jabanaa", icon: "🫖", title: "Receive Jabanaa Gift", cur: st.giftsRecv || 0, req: 1, reward: 10, type: "points", go: "closeModal();openPersonalRoom()" }
+    { id: "h_party1h", icon: "👑", title: "Join Party and Crowned for 1 hour", cur: st.micMins || 0, req: 60, reward: 300, label: "300 Points", type: "points", go: "closeModal();openPersonalRoom()" },
+    { id: "h_jabanaa", icon: "🫖", title: "Receive an Ethiopian Jabanaa Gift", cur: st.giftsRecv || 0, req: 1, reward: 20, label: "20 Points", type: "points", go: "closeModal();openPersonalRoom()" },
+    { id: "h_cat", icon: "🐱", title: "Receive 3 Cute Walking Cat Gifts", cur: st.giftsRecv || 0, req: 3, reward: 100, label: "100 Points", type: "points", go: "closeModal();openPersonalRoom()" },
+    { id: "h_lion", icon: "🦁", title: "Receive a Luxury Gift (Lion / Supercar)", cur: st.luxGiftsRecv || 0, req: 1, reward: 2000, label: "2,000 Points", type: "points", go: "closeModal();openPersonalRoom()" },
+    { id: "h_1m", icon: "💎", title: "1M Points Earnings Milestone", cur: user.points || 0, req: 1000000, reward: 20000, label: "20,000 Points", type: "points", go: "openPointsHub('cashout')" }
   ];
-  var list = subTab === "host" ? hostTasks : dailyTasks;
-  var rows = list.map(function(t) {
-    var claimed = tState[t.id] && tState[t.id].claimed;
-    var ready = t.cur >= t.req;
-    var btn = claimed ? `<button disabled style="background:#f1f5f9;color:#94a3b8;border:none;border-radius:99px;padding:5px 14px;font-weight:800;">Done</button>` : (ready ? `<button onclick="taskAct('${t.id}','claim',${t.reward},'${t.type}')" class="btn-teal" style="border-radius:99px;padding:5px 14px;">Claim</button>` : `<button onclick="${t.go}" class="btn-teal" style="border-radius:99px;padding:5px 16px;">Go</button>`);
-    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 6px;border-bottom:1px solid #f1f5f9;"><div><b>${t.icon} ${t.title}</b><div style="font-size:11px;color:#64748b;">(${Math.min(t.cur, t.req)}/${t.req}) • +${t.reward} ${t.type}</div></div>${btn}</div>`;
-  }).join("");
-  openModal("Task Center (24h Security)", `<div class="acc-box"><b>Strict Live Verification Active</b><div style="font-size:11px;color:#64748b;">Complete live task before Claim unlocks</div></div><div class="tab-row"><div class="tab-btn ${subTab==='tasks'?'act':''}" onclick="openTaskCenter('tasks')">Tasks</div><div class="tab-btn ${subTab==='host'?'act':''}" onclick="openTaskCenter('host')">Host Tasks</div></div>${rows}`);
+
+  var headerCard = `<div style="background:linear-gradient(135deg,#ff6b00,#f59e0b);color:#fff;padding:13px;border-radius:16px;margin-bottom:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;">
+      <span>🪙 Task Rewards</span><span>⏱️ ${timerStr}</span>
+    </div>
+    <div style="background:#fff;color:#0f172a;border-radius:12px;padding:10px;margin-top:8px;display:flex;justify-content:space-around;">
+      <div><div style="font-size:10.5px;color:#64748b;">Today's Task Earnings</div><b style="font-size:14px;color:#ff6b00;">🪙 ${todayEarn.toLocaleString()}</b></div>
+      <div style="width:1px;background:#e2e8f0;"></div>
+      <div><div style="font-size:10.5px;color:#64748b;">This Week's Earnings</div><b style="font-size:14px;color:#ff6b00;">🪙 ${weekEarn.toLocaleString()}</b></div>
+    </div>
+  </div>`;
+
+  var tabsHtml = `<div class="tab-row">
+    <div class="tab-btn ${subTab==='tasks'?'act':''}" onclick="openTaskCenter('tasks')">Tasks</div>
+    <div class="tab-btn ${subTab==='host'?'act':''}" onclick="openTaskCenter('host')">Host Tasks</div>
+    <div class="tab-btn ${subTab==='events'?'act':''}" onclick="openTaskCenter('events')">Events</div>
+  </div>`;
+
+  var bodyHtml = "";
+  if (subTab === "tasks") {
+    var c1 = (st.roomMins||0) >= 5, c2 = (user.following||[]).length >= 5, c3 = (st.giftsSent||0) >= 10;
+    var chests = `<div style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1px solid #fed7aa;border-radius:14px;padding:11px;margin-bottom:10px;">
+      <b style="color:#9a3412;font-size:13.5px;">Beginner Rewards</b>
+      <div style="font-size:11px;color:#78350f;margin-bottom:8px;">Complete live tasks to unlock treasure chests</div>
+      <div style="display:flex;justify-content:space-around;text-align:center;">
+        <div onclick="${c1 ? "taskAct('chest1','claim',500,'coins')" : "alert('Stay 5 mins in a Live Room first!')"}" style="cursor:pointer;"><span style="background:${c1?'#ff6b00':'#94a3b8'};color:#fff;font-size:9px;padding:2px 7px;border-radius:6px;font-weight:800;">${c1?'Claim':'Locked'}</span><div style="font-size:24px;">🎁</div></div>
+        <div onclick="${c2 ? "taskAct('chest2','claim',1000,'coins')" : "alert('Follow 5 Hosts first!')"}" style="cursor:pointer;"><span style="background:${c2?'#ff6b00':'#94a3b8'};color:#fff;font-size:9px;padding:2px 7px;border-radius:6px;font-weight:800;">${c2?'Claim':'Locked'}</span><div style="font-size:24px;">🎁</div></div>
+        <div onclick="${c3 ? "taskAct('chest3','claim',2500,'coins')" : "alert('Send 10 Gifts first!')"}" style="cursor:pointer;"><span style="background:${c3?'#ff6b00':'#94a3b8'};color:#fff;font-size:9px;padding:2px 7px;border-radius:6px;font-weight:800;">${c3?'Claim':'Locked'}</span><div style="font-size:24px;">🎁</div></div>
+      </div>
+    </div>`;
+
+    var rows = dailyTasks.map(function(t) {
+      var claimed = tState[t.id] && tState[t.id].claimed;
+      var ready = t.cur >= t.req;
+      var btn = claimed ? `<button disabled style="background:#f1f5f9;color:#94a3b8;border:none;border-radius:99px;padding:5px 14px;font-weight:800;">Done</button>` :
+        (ready ? `<button onclick="taskAct('${t.id}','claim',${t.reward},'${t.type}')" class="btn" style="border-radius:99px;padding:5px 14px;">Claim</button>` :
+        `<button onclick="${t.go}" class="btn" style="border-radius:99px;padding:5px 16px;">Go</button>`);
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid #f1f5f9;">
+        <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:24px;">${t.icon}</span>
+          <div><b style="font-size:12.5px;">${t.title}</b><div style="font-size:11px;color:#64748b;">(${Math.min(t.cur, t.req)}/${t.req})</div><div style="font-size:11px;color:#ea580c;font-weight:800;">🪙 ${t.label}</div></div>
+        </div>${btn}</div>`;
+    }).join("");
+    bodyHtml = chests + rows;
+  } else if (subTab === "host") {
+    var micCur = st.micMins || 0;
+    var c2h = tState["h_mic2h"] && tState["h_mic2h"].claimed;
+    var r2h = micCur >= 120;
+    var b2h = c2h ? `<button disabled style="background:#f1f5f9;color:#94a3b8;border:none;border-radius:99px;padding:5px 14px;font-weight:800;">Done</button>` :
+      (r2h ? `<button onclick="taskAct('h_mic2h','claim',500,'points')" class="btn" style="border-radius:99px;padding:5px 14px;">Claim</button>` :
+      `<button onclick="closeModal();openPersonalRoom()" class="btn" style="border-radius:99px;padding:5px 16px;">Go</button>`);
+    var hTop = `<div class="acc-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;"><div><b>🎙️ On mic for 2 hours</b><div style="font-size:11px;color:#64748b;">(${Math.min(micCur,120)}/120 mins) • 💎 500</div></div>${b2h}</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:8px;"><span>Gift Income (7d): <b>💎 ${Number(user.points).toLocaleString()}</b></span><span>Hourly: <b>💎 ${user.points>=24000?'600':'0'}/h</b></span></div>
+    </div><div style="font-weight:900;font-size:13px;margin:8px 0;color:#c2410c;">| Daily Host Tasks</div>`;
+    var hRows = hostTasks.map(function(t) {
+      var claimed = tState[t.id] && tState[t.id].claimed;
+      var ready = t.cur >= t.req;
+      var btn = claimed ? `<button disabled style="background:#f1f5f9;color:#94a3b8;border:none;border-radius:99px;padding:5px 14px;font-weight:800;">Done</button>` :
+        (ready ? `<button onclick="taskAct('${t.id}','claim',${t.reward},'${t.type}')" class="btn" style="border-radius:99px;padding:5px 14px;">Claim</button>` :
+        `<button onclick="${t.go}" class="btn" style="border-radius:99px;padding:5px 16px;">Go</button>`);
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid #f1f5f9;">
+        <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:24px;">${t.icon}</span>
+          <div><b style="font-size:12.5px;">${t.title}</b><div style="font-size:11px;color:#64748b;">(${Math.min(t.cur, t.req)}/${t.req})</div><div style="font-size:11px;color:#ea580c;font-weight:800;">💎 ${t.label}</div></div>
+        </div>${btn}</div>`;
+    }).join("");
+    bodyHtml = hTop + hRows;
+  } else {
+    var evC = tState["ev_vip_daily"] && tState["ev_vip_daily"].claimed;
+    var evR = (user.vip || 0) >= 2;
+    var evB = evC ? `<button disabled style="background:#e2e8f0;color:#64748b;border:none;border-radius:99px;padding:6px 14px;font-weight:800;">Done</button>` :
+      (evR ? `<button onclick="taskAct('ev_vip_daily','claim',5000,'coins')" class="btn" style="border-radius:99px;padding:6px 14px;">Claim</button>` :
+      `<button onclick="openVipClub()" class="btn" style="border-radius:99px;padding:6px 16px;">Go</button>`);
+    bodyHtml = `<div class="acc-box" style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:32px;">💎</span><div><b style="color:#9a3412;font-size:14px;">VIP Daily Rewards</b><div style="font-size:11px;color:#78350f;">Unlock with VIP 2+ (Current: VIP ${user.vip})</div><div style="font-size:12px;color:#ff6b00;font-weight:900;">🪙 185,000</div></div></div>${evB}</div>`;
+  }
+
+  openModal("Task Center", headerCard + tabsHtml + bodyHtml);
 }
-function taskAct(taskId, action, reward, type) { fetch("/api/task/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, taskId: taskId, action: action, reward: reward, type: type }) }).then(r=>r.json()).then(d=>{ if (d.ok) { user = d.user; if (d.msg) alert(d.msg); openTaskCenter(taskId.indexOf("h_") === 0 ? "host" : "tasks"); render(); } else if (d.msg) alert(d.msg); }); }
+function taskAct(taskId, action, reward, type) { fetch("/api/task/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, taskId: taskId, action: action, reward: reward, type: type }) }).then(r=>r.json()).then(d=>{ if (d.ok) { user = d.user; if (d.msg) alert(d.msg); openTaskCenter(taskId.indexOf("h_") === 0 ? "host" : (taskId.indexOf("ev_") === 0 ? "events" : "tasks")); render(); } else if (d.msg) alert(d.msg); }); }
+
 function openGiftPicker(cat) {
   if (cat) giftTab = cat;
   var catalog = {
@@ -587,20 +673,34 @@ function openInvitationModal() {
   } catch (e) {}
 })();
 
-function openSocialModal(sub) {
-  sub = sub || "following";
+async function openSocialModal(sub) {
+  sub = sub || "discover";
   var flwing = user.following || [];
   var flwers = user.followers || [];
   var mutual = flwing.filter(function(id) { return flwers.includes(id); });
-  var list = sub === "followers" ? flwers : (sub === "friends" ? mutual : flwing);
-  var rows = list.length ? list.map(function(id) {
-    var canBack = (sub === "followers" && !flwing.includes(id));
-    var btn = canBack ? `<button onclick="followUserById('${id}')" class="btn" style="padding:4px 10px;font-size:11px;">Follow Back</button>` : `<span style="font-size:11px;color:#ff6b00;font-weight:800;">${mutual.includes(id)?'🤝 Friend':'✓ Following'}</span>`;
-    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid #f1f5f9;"><span>User ID: <b>${id}</b></span>${btn}</div>`;
-  }).join("") : `<p style="color:#64748b;font-size:12px;">No users in ${sub} yet.</p>`;
+
+  var rows = "";
+  if (sub === "discover") {
+    var allU = [];
+    try { var r = await fetch("/api/users/discover"); var d = await r.json(); allU = d.users || []; } catch(e) {}
+    var others = allU.filter(u => u.uid !== user.uid);
+    rows = others.length ? others.map(u => {
+      var isF = flwing.includes(u.uid);
+      var btn = isF ? `<span style="font-size:11px;color:#ff6b00;font-weight:800;">✓ Following</span>` : `<button onclick="followUserById('${u.uid}')" class="btn" style="padding:5px 12px;font-size:11px;">+ Follow</button>`;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid #f1f5f9;"><div><b>${u.name}</b><div style="font-size:10.5px;color:#64748b;">ID: ${u.uid}</div></div>${btn}</div>`;
+    }).join("") : `<p style="color:#64748b;font-size:12px;">Share your Invite Link so friends join and appear here!</p>`;
+  } else {
+    var list = sub === "followers" ? flwers : (sub === "friends" ? mutual : flwing);
+    rows = list.length ? list.map(function(id) {
+      var canBack = (sub === "followers" && !flwing.includes(id));
+      var btn = canBack ? `<button onclick="followUserById('${id}')" class="btn" style="padding:4px 10px;font-size:11px;">Follow Back</button>` : `<span style="font-size:11px;color:#ff6b00;font-weight:800;">${mutual.includes(id)?'🤝 Friend':'✓ Following'}</span>`;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid #f1f5f9;"><span>User ID: <b>${id}</b></span>${btn}</div>`;
+    }).join("") : `<p style="color:#64748b;font-size:12px;">No users in ${sub} yet.</p>`;
+  }
 
   openModal("Social & Friends",
     `<div class="tab-row">
+      <div class="tab-btn ${sub==='discover'?'act':''}" onclick="openSocialModal('discover')">Discover</div>
       <div class="tab-btn ${sub==='following'?'act':''}" onclick="openSocialModal('following')">Following (${flwing.length})</div>
       <div class="tab-btn ${sub==='followers'?'act':''}" onclick="openSocialModal('followers')">Followed (${flwers.length})</div>
       <div class="tab-btn ${sub==='friends'?'act':''}" onclick="openSocialModal('friends')">Friends (${mutual.length})</div>
@@ -612,9 +712,9 @@ function openSocialModal(sub) {
   );
 }
 function followUserById(tid) {
-  if (!tid) return;
+  if (!tid || tid === user.uid) return;
   fetch("/api/social/follow", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, targetUid: tid }) })
-    .then(r=>r.json()).then(d=>{ if (d.ok) { user = d.user; alert("Followed User ID: " + tid); openSocialModal("following"); render(); } });
+    .then(r=>r.json()).then(d=>{ if (d.ok) { user = d.user; alert("Followed User ID: " + tid); openSocialModal("discover"); render(); } });
 }
 
 function shareCurrentRoom() { var link = window.location.origin + "/?room=" + (activeRoomId || "room_101"); if (navigator.share) navigator.share({ title: roomState ? roomState.name : "Voice Chat ET", url: link }).catch(function(){}); else { if (navigator.clipboard) navigator.clipboard.writeText(link); alert("Room link copied: " + link); } }
@@ -854,6 +954,86 @@ function sendSupportMsg() {
   });
 }
 
+
+var __profAvatarData = "", __famLogoData = "";
+function handleProfImg(inp, target) {
+  if (!inp.files || !inp.files[0]) return;
+  var r = new FileReader();
+  r.onload = function(e) {
+    if (target === "avatar") {
+      __profAvatarData = e.target.result;
+      var el = document.getElementById("pe-av-prev");
+      if (el) el.src = __profAvatarData;
+    } else {
+      __famLogoData = e.target.result;
+      var el2 = document.getElementById("pe-fam-prev");
+      if (el2) el2.src = __famLogoData;
+    }
+  };
+  r.readAsDataURL(inp.files[0]);
+}
+
+async function openProfileEditorModal() {
+  __profAvatarData = user.avatar || "";
+  __famLogoData = user.familyLogo || "";
+  var allAssets = [];
+  try { var r = await fetch("/assets-list.json"); allAssets = await r.json(); } catch(e) {}
+  var ownedNames = (user.bag || []).map(b => b.name || b);
+  var ownedAssets = allAssets.filter(a => ownedNames.includes(a.name));
+
+  var ownedHtml = ownedAssets.length ? ownedAssets.map(a =>
+    `<div onclick="__profAvatarData='${a.url}';document.getElementById('pe-av-prev').src='${a.url}';alert('Selected Avatar: ${a.name}')" style="text-align:center;cursor:pointer;border:1.5px solid #fed7aa;border-radius:10px;padding:4px;">
+      <img src="${a.url}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;">
+      <div style="font-size:9.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.name}</div>
+    </div>`
+  ).join("") : `<div style="grid-column:1/-1;font-size:11.5px;color:#64748b;">Buy avatars in <b>Store</b> to equip them here, or upload from your phone above!</div>`;
+
+  var avSrc = __profAvatarData || "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='80' height='80'><rect width='80' height='80' rx='40' fill='%23ff6b00'/><text x='40' y='48' font-size='28' font-weight='bold' fill='white' text-anchor='middle'>ET</text></svg>";
+  var famSrc = __famLogoData || avSrc;
+
+  openModal("Edit Profile & Family",
+    `<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+      <img id="pe-av-prev" src="${avSrc}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2.5px solid #ff6b00;">
+      <div style="flex:1;">
+        <label class="btn" style="display:inline-block;padding:7px 12px;font-size:11.5px;">📷 Upload Profile Photo<input type="file" accept="image/*" style="display:none;" onchange="handleProfImg(this,'avatar')"></label>
+        <div style="font-size:10.5px;color:#64748b;margin-top:4px;">ID: <b>${user.uid}</b></div>
+      </div>
+    </div>
+    <div style="font-size:11.5px;font-weight:800;margin-bottom:4px;">Nickname</div>
+    <input id="pe-name" class="inp" value="${user.name}">
+    <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px;margin-bottom:10px;">
+      <div style="font-size:12px;font-weight:900;color:#c2410c;margin-bottom:6px;">🛡️ Family Name &amp; Logo</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <img id="pe-fam-prev" src="${famSrc}" style="width:46px;height:46px;border-radius:12px;object-fit:cover;border:1.5px solid #f59e0b;">
+        <label class="btn-sub" style="padding:6px 10px;font-size:11px;cursor:pointer;">Upload Family Photo<input type="file" accept="image/*" style="display:none;" onchange="handleProfImg(this,'family')"></label>
+      </div>
+      <input id="pe-fam-name" class="inp" style="margin:0;background:#fff;" value="${user.familyName || 'Mame Family'}" placeholder="Enter Family Name">
+    </div>
+    <div style="font-size:12px;font-weight:900;margin-bottom:6px;">✨ My Purchased Avatars (${ownedAssets.length})</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;">${ownedHtml}</div>
+    <button onclick="saveFullProfile()" class="btn" style="width:100%;">Save Profile &amp; Family</button>`
+  );
+}
+
+function saveFullProfile() {
+  var n = (document.getElementById("pe-name").value || user.name).trim();
+  var fn = (document.getElementById("pe-fam-name").value || "Mame Family").trim();
+  fetch("/api/user/profile", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uid: user.uid, name: n, avatar: __profAvatarData, familyName: fn, familyLogo: __famLogoData })
+  }).then(r=>r.json()).then(d=>{
+    if (d.ok) {
+      user = d.user;
+      userName = user.name;
+      localStorage.setItem("vc_name", userName);
+      alert("Profile & Family updated!");
+      closeModal();
+      render();
+    }
+  });
+}
+
 function render() {
   var root = document.getElementById("app");
   if (!uid) {
@@ -1076,7 +1256,18 @@ function render() {
     var iAbout = `<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="#22c55e"/><text x="18" y="22" font-size="12" font-weight="900" fill="#fff" text-anchor="middle">ET</text></svg>`;
     var iSetting = `<svg width="34" height="34" viewBox="0 0 36 36"><rect x="6" y="10" width="24" height="6" rx="3" fill="#fb923c"/><circle cx="24" cy="13" r="3" fill="#fff"/><rect x="6" y="20" width="24" height="6" rx="3" fill="#ff6b00"/><circle cx="12" cy="23" r="3" fill="#fff"/></svg>`;
 
-    body = `<div style="background:linear-gradient(180deg,#ffedd5,#f8fafc);padding:34px 16px 12px;"><div style="display:flex;align-items:center;gap:12px;" onclick="openSettingModal()"><div style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#78350f);border:2.5px solid #fde047;color:#fde047;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;flex-shrink:0;">Mame<br>Family</div><div style="flex:1;"><div style="font-weight:900;font-size:17px;color:#0f172a;">${user.name} &gt;</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-size:10px;font-weight:800;"><span style="background:#ff6b00;color:#fff;padding:2px 6px;border-radius:99px;">🎤 1</span><span style="background:#3b82f6;color:#fff;padding:2px 6px;border-radius:99px;">💎 1</span><span style="background:#a855f7;color:#fff;padding:2px 6px;border-radius:99px;">🔮 1</span><span style="background:#f59e0b;color:#fff;padding:2px 6px;border-radius:99px;">🪙 Seller</span><span style="background:#0ea5e9;color:#fff;padding:2px 6px;border-radius:99px;">🅰️ AGENCY</span></div><div onclick="event.stopPropagation();if(navigator.clipboard)navigator.clipboard.writeText('${user.uid}');alert('ID Copied: ${user.uid}')" style="font-size:11.5px;color:#475569;margin-top:4px;cursor:pointer;">ID: <b>${user.uid}</b> 📋</div></div></div><div style="display:flex;justify-content:space-around;text-align:center;margin-top:14px;padding-top:10px;border-top:1px solid rgba(0,0,0,0.06);"><div onclick="openSocialModal('followers')" style="cursor:pointer;"><b style="font-size:16px;">${(user.followers||[]).length}</b><div style="font-size:11px;color:#64748b;">Followed</div></div><div onclick="openSocialModal('following')" style="cursor:pointer;"><b style="font-size:16px;">${(user.following||[]).length}</b><div style="font-size:11px;color:#64748b;">Following</div></div><div onclick="openSocialModal('friends')" style="cursor:pointer;"><b style="font-size:16px;">${(user.following||[]).length}</b><div style="font-size:11px;color:#64748b;">Friends</div></div></div></div>`;
+    var cNum = Number(user.coins || 0);
+    var wLv = cNum >= 500000000 ? 50 : (cNum >= 10000000 ? 25 : (cNum >= 100000 ? 5 : 1));
+    var mLv = Math.max(1, Math.floor(Number((user.stats && user.stats.micMins) || 0) / 10) + 1);
+    var chLv = Math.max(1, Math.floor(Number(user.points || 0) / 10000) + 1);
+    var showSeller = (isOwner || cNum >= 1000000);
+    var showAgency = (isOwner || Number(user.commissionVault || 0) > 0);
+    var famTitle = user.familyName || (isOwner ? "Mame Family" : "");
+    var avHtml = user.avatar ?
+      `<img src="${user.avatar}" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2.5px solid #ff6b00;flex-shrink:0;">` :
+      `<div style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#ff6b00,#f59e0b);border:2.5px solid #fde047;color:#fff;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;flex-shrink:0;">${famTitle ? famTitle.slice(0,10) : (user.name||'ET').slice(0,2).toUpperCase()}</div>`;
+
+    body = `<div style="background:linear-gradient(180deg,#ffedd5,#f8fafc);padding:34px 16px 12px;"><div style="display:flex;align-items:center;gap:12px;" onclick="openProfileEditorModal()">${avHtml}<div style="flex:1;"><div style="font-weight:900;font-size:17px;color:#0f172a;">${user.name} <span style="font-size:11px;color:#ff6b00;">✏️ Edit &gt;</span></div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-size:10px;font-weight:800;"><span style="background:#ff6b00;color:#fff;padding:2px 6px;border-radius:99px;">🎤 ${mLv}</span><span style="background:#3b82f6;color:#fff;padding:2px 6px;border-radius:99px;">💎 ${wLv}</span><span style="background:#a855f7;color:#fff;padding:2px 6px;border-radius:99px;">🔮 ${chLv}</span>${showSeller?'<span style="background:#f59e0b;color:#fff;padding:2px 6px;border-radius:99px;">🪙 Seller</span>':''}${showAgency?'<span style="background:#0ea5e9;color:#fff;padding:2px 6px;border-radius:99px;">🅰️ AGENCY</span>':''}</div><div onclick="event.stopPropagation();if(navigator.clipboard)navigator.clipboard.writeText('${user.uid}');alert('ID Copied: ${user.uid}')" style="font-size:11.5px;color:#475569;margin-top:4px;cursor:pointer;">ID: <b>${user.uid}</b> 📋 ${famTitle ? '• 🛡️ ' + famTitle : ''}</div></div></div><div style="display:flex;justify-content:space-around;text-align:center;margin-top:14px;padding-top:10px;border-top:1px solid rgba(0,0,0,0.06);"><div onclick="openSocialModal('followers')" style="cursor:pointer;"><b style="font-size:16px;">${(user.followers||[]).length}</b><div style="font-size:11px;color:#64748b;">Followed</div></div><div onclick="openSocialModal('following')" style="cursor:pointer;"><b style="font-size:16px;">${(user.following||[]).length}</b><div style="font-size:11px;color:#64748b;">Following</div></div><div onclick="openSocialModal('friends')" style="cursor:pointer;"><b style="font-size:16px;">${(user.following||[]).filter(id=>(user.followers||[]).includes(id)).length}</b><div style="font-size:11px;color:#64748b;">Friends</div></div></div></div>`;
     if (isOwner) {
       body += `<div class="card" style="background:linear-gradient(135deg,#1e1b4b,#311042);color:#fff;margin-top:4px;"><div style="font-size:11px;color:#fde047;font-weight:800;">👑 OWNER 3% COMMISSION VAULT</div><div style="font-size:19px;font-weight:900;margin-top:2px;">${Number(user.commissionVault || 0).toLocaleString()} Coins / Pts</div><div style="font-size:10px;color:#cbd5e1;margin-top:2px;">CBE: 1000273060937 • Telebirr: +251919108311 • ShegerPay • USDT TRC20</div></div>`;
     }
