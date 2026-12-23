@@ -11,7 +11,7 @@
   .hdr { background: linear-gradient(135deg, #ff6b00, #f59e0b); color: #fff; padding: 34px 16px 16px; border-radius: 0 0 22px 22px; display: flex; justify-content: space-between; align-items: center; }
   .card { background: #fff; border-radius: 16px; padding: 14px; margin: 11px 14px; box-shadow: 0 3px 12px rgba(15,23,42,0.06); border: 1px solid #f1f5f9; }
   .btn { background: linear-gradient(135deg, #ff6b00, #f97316); color: #fff; border: none; border-radius: 12px; padding: 11px 14px; font-weight: 800; font-size: 13px; cursor: pointer; }
-  .btn-teal { background: linear-gradient(135deg, #14b8a6, #10b981); color: #fff; border: none; border-radius: 12px; padding: 11px 14px; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .btn-teal { background: linear-gradient(135deg, #ff6b00, #ff6b00); color: #fff; border: none; border-radius: 12px; padding: 11px 14px; font-weight: 800; font-size: 13px; cursor: pointer; }
   .btn-sub { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; border-radius: 10px; padding: 8px 12px; font-weight: 800; font-size: 12px; cursor: pointer; }
   .inp { width: 100%; padding: 10px 12px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px; margin-bottom: 9px; background: #f8fafc; }
   .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 4px; text-align: center; font-size: 11px; font-weight: 700; color: #334155; }
@@ -23,7 +23,7 @@
   .seats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-top: 8px; }
   .seat { text-align: center; cursor: pointer; }
   .seat-c { width: 40px; height: 40px; margin: 0 auto; border-radius: 50%; background: rgba(255,255,255,0.12); border: 1.5px solid #f59e0b; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; }
-  .seat.on .seat-c { background: #10b981; border-color: #fde047; box-shadow: 0 0 12px rgba(253,224,71,0.7); }
+  .seat.on .seat-c { background: #ff6b00; border-color: #fde047; box-shadow: 0 0 12px rgba(253,224,71,0.7); }
   .seat-n { font-size: 9px; margin-top: 2px; max-width: 48px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mini-room-pill { position: fixed; right: 12px; bottom: 118px; background: linear-gradient(135deg, #1e1b4b, #ff6b00); color: #fff; border: 2px solid #fde047; border-radius: 99px; padding: 7px 12px; display: flex; align-items: center; gap: 8px; z-index: 1500; box-shadow: 0 6px 20px rgba(0,0,0,0.35); cursor: pointer; }
   @keyframes spinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -41,7 +41,7 @@
   .code-pill { background: #fff; border: 1px dashed #fb923c; padding: 3px 7px; border-radius: 6px; font-family: monospace; font-weight: 800; color: #c2410c; user-select: all; }
   .tab-row { display: flex; border-bottom: 1.5px solid #e2e8f0; margin-bottom: 12px; }
   .tab-btn { flex: 1; text-align: center; padding: 8px; font-weight: 800; font-size: 12.5px; color: #64748b; cursor: pointer; }
-  .tab-btn.act { color: #14b8a6; border-bottom: 2.5px solid #14b8a6; }
+  .tab-btn.act { color: #ff6b00; border-bottom: 2.5px solid #ff6b00; }
   .pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
   .pkg-box { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 10px; text-align: center; cursor: pointer; }
 </style>
@@ -83,9 +83,9 @@ function vcAsk(title, placeholder, cb) {
 }
 
 var socket = io();
-var uid = localStorage.getItem("vc_uid") || "1005167";
-var userName = localStorage.getItem("vc_name") || "mamesabit fikadu12";
-localStorage.setItem("vc_uid", uid);
+var uid = localStorage.getItem("vc_uid") || "";
+var userName = localStorage.getItem("vc_name") || "";
+if (uid) localStorage.setItem("vc_uid", uid);
 
 var user = { uid: uid, name: userName, coins: 595999753, points: 0, frozenPoints: 0, commissionVault: 0, vip: 1, bag: [], tasks: {}, following: [], followers: [], stats: {} };
 var moments = [], dms = [];
@@ -101,10 +101,21 @@ var checkedTargetName = "", sellerPayCur = "USDT", sellerCustomCoins = 990000, s
 var roomFilterTab = "all", roomAnnouncement = "Welcome! Let us create a friendly and safe space together!", seat9Locked = true;
 var roomBgTheme = "linear-gradient(180deg, #1e1b4b, #311042 50%, #0f172a)", hostRecordTab = "today";
 
-fetch("/api/user/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: uid, name: userName }) })
-  .then(function(r) { return r.json(); }).then(function(d) {
-    if (d.ok) { user = d.user; moments = d.moments || []; dms = d.dms || []; if (d.rooms && d.rooms.length) roomList = d.rooms; render(); }
-  });
+function syncAllUserData() {
+  if (!uid) { render(); return; }
+  fetch("/api/user/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: uid, name: userName }) })
+    .then(function(r) { return r.json(); }).then(function(d) {
+      if (d.ok) {
+        user = d.user; moments = d.moments || []; dms = d.dms || []; supports = d.supports || [];
+        if (d.rooms && d.rooms.length) roomList = d.rooms;
+        render();
+      } else if (d.needAuth) {
+        localStorage.removeItem("vc_uid"); uid = ""; render();
+      }
+    });
+}
+try { var pRef = new URLSearchParams(window.location.search).get("ref"); if (pRef) localStorage.setItem("vc_pending_ref", pRef); } catch(e){}
+syncAllUserData();
 
 socket.on("balance_update", function(d) {
   if (d.uid === user.uid) { user.coins = d.coins; if (typeof d.points === "number") user.points = d.points; if (typeof d.commissionVault === "number") user.commissionVault = d.commissionVault; if (d.notice) alert(d.notice); render(); }
@@ -169,7 +180,7 @@ function checkTargetUser(inputId, badgeId) {
   fetch("/api/user/lookup?uid=" + encodeURIComponent(target)).then(function(r) { return r.json(); }).then(function(d) {
     checkedTargetName = d.name;
     var el = document.getElementById(badgeId);
-    if (el) el.innerHTML = `<span style="color:#10b981;font-weight:800;">Verified User: ${d.name} (ID: ${d.uid})</span>`;
+    if (el) el.innerHTML = `<span style="color:#ff6b00;font-weight:800;">Verified User: ${d.name} (ID: ${d.uid})</span>`;
   });
 }
 function openPointsHub(mode) {
@@ -184,23 +195,23 @@ function openPointsHub(mode) {
     body = `<div style="font-size:12px;font-weight:800;margin-bottom:4px;">Currency Type</div><select id="pt-cur" class="inp" onchange="selectedCurrency=this.value">${curOpts}</select>
       <div style="font-size:12px;font-weight:800;margin-bottom:4px;">Payment Method</div><select id="pt-method" class="inp" onchange="selectedPayMethod=this.value">${payOpts}</select>
       <input id="pt-acc" class="inp" placeholder="Account Number / Phone / Wallet Address">
-      <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;font-weight:800;">Points amount for cashing out</span><span onclick="fillAllPoints()" style="color:#14b8a6;font-weight:900;font-size:12px;cursor:pointer;">All</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;font-weight:800;">Points amount for cashing out</span><span onclick="fillAllPoints()" style="color:#ff6b00;font-weight:900;font-size:12px;cursor:pointer;">All</span></div>
       <input id="pt-amt" type="number" class="inp" placeholder="Please enter the quantity (Min 100,000)">
       <div style="color:#ef4444;font-size:11px;margin-bottom:10px;">Enter a multiple of 100,000 (3% platform service fee applies)</div>
       <button onclick="submitPoints('cashout')" class="btn-teal" style="width:100%;">Withdraw</button>`;
   } else if (mode === "exchange") {
     body = `<div class="acc-box">Exchange rate: <b>100,000 Points = 9,000 Coins</b> (10,000 = 900 ratio)</div>
-      <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;font-weight:800;">Amount (x100,000)</span><span onclick="fillAllPoints()" style="color:#14b8a6;font-weight:900;font-size:12px;cursor:pointer;">All</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;font-weight:800;">Amount (x100,000)</span><span onclick="fillAllPoints()" style="color:#ff6b00;font-weight:900;font-size:12px;cursor:pointer;">All</span></div>
       <input id="pt-amt" type="number" class="inp" placeholder="Enter Amount (Min 100,000)">
       <button onclick="submitPoints('exchange')" class="btn-teal" style="width:100%;">Exchange Points</button>`;
   } else {
     body = `<div style="display:flex;gap:6px;"><input id="pt-to" class="inp" style="margin:0;" placeholder="Enter User ID"><button onclick="checkTargetUser('pt-to','pt-chk-res')" class="btn-sub" style="flex-shrink:0;">Check</button></div>
       <div id="pt-chk-res" style="font-size:11.5px;margin:4px 0 8px;"></div>
-      <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;font-weight:800;">Amount (Fee: 3% | Min 100,000)</span><span onclick="fillAllPoints()" style="color:#14b8a6;font-weight:900;font-size:12px;cursor:pointer;">All</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;font-weight:800;">Amount (Fee: 3% | Min 100,000)</span><span onclick="fillAllPoints()" style="color:#ff6b00;font-weight:900;font-size:12px;cursor:pointer;">All</span></div>
       <input id="pt-amt" type="number" class="inp" placeholder="Enter Amount (Min 100,000)">
       <button onclick="submitPoints('transfer')" class="btn-teal" style="width:100%;">Transfer Points</button>`;
   }
-  openModal("Points", `<div style="background:linear-gradient(135deg,#2dd4bf,#0d9488);color:#fff;padding:14px;border-radius:16px;margin-bottom:10px;"><div style="font-size:12px;">Points Balance</div><div style="font-size:24px;font-weight:900;margin:4px 0;">${Number(user.points).toLocaleString()}</div><div style="font-size:11.5px;">Frozen Points: <b>${frozenText}</b> <span onclick="showFrozenEye=!showFrozenEye;openPointsHub('${mode}')" style="cursor:pointer;">👁️</span></div></div><div class="tab-row"><div class="tab-btn ${mode==='cashout'?'act':''}" onclick="openPointsHub('cashout')">Cash out</div><div class="tab-btn ${mode==='exchange'?'act':''}" onclick="openPointsHub('exchange')">Exchange</div><div class="tab-btn ${mode==='transfer'?'act':''}" onclick="openPointsHub('transfer')">Transfer</div></div>${body}`);
+  openModal("Points", `<div style="background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;padding:14px;border-radius:16px;margin-bottom:10px;"><div style="font-size:12px;">Points Balance</div><div style="font-size:24px;font-weight:900;margin:4px 0;">${Number(user.points).toLocaleString()}</div><div style="font-size:11.5px;">Frozen Points: <b>${frozenText}</b> <span onclick="showFrozenEye=!showFrozenEye;openPointsHub('${mode}')" style="cursor:pointer;">👁️</span></div></div><div class="tab-row"><div class="tab-btn ${mode==='cashout'?'act':''}" onclick="openPointsHub('cashout')">Cash out</div><div class="tab-btn ${mode==='exchange'?'act':''}" onclick="openPointsHub('exchange')">Exchange</div><div class="tab-btn ${mode==='transfer'?'act':''}" onclick="openPointsHub('transfer')">Transfer</div></div>${body}`);
 }
 function fillAllPoints() { var maxAll = Math.floor(Number(user.points) / 100000) * 100000; var el = document.getElementById("pt-amt"); if (el) el.value = maxAll > 0 ? maxAll : Math.floor(Number(user.points)); }
 function submitPoints(mode) {
@@ -229,7 +240,7 @@ function openCoinSeller(mode) {
         <div class="pkg-box" onclick="setSellerPkg(30000000,3000)"><b style="color:#f59e0b;">30,000,000</b><div style="font-size:11px;color:#64748b;">${sellerPayCur==='USDT'?'$3,000 Senior':'540,000 ETB'}</div></div>
       </div>
       <input id="cs-custom-pay" type="number" class="inp" placeholder="Custom Amount (${minText})" oninput="calcSellerCustom()">
-      <div id="cs-custom-out" style="font-size:12px;color:#0d9488;font-weight:800;margin-bottom:8px;">Selected: ${sellerCustomCoins.toLocaleString()} Coins</div>
+      <div id="cs-custom-out" style="font-size:12px;color:#ea580c;font-weight:800;margin-bottom:8px;">Selected: ${sellerCustomCoins.toLocaleString()} Coins</div>
       <input id="cs-tx" class="inp" placeholder="Enter Payment Transaction ID / Receipt"><button onclick="submitSellerRecharge()" class="btn-teal" style="width:100%;">Recharge</button>`;
   } else {
     body = `<div class="acc-box">My Points: <b>${Number(user.points).toLocaleString()}</b> (Rate: 1,000,000 Pts = 980,000 Coins)</div>
@@ -245,7 +256,7 @@ function submitSellerExchange() { var pts = Number(document.getElementById("cs-e
 
 function openRecharge() {
   openModal("Recharge", `<div style="display:flex;gap:6px;"><input id="rc-uid" class="inp" style="margin:0;" value="${user.uid}" placeholder="User ID"><button onclick="checkTargetUser('rc-uid','rc-usr-chk')" class="btn-sub" style="flex-shrink:0;">Confirm</button></div>
-    <div id="rc-usr-chk" style="font-size:11.5px;margin:4px 0 8px;color:#10b981;font-weight:800;">Account: ${user.name}</div>
+    <div id="rc-usr-chk" style="font-size:11.5px;margin:4px 0 8px;color:#ff6b00;font-weight:800;">Account: ${user.name}</div>
     <div class="acc-box"><b>Official Agency Recharge</b><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;"><div><b>Mosabit Official Agency</b><div style="font-size:10.5px;color:#64748b;">ID: 1005167 • 100,000 Coins / 10 USDT</div></div><a href="https://wa.me" target="_blank" class="btn" style="padding:5px 10px;font-size:11px;text-decoration:none;">Buy</a></div></div>
     <div class="acc-box"><div><b>1. ShegerPay Auto Gateway:</b> <a href="https://shegerpay.com" target="_blank" style="color:#ff6b00;font-weight:900;">Open ShegerPay.com -&gt;</a></div>
       <div style="margin-top:5px;"><b>2. CBE Bank (MOHAMMEDSABIT):</b> <span class="code-pill">1000273060937</span></div>
@@ -261,10 +272,10 @@ function openAgency() {
   var totPts = Number(user.commissionVault || 0) + Number(user.points || 0);
   var rate = totPts >= 2000000 ? 8 : 4;
   var pct = Math.min(100, Math.floor((totPts / 2000000) * 100));
-  openModal("Agency Center", `<div style="background:linear-gradient(135deg,#ccfbf1,#99f6e4);padding:14px;border-radius:16px;margin-bottom:10px;"><div style="font-weight:900;font-size:16px;">Mosabit Family</div><div style="font-size:11.5px;color:#0f766e;">ID: ${user.uid}</div>
+  openModal("Agency Center", `<div style="background:linear-gradient(135deg,#ffedd5,#fed7aa);padding:14px;border-radius:16px;margin-bottom:10px;"><div style="font-weight:900;font-size:16px;">Mosabit Family</div><div style="font-size:11.5px;color:#c2410c;">ID: ${user.uid}</div>
     <div style="display:flex;gap:8px;margin:10px 0;"><button onclick="vcAsk('Invite Host','Enter Host User ID',function(id){alert('Host invitation sent to '+id)})" class="btn-teal" style="flex:1;padding:8px;">Invite Host</button><button onclick="vcAsk('Invite Agency','Enter Sub-Agency ID',function(id){alert('Sub-Agency invitation sent to '+id)})" class="btn" style="flex:1;padding:8px;background:#0284c7;">Invite Agency</button></div>
     <div style="font-size:12.5px;">My Income Today: <b>${Number(user.commissionVault || 0).toLocaleString()}</b></div><div style="font-size:12.5px;">Total Host Points (30d): <b>${totPts.toLocaleString()}</b></div><div style="font-size:12.5px;">Commission Rate: <b>${rate}%</b></div>
-    <div style="background:#fff;border-radius:10px;padding:8px;margin-top:8px;"><div style="font-size:11px;color:#0f766e;">Still need ${Math.max(0, 2000000 - totPts).toLocaleString()} to reach next level 8%</div><div style="height:6px;background:#e2e8f0;border-radius:99px;margin-top:5px;"><div style="height:6px;background:#14b8a6;border-radius:99px;width:${pct}%;"></div></div></div></div>
+    <div style="background:#fff;border-radius:10px;padding:8px;margin-top:8px;"><div style="font-size:11px;color:#c2410c;">Still need ${Math.max(0, 2000000 - totPts).toLocaleString()} to reach next level 8%</div><div style="height:6px;background:#e2e8f0;border-radius:99px;margin-top:5px;"><div style="height:6px;background:#ff6b00;border-radius:99px;width:${pct}%;"></div></div></div></div>
     <div class="acc-box"><b>Contact Admin</b><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;"><span>WhatsApp: <b>+251919108311</b></span><a href="https://wa.me" target="_blank" class="btn-teal" style="padding:5px 10px;text-decoration:none;font-size:11px;">Contact</a></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;"><span>Telegram: <b>@0919108311</b></span><a href="https://t.me" target="_blank" class="btn-sub" style="padding:5px 10px;text-decoration:none;font-size:11px;">Contact</a></div></div>`);
 }
 function openHostCenterModal(sub) {
@@ -274,8 +285,8 @@ function openHostCenterModal(sub) {
   var pts = Number(user.points || 0);
   var needPts = Math.max(0, 24000 - pts);
   var pct = Math.min(100, Math.floor((pts / 24000) * 100));
-  var rec = micMins > 0 ? `<div style="display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid #f1f5f9;font-size:11.5px;"><span>Today</span><span>Live</span><b>${micMins} mins</b><b style="color:#0d9488;">${pts}</b></div>` : `<div style="text-align:center;padding:20px;color:#94a3b8;font-size:12px;">📄<br>No live record yet</div>`;
-  openModal("Host Center", `<div style="background:linear-gradient(135deg,#9333ea,#ec4899);color:#fff;padding:14px;border-radius:16px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;"><div style="width:42px;height:42px;border-radius:50%;background:#fde047;color:#78350f;font-weight:900;font-size:10px;display:flex;align-items:center;justify-content:center;text-align:center;">Mame<br>Family</div><div><b style="font-size:15px;">${user.name}</b><div style="font-size:11px;">ID: ${user.uid} 📋</div></div></div><div style="display:flex;justify-content:space-between;font-size:11px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.2);"><span>🕒 ${micMins} mins (UTC+3)</span><span onclick="closeModal();openAgency()">👥 Mosabit Family &gt;</span></div><div style="display:flex;justify-content:space-between;margin-top:8px;"><div><div style="font-size:10.5px;">Gift Income (7d)</div><b style="font-size:20px;">${pts.toLocaleString()}</b></div><div style="text-align:right;"><div style="font-size:10.5px;">Hourly income</div><b style="font-size:20px;">${pts >= 24000 ? '600' : '0'} /h</b></div></div><div style="background:#fff;color:#0f172a;border-radius:12px;padding:8px;margin-top:8px;"><div style="font-size:11px;">Still need <b style="color:#ea580c;">${needPts.toLocaleString()} points</b> to reach 600 /h</div><div style="height:6px;background:#e2e8f0;border-radius:99px;margin:5px 0;"><div style="height:6px;background:#a855f7;border-radius:99px;width:${pct}%;"></div></div><div style="display:flex;justify-content:space-between;font-size:10px;color:#64748b;"><span>0 /h</span><span>600 /h</span></div></div></div><div style="font-weight:900;font-size:13px;color:#7e22ce;margin:6px 0;">| Points Overview</div><div class="pkg-grid"><div style="background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;border-radius:12px;padding:10px;text-align:center;"><div style="font-size:11px;">Total Income</div><b style="font-size:18px;">${pts.toLocaleString()}</b></div><div style="background:#f0fdfa;border:1px solid #ccfbf1;border-radius:12px;padding:10px;text-align:center;"><div style="font-size:11px;color:#0f766e;">Consume &gt;</div><b style="font-size:18px;">0</b></div><div class="pkg-box"><div style="font-size:11px;color:#64748b;">Gifts &gt;</div><b>💎 ${pts.toLocaleString()}</b></div><div class="pkg-box"><div style="font-size:11px;color:#64748b;">Base Salary &gt;</div><b>💎 0</b></div></div><div style="font-weight:900;font-size:13px;color:#7e22ce;margin:6px 0;">| Work Detail • Live Duration: ${micMins} mins</div><div class="tab-row"><div class="tab-btn ${hostRecordTab==='today'?'act':''}" onclick="openHostCenterModal('today')">Today's live record</div><div class="tab-btn ${hostRecordTab==='stats'?'act':''}" onclick="openHostCenterModal('stats')">Daily Statistics</div></div>${rec}`);
+  var rec = micMins > 0 ? `<div style="display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid #f1f5f9;font-size:11.5px;"><span>Today</span><span>Live</span><b>${micMins} mins</b><b style="color:#ea580c;">${pts}</b></div>` : `<div style="text-align:center;padding:20px;color:#94a3b8;font-size:12px;">📄<br>No live record yet</div>`;
+  openModal("Host Center", `<div style="background:linear-gradient(135deg,#9333ea,#ec4899);color:#fff;padding:14px;border-radius:16px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;"><div style="width:42px;height:42px;border-radius:50%;background:#fde047;color:#78350f;font-weight:900;font-size:10px;display:flex;align-items:center;justify-content:center;text-align:center;">Mame<br>Family</div><div><b style="font-size:15px;">${user.name}</b><div style="font-size:11px;">ID: ${user.uid} 📋</div></div></div><div style="display:flex;justify-content:space-between;font-size:11px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.2);"><span>🕒 ${micMins} mins (UTC+3)</span><span onclick="closeModal();openAgency()">👥 Mosabit Family &gt;</span></div><div style="display:flex;justify-content:space-between;margin-top:8px;"><div><div style="font-size:10.5px;">Gift Income (7d)</div><b style="font-size:20px;">${pts.toLocaleString()}</b></div><div style="text-align:right;"><div style="font-size:10.5px;">Hourly income</div><b style="font-size:20px;">${pts >= 24000 ? '600' : '0'} /h</b></div></div><div style="background:#fff;color:#0f172a;border-radius:12px;padding:8px;margin-top:8px;"><div style="font-size:11px;">Still need <b style="color:#ea580c;">${needPts.toLocaleString()} points</b> to reach 600 /h</div><div style="height:6px;background:#e2e8f0;border-radius:99px;margin:5px 0;"><div style="height:6px;background:#a855f7;border-radius:99px;width:${pct}%;"></div></div><div style="display:flex;justify-content:space-between;font-size:10px;color:#64748b;"><span>0 /h</span><span>600 /h</span></div></div></div><div style="font-weight:900;font-size:13px;color:#7e22ce;margin:6px 0;">| Points Overview</div><div class="pkg-grid"><div style="background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;border-radius:12px;padding:10px;text-align:center;"><div style="font-size:11px;">Total Income</div><b style="font-size:18px;">${pts.toLocaleString()}</b></div><div style="background:#fff7ed;border:1px solid #ffedd5;border-radius:12px;padding:10px;text-align:center;"><div style="font-size:11px;color:#c2410c;">Consume &gt;</div><b style="font-size:18px;">0</b></div><div class="pkg-box"><div style="font-size:11px;color:#64748b;">Gifts &gt;</div><b>💎 ${pts.toLocaleString()}</b></div><div class="pkg-box"><div style="font-size:11px;color:#64748b;">Base Salary &gt;</div><b>💎 0</b></div></div><div style="font-weight:900;font-size:13px;color:#7e22ce;margin:6px 0;">| Work Detail • Live Duration: ${micMins} mins</div><div class="tab-row"><div class="tab-btn ${hostRecordTab==='today'?'act':''}" onclick="openHostCenterModal('today')">Today's live record</div><div class="tab-btn ${hostRecordTab==='stats'?'act':''}" onclick="openHostCenterModal('stats')">Daily Statistics</div></div>${rec}`);
 }
 
 function openTaskCenter(subTab) {
@@ -387,7 +398,7 @@ async function openGameCenter(sub) {
   var showList = (gameDrawerTab === "Recent" && recentGames.length) ? recentGames : games;
   var gridHtml = showList.map(function(g) {
     var t = (g.name || "Game").replace(/'/g, "");
-    var badgeColor = g.badge === "NEW" ? "#10b981" : "#ef4444";
+    var badgeColor = g.badge === "NEW" ? "#ff6b00" : "#ef4444";
     var thumb = g.img ? `<img src="${g.img}" style="width:100%;height:74px;object-fit:cover;border-radius:12px;display:block;">` : `<div style="width:100%;height:74px;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:30px;">🎰</div>`;
     return `<div onclick="launchGame('${t}','${g.url}','${g.img||''}')" style="position:relative;text-align:center;cursor:pointer;">
       <span style="position:absolute;top:4px;right:4px;background:${badgeColor};color:#fff;font-size:9px;font-weight:900;padding:1px 5px;border-radius:6px;z-index:2;">${g.badge||'HOT'}</span>
@@ -527,18 +538,18 @@ async function openStore() {
   }).join(""));
 }
 function buyItem(item, category, cost) { fetch("/api/store/buy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, item: item, category: category, cost: cost }) }).then(r=>r.json()).then(d=>{ if (d.ok) { user = d.user; alert(d.msg); closeModal(); render(); } else alert(d.msg); }); }
-function openBackpack() { var bag = user.bag || []; openModal("Backpack", bag.length ? bag.map(function(b) { return `<div class="acc-box" style="display:flex;justify-content:space-between;"><b>✨ ${b.name || b}</b><span style="color:#10b981;font-weight:800;">Equipped</span></div>`; }).join("") : `<p style="color:#64748b;font-size:13px;">Backpack is empty.</p>`); }
+function openBackpack() { var bag = user.bag || []; openModal("Backpack", bag.length ? bag.map(function(b) { return `<div class="acc-box" style="display:flex;justify-content:space-between;"><b>✨ ${b.name || b}</b><span style="color:#ff6b00;font-weight:800;">Equipped</span></div>`; }).join("") : `<p style="color:#64748b;font-size:13px;">Backpack is empty.</p>`); }
 function openVipClub() { openModal("VIP Club (30 Days)", `<div class="acc-box" style="display:flex;justify-content:space-between;align-items:center;"><div><b>👑 VIP 1 Baron (30d)</b><div style="font-size:11px;">10,000 Coins</div></div><button onclick="buyVip(1,10000)" class="btn">Get VIP</button></div><div class="acc-box" style="display:flex;justify-content:space-between;align-items:center;"><div><b>👑 VIP 5 Emperor (30d)</b><div style="font-size:11px;">250,000 Coins</div></div><button onclick="buyVip(5,250000)" class="btn">Get VIP</button></div>`); }
 function buyVip(level, cost) { fetch("/api/vip/buy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, level: level, cost: cost }) }).then(r=>r.json()).then(d=>{ if (d.ok) { user = d.user; alert(d.msg); closeModal(); render(); } else alert(d.msg); }); }
 function openAboutModal() { openModal("About Us — Voice Chat ET V4.7.0", `<div class="acc-box"><b>Privacy Policy:</b> We protect your personal account data and live voice privacy.</div><div class="acc-box"><b>User Service Terms:</b> Respect all members and follow community guidelines.</div><div class="acc-box"><b>Streaming Protocol:</b> Keep live audio clean and respectful.</div><div class="acc-box"><b>Child Safety Policy:</b> Strict 18+ policy; zero tolerance for child exploitation.</div><div class="acc-box"><b>User Recharge Agreement:</b> Virtual coins are digital entertainment items.</div>`); }
-function openSettingModal() { openModal("Settings", `<div class="acc-box"><b>Edit Nickname</b><div style="display:flex;gap:6px;margin-top:6px;"><input id="set-name" class="inp" style="margin:0;" value="${user.name}"><button onclick="var n=document.getElementById('set-name').value.trim();if(n){user.name=n;localStorage.setItem('vc_name',n);closeModal();render();}" class="btn">Save</button></div></div><div style="padding:10px;font-size:12px;">App Version: <b>V4.7.0 Cloud</b> • Audio Engine: <b>ZegoCloud HD</b></div>`); }
+function openSettingModal() { openModal("Settings", `<div class="acc-box"><b>Edit Nickname</b><div style="display:flex;gap:6px;margin-top:6px;"><input id="set-name" class="inp" style="margin:0;" value="${user.name}"><button onclick="var n=document.getElementById('set-name').value.trim();if(n){user.name=n;localStorage.setItem('vc_name',n);closeModal();render();}" class="btn">Save</button></div></div><div style="padding:10px;font-size:12px;">App Version: <b>V4.7.0 Cloud</b> • Audio Engine: <b>ZegoCloud HD</b></div><button onclick="logoutAccount()" class="btn" style="width:100%;margin-top:12px;background:#ef4444;">Log Out / Switch Account</button>`); }
 
 function openInvitationModal() {
   var invList = user.invitedUsers || [];
   var invEarn = Number(user.inviteEarnings || 0);
   var refLink = window.location.origin + "/?ref=" + user.uid;
   var rows = invList.length ? invList.map(function(id, i) {
-    return `<div style="display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid #f1f5f9;font-size:12px;"><span>#${i+1} • User ID: <b>${id}</b></span><b style="color:#10b981;">+5,000 Coins</b></div>`;
+    return `<div style="display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid #f1f5f9;font-size:12px;"><span>#${i+1} • User ID: <b>${id}</b></span><b style="color:#ff6b00;">+5,000 Coins</b></div>`;
   }).join("") : `<div style="text-align:center;padding:16px;color:#94a3b8;font-size:12px;">No invited friends yet. Share your link below!</div>`;
 
   openModal("Invite Friends & Earn",
@@ -575,13 +586,34 @@ function openInvitationModal() {
   } catch (e) {}
 })();
 
-function openSocialModal(sub) { sub = sub || "following"; var list = sub === "followers" ? (user.followers || []) : (user.following || []); var rows = list.length ? list.map(function(id) { return `<div style="padding:8px;border-bottom:1px solid #f1f5f9;">User ID: <b>${id}</b></div>`; }).join("") : `<p style="color:#64748b;font-size:12px;">No users yet.</p>`; openModal("Social & Friends", `<div class="tab-row"><div class="tab-btn ${sub==='following'?'act':''}" onclick="openSocialModal('following')">Following (${(user.following||[]).length})</div><div class="tab-btn ${sub==='followers'?'act':''}" onclick="openSocialModal('followers')">Followed (${(user.followers||[]).length})</div><div class="tab-btn ${sub==='friends'?'act':''}" onclick="openSocialModal('friends')">Friends</div></div><div style="display:flex;gap:6px;margin-bottom:10px;"><input id="flw-id" class="inp" style="margin:0;" placeholder="Enter User ID to Follow"><button onclick="var tid=document.getElementById('flw-id').value.trim();if(tid)fetch('/api/social/follow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:user.uid,targetUid:tid})}).then(r=>r.json()).then(d=>{if(d.ok){user=d.user;openSocialModal('following');render();}})" class="btn">Follow</button></div>${rows}`); }
-function startRoomPk() {
-  if (!roomState) return;
-  roomState.pk = { active: true, redScore: 0, blueScore: 0 };
-  socket.emit("start_pk", { roomId: activeRoomId, hostName: user.name });
-  fetch("/api/task/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, taskId: "pkCount", action: "progress", reward: 1 }) }).catch(function(){});
-  render();
+function openSocialModal(sub) {
+  sub = sub || "following";
+  var flwing = user.following || [];
+  var flwers = user.followers || [];
+  var mutual = flwing.filter(function(id) { return flwers.includes(id); });
+  var list = sub === "followers" ? flwers : (sub === "friends" ? mutual : flwing);
+  var rows = list.length ? list.map(function(id) {
+    var canBack = (sub === "followers" && !flwing.includes(id));
+    var btn = canBack ? `<button onclick="followUserById('${id}')" class="btn" style="padding:4px 10px;font-size:11px;">Follow Back</button>` : `<span style="font-size:11px;color:#ff6b00;font-weight:800;">${mutual.includes(id)?'🤝 Friend':'✓ Following'}</span>`;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid #f1f5f9;"><span>User ID: <b>${id}</b></span>${btn}</div>`;
+  }).join("") : `<p style="color:#64748b;font-size:12px;">No users in ${sub} yet.</p>`;
+
+  openModal("Social & Friends",
+    `<div class="tab-row">
+      <div class="tab-btn ${sub==='following'?'act':''}" onclick="openSocialModal('following')">Following (${flwing.length})</div>
+      <div class="tab-btn ${sub==='followers'?'act':''}" onclick="openSocialModal('followers')">Followed (${flwers.length})</div>
+      <div class="tab-btn ${sub==='friends'?'act':''}" onclick="openSocialModal('friends')">Friends (${mutual.length})</div>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <input id="flw-id" class="inp" style="margin:0;" placeholder="Enter User ID to Follow">
+      <button onclick="followUserById(document.getElementById('flw-id').value.trim())" class="btn" style="flex-shrink:0;">Follow</button>
+    </div>${rows}`
+  );
+}
+function followUserById(tid) {
+  if (!tid) return;
+  fetch("/api/social/follow", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, targetUid: tid }) })
+    .then(r=>r.json()).then(d=>{ if (d.ok) { user = d.user; alert("Followed User ID: " + tid); openSocialModal("following"); render(); } });
 }
 
 function shareCurrentRoom() { var link = window.location.origin + "/?room=" + (activeRoomId || "room_101"); if (navigator.share) navigator.share({ title: roomState ? roomState.name : "Voice Chat ET", url: link }).catch(function(){}); else { if (navigator.clipboard) navigator.clipboard.writeText(link); alert("Room link copied: " + link); } }
@@ -619,7 +651,7 @@ function openComposeMoment() {
   openModal("Post Moment",
     `<div style="font-size:12px;font-weight:800;margin-bottom:6px;">Select Topic</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
-      ${["# Show Yourself", "# World Cup 2026", "# Make new friends", "# Ethiopia VIP"].map(t => `<span onclick="document.getElementById('m-topic').value='${t}'" style="background:#f0fdfa;color:#0d9488;border:1px solid #99f6e4;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;cursor:pointer;">${t}</span>`).join("")}
+      ${["# Show Yourself", "# World Cup 2026", "# Make new friends", "# Ethiopia VIP"].map(t => `<span onclick="document.getElementById('m-topic').value='${t}'" style="background:#fff7ed;color:#ea580c;border:1px solid #fed7aa;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;cursor:pointer;">${t}</span>`).join("")}
     </div>
     <input id="m-topic" class="inp" placeholder="Topic (e.g. # Show Yourself)" value="${selectedMomentTopic}">
     <textarea id="m-txt" class="inp" rows="3" placeholder="Say something nice..."></textarea>
@@ -684,7 +716,7 @@ function openDailyCheckinModal() {
   var grid = rewards.map(function(r, idx) {
     var d = idx + 1;
     var done = d <= streak;
-    return `<div style="background:${done?'#ccfbf1':'#f8fafc'};border:1.5px solid ${done?'#14b8a6':'#e2e8f0'};border-radius:12px;padding:8px 4px;text-align:center;">
+    return `<div style="background:${done?'#ffedd5':'#f8fafc'};border:1.5px solid ${done?'#ff6b00':'#e2e8f0'};border-radius:12px;padding:8px 4px;text-align:center;">
       <div style="font-size:10px;font-weight:800;color:#64748b;">Day ${d}</div>
       <div style="font-size:18px;margin:2px 0;">${done?'✅':'🪙'}</div>
       <div style="font-size:10.5px;font-weight:900;color:#ea580c;">+${r}</div>
@@ -706,20 +738,167 @@ function claimDailyCheckin() {
     .then(r=>r.json()).then(d=>{ if (d.ok) { user = d.user; alert(d.msg); openDailyCheckinModal(); render(); } else if (d.msg) alert(d.msg); });
 }
 
+
+var authMode = "signup", supports = [], supportPhotoData = "";
+
+socket.on("support_new", function(item) {
+  var isOwner = (user.uid === "1005167" || user.uid === "1502782");
+  if (isOwner || item.uid === user.uid) {
+    supports.push(item);
+    if (document.getElementById("sup-chat-list")) openSupportModal();
+  }
+});
+
+function submitAuth(modeOverride) {
+  var m = modeOverride || authMode;
+  var name = document.getElementById("au-name") ? document.getElementById("au-name").value.trim() : "";
+  var email = document.getElementById("au-email") ? document.getElementById("au-email").value.trim() : "";
+  var pass = document.getElementById("au-pass") ? document.getElementById("au-pass").value.trim() : "";
+  var refUid = document.getElementById("au-ref") ? document.getElementById("au-ref").value.trim() : (localStorage.getItem("vc_pending_ref") || "");
+  var loginUid = document.getElementById("au-login-id") ? document.getElementById("au-login-id").value.trim() : "";
+
+  if (m === "gmail") {
+    var gMail = prompt("Enter your Gmail address for instant login:");
+    if (!gMail || !gMail.includes("@")) { alert("Please enter a valid Gmail address."); return; }
+    email = gMail.trim();
+    name = email.split("@")[0];
+  } else if (m === "signup" && !name) {
+    alert("Please enter your Nickname to Sign Up.");
+    return;
+  } else if (m === "login" && !loginUid) {
+    alert("Please enter your User ID or Gmail to Log In.");
+    return;
+  }
+
+  fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode: m, name: name, email: email, password: pass, refUid: refUid, loginUid: loginUid })
+  }).then(r=>r.json()).then(d=>{
+    if (d.ok && d.user) {
+      user = d.user;
+      uid = user.uid;
+      userName = user.name;
+      localStorage.setItem("vc_uid", uid);
+      localStorage.setItem("vc_name", userName);
+      alert("Welcome " + user.name + "! Your Unique User ID is: " + user.uid);
+      syncAllUserData();
+    } else {
+      alert(d.msg || "Authentication failed.");
+    }
+  });
+}
+
+function logoutAccount() {
+  localStorage.removeItem("vc_uid");
+  localStorage.removeItem("vc_name");
+  uid = "";
+  userName = "";
+  closeModal();
+  render();
+}
+
+function handleSupportPhoto(inp) {
+  if (!inp.files || !inp.files[0]) return;
+  var r = new FileReader();
+  r.onload = function(e) {
+    supportPhotoData = e.target.result;
+    alert("Screenshot attached! Tap Send to submit.");
+  };
+  r.readAsDataURL(inp.files[0]);
+}
+
+function openSupportModal() {
+  var isOwner = (user.uid === "1005167" || user.uid === "1502782");
+  var rows = supports.length ? supports.map(function(m) {
+    var mine = isOwner ? m.fromAdmin : !m.fromAdmin;
+    return `<div style="display:flex;flex-direction:column;align-items:${mine?'flex-end':'flex-start'};margin-bottom:10px;">
+      <div style="font-size:10px;color:#64748b;margin-bottom:2px;">${m.senderName} ${isOwner ? '(User ID: ' + m.uid + ')' : ''}</div>
+      <div style="background:${mine?'#ff6b00':'#f1f5f9'};color:${mine?'#fff':'#0f172a'};border-radius:14px;padding:9px 12px;max-width:82%;font-size:12.5px;">
+        ${m.img ? `<img src="${m.img}" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:5px;display:block;">` : ''}
+        ${m.text}
+      </div>
+      <span style="font-size:9.5px;color:#94a3b8;margin-top:2px;">${m.time}</span>
+    </div>`;
+  }).join("") : `<div style="text-align:center;padding:24px 10px;color:#94a3b8;font-size:12px;">🎧<br>Send your question, deposit receipt screenshot, or complaint below. Our team replies quickly!</div>`;
+
+  var adminReplyBox = isOwner ? `<input id="sup-target-uid" class="inp" style="margin-bottom:6px;" placeholder="Target User ID to reply to...">` : "";
+
+  openModal("Voice Chat ET Support",
+    `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:11.5px;color:#c2410c;">
+      🔔 <b>Customer Service (24/7)</b> • WhatsApp: <b>+251919108311</b>
+    </div>
+    <div id="sup-chat-list" style="max-height:46vh;overflow-y:auto;padding:4px;margin-bottom:8px;">${rows}</div>
+    ${adminReplyBox}
+    <div style="display:flex;gap:6px;align-items:center;">
+      <label style="width:36px;height:36px;border-radius:50%;background:#fff7ed;border:1px solid #fed7aa;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;flex-shrink:0;">🖼️<input type="file" accept="image/*" style="display:none;" onchange="handleSupportPhoto(this)"></label>
+      <input id="sup-inp" class="inp" style="margin:0;border-radius:20px;" placeholder="Type a message or complaint...">
+      <button onclick="sendSupportMsg()" class="btn" style="border-radius:20px;padding:9px 14px;">➤</button>
+    </div>`
+  );
+}
+
+function sendSupportMsg() {
+  var isOwner = (user.uid === "1005167" || user.uid === "1502782");
+  var txt = (document.getElementById("sup-inp") ? document.getElementById("sup-inp").value.trim() : "");
+  var tUid = isOwner && document.getElementById("sup-target-uid") ? document.getElementById("sup-target-uid").value.trim() : user.uid;
+  if (!txt && !supportPhotoData) return;
+  if (isOwner && !tUid) { alert("Enter the User ID you are replying to!"); return; }
+  fetch("/api/support/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uid: user.uid, name: user.name, text: txt, img: supportPhotoData, isAdminReply: isOwner, targetUid: tUid })
+  }).then(r=>r.json()).then(d=>{
+    if (d.ok) { supportPhotoData = ""; openSupportModal(); }
+  });
+}
+
 function render() {
   var root = document.getElementById("app");
+  if (!uid) {
+    var pendingRef = localStorage.getItem("vc_pending_ref") || "";
+    var formHtml = authMode === "signup" ?
+      `<input id="au-name" class="inp" placeholder="Enter Nickname (e.g. Abdi_ET)">
+       <input id="au-email" class="inp" placeholder="Gmail / Email (Optional)">
+       <input id="au-pass" type="password" class="inp" placeholder="Create Password">
+       <input id="au-ref" class="inp" value="${pendingRef}" placeholder="Referral ID (Optional — e.g. 1005167)">
+       <button onclick="submitAuth('signup')" class="btn" style="width:100%;padding:13px;font-size:14px;">Create Account &amp; Generate ID</button>` :
+      `<input id="au-login-id" class="inp" placeholder="Enter Your User ID or Gmail">
+       <input id="au-pass" type="password" class="inp" placeholder="Password (Optional for ID Login)">
+       <button onclick="submitAuth('login')" class="btn" style="width:100%;padding:13px;font-size:14px;">Log In Now</button>`;
+
+    root.innerHTML = `<div style="min-height:100vh;background:linear-gradient(180deg,#ff6b00,#f59e0b 45%,#ffffff 45%);padding:48px 18px 30px;">
+      <div style="text-align:center;color:#fff;margin-bottom:22px;">
+        <div style="width:68px;height:68px;border-radius:20px;background:#fff;color:#ff6b00;font-weight:900;font-size:24px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,0.18);">ET</div>
+        <h2 style="margin:10px 0 4px;font-size:22px;font-weight:900;">Voice Chat ET</h2>
+        <div style="font-size:12px;opacity:0.95;">Global Live Voice Rooms, Games &amp; Social</div>
+      </div>
+      <div class="card" style="padding:20px 16px;margin:0 auto;max-width:410px;border-radius:22px;box-shadow:0 12px 30px rgba(15,23,42,0.12);">
+        <div class="tab-row">
+          <div class="tab-btn ${authMode==='signup'?'act':''}" onclick="authMode='signup';render()">Sign Up</div>
+          <div class="tab-btn ${authMode==='login'?'act':''}" onclick="authMode='login';render()">Log In</div>
+        </div>
+        ${formHtml}
+        <div style="text-align:center;color:#94a3b8;font-size:11.5px;margin:12px 0;">— OR —</div>
+        <button onclick="submitAuth('gmail')" style="width:100%;background:#fff;color:#0f172a;border:1.5px solid #e2e8f0;border-radius:12px;padding:11px;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;">
+          <span style="color:#ea4335;font-weight:900;font-size:16px;">G</span> Continue with Gmail (Direct)
+        </button>
+      </div>
+    </div>`;
+    return;
+  }
   if (activeRoomId && roomState && !isRoomMinimized) {
     var totalGifts = 0;
     Object.keys(roomState.seats || {}).forEach(function(k) { totalGifts += Number(roomState.seats[k].gifts || 0); });
     var seatsArea = "";
     if (roomState.isPersonal) {
       var s1 = roomState.seats[1];
-      var topThrone = `<div style="text-align:center;margin:6px 0 10px;" onclick="tapSeat(1)"><div style="width:54px;height:54px;margin:0 auto;border-radius:50%;background:${s1?'#10b981':'rgba(255,255,255,0.14)'};border:2.5px solid #fde047;display:flex;align-items:center;justify-content:center;font-size:22px;">${s1?'🎙️':'👑'}</div><div style="font-size:11px;font-weight:800;color:#fde047;margin-top:3px;">${s1?s1.name:'1 • Host'}</div></div>`;
+      var topThrone = `<div style="text-align:center;margin:6px 0 10px;" onclick="tapSeat(1)"><div style="width:54px;height:54px;margin:0 auto;border-radius:50%;background:${s1?'#ff6b00':'rgba(255,255,255,0.14)'};border:2.5px solid #fde047;display:flex;align-items:center;justify-content:center;font-size:22px;">${s1?'🎙️':'👑'}</div><div style="font-size:11px;font-weight:800;color:#fde047;margin-top:3px;">${s1?s1.name:'1 • Host'}</div></div>`;
       var subSeats = "";
       for (var i = 2; i <= 9; i++) {
         var occ = roomState.seats[i];
         var isLock9 = (i === 9 && seat9Locked && !occ);
-        subSeats += `<div class="seat ${occ?'on':''}" onclick="${isLock9?'seat9Locked=false;render();':'tapSeat('+i+')'}"><div class="seat-c" style="width:44px;height:44px;background:${isLock9?'rgba(255,255,255,0.08)':(occ?'#10b981':'rgba(234,179,8,0.22)')};border-color:${isLock9?'#94a3b8':'#fde047'};">${isLock9?'🔒':(occ?'🎙️':'👑')}</div><div class="seat-n" style="color:${occ?'#fde047':'#e2e8f0'}">${isLock9?'9':(occ?occ.name:i)}</div></div>`;
+        subSeats += `<div class="seat ${occ?'on':''}" onclick="${isLock9?'seat9Locked=false;render();':'tapSeat('+i+')'}"><div class="seat-c" style="width:44px;height:44px;background:${isLock9?'rgba(255,255,255,0.08)':(occ?'#ff6b00':'rgba(234,179,8,0.22)')};border-color:${isLock9?'#94a3b8':'#fde047'};">${isLock9?'🔒':(occ?'🎙️':'👑')}</div><div class="seat-n" style="color:${occ?'#fde047':'#e2e8f0'}">${isLock9?'9':(occ?occ.name:i)}</div></div>`;
       }
       seatsArea = topThrone + `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin-bottom:8px;">${subSeats}</div>`;
     } else {
@@ -730,7 +909,7 @@ function render() {
       }
       seatsArea = `<div class="seats">${seatsHtml}</div>`;
     }
-    root.innerHTML = `<div class="room-fs" style="background:${roomBgTheme};"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:8px;"><div style="width:36px;height:36px;border-radius:10px;background:#f59e0b;color:#0f172a;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;">ET</div><div><div style="font-weight:900;font-size:14px;">${roomState.name}</div><div style="font-size:10.5px;color:#cbd5e1;">ID: ${roomState.id} • ${zegoStatus}</div></div></div><div style="display:flex;gap:6px;"><button onclick="startRoomPk()" title="Start PK Battle" style="background:linear-gradient(135deg,#ef4444,#3b82f6);color:#fff;border:none;border-radius:99px;padding:0 10px;height:32px;font-size:11px;font-weight:900;">⚔️ PK</button><button onclick="shareCurrentRoom()" style="background:rgba(255,255,255,0.18);color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:14px;">↗️</button><button onclick="minimizeRoom()" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid #fde047;border-radius:50%;width:32px;height:32px;font-size:15px;font-weight:900;">—</button><button onclick="exitRoom()" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:14px;font-weight:900;">✕</button></div></div><div style="display:flex;gap:8px;margin-top:8px;font-size:11px;font-weight:800;"><span onclick="openRecharge()" style="background:rgba(0,0,0,0.35);padding:4px 10px;border-radius:99px;color:#fde047;cursor:pointer;">🪙 ${Number(user.coins).toLocaleString()} &gt;</span><span onclick="openGameCenter()" style="background:rgba(0,0,0,0.35);padding:4px 10px;border-radius:99px;color:#38bdf8;cursor:pointer;">🎮 ${totalGifts.toLocaleString()} &gt;</span></div>${roomState.pk && roomState.pk.active ? `<div style="margin:6px 0;background:rgba(0,0,0,0.45);border-radius:99px;padding:4px 8px;border:1px solid #fde047;"><div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:900;margin-bottom:3px;"><span style="color:#f87171;">🔥 RED: ${Number(roomState.pk.redScore||0).toLocaleString()}</span><span style="color:#fde047;">⚔️ PK LIVE</span><span style="color:#60a5fa;">BLUE: ${Number(roomState.pk.blueScore||0).toLocaleString()} ❄️</span></div><div style="height:6px;background:#3b82f6;border-radius:99px;overflow:hidden;"><div style="height:6px;background:#ef4444;width:${Math.max(10, Math.min(90, Math.round(((roomState.pk.redScore||1)/((roomState.pk.redScore||1)+(roomState.pk.blueScore||1)))*100)))}%;"></div></div></div>` : ''}${seatsArea}<div style="display:flex;gap:8px;flex:1;margin-top:8px;min-height:130px;"><div style="display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:800;"><div onclick="roomFilterTab='all';render()" style="writing-mode:vertical-rl;padding:8px 4px;border-radius:8px;background:${roomFilterTab==='all'?'#14b8a6':'rgba(255,255,255,0.12)'};">All</div><div onclick="roomFilterTab='room';render()" style="writing-mode:vertical-rl;padding:8px 4px;border-radius:8px;background:${roomFilterTab==='room'?'#14b8a6':'rgba(255,255,255,0.12)'};">Room</div><div onclick="roomFilterTab='chat';render()" style="writing-mode:vertical-rl;padding:8px 4px;border-radius:8px;background:${roomFilterTab==='chat'?'#14b8a6':'rgba(255,255,255,0.12)'};">Chat</div></div><div id="r-chat" style="flex:1;background:rgba(0,0,0,0.32);border-radius:14px;padding:10px;font-size:11.5px;overflow-y:auto;"><div style="color:#fde047;">🔔 <b>System:</b> Welcome! Be respectful on mic.</div><div onclick="vcAsk('Announcement','Enter announcement',function(t){roomAnnouncement=t;render();})" style="background:rgba(255,255,255,0.1);border-radius:10px;padding:7px 9px;margin-top:6px;"><b style="color:#fb923c;">Announcement:</b> ${roomAnnouncement}</div><div style="margin-top:6px;color:#38bdf8;">💎 <b>${user.name}</b> joined</div></div><div style="display:flex;flex-direction:column;gap:8px;justify-content:flex-end;"><div onclick="openTaskCenter('tasks')" style="background:rgba(0,0,0,0.45);border:1px solid #fde047;border-radius:12px;padding:6px;text-align:center;font-size:9.5px;font-weight:800;">📋<br>Task</div><div onclick="openGameCenter()" style="background:rgba(0,0,0,0.45);border:1px solid #f59e0b;border-radius:12px;padding:6px;text-align:center;font-size:9.5px;font-weight:800;">🎁<br>Chest</div></div></div><div style="display:flex;gap:6px;margin-top:10px;align-items:center;"><input id="c-inp" class="inp" style="margin:0;background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:20px;" placeholder="Say Hello..."><button onclick="sendChat()" class="btn" style="border-radius:20px;padding:9px 13px;">Send</button><button onclick="toggleMute()" style="width:36px;height:36px;border-radius:50%;border:none;background:${muted?'#ef4444':'#10b981'};color:#fff;font-size:15px;flex-shrink:0;">${muted?'🔇':'🎙️'}</button><button onclick="openGameCenter()" style="width:36px;height:36px;border-radius:50%;border:none;background:#8b5cf6;color:#fff;font-size:15px;flex-shrink:0;">🎮</button><button onclick="openGiftPicker()" style="width:36px;height:36px;border-radius:50%;border:none;background:#f59e0b;color:#fff;font-size:15px;flex-shrink:0;">🎁</button><button onclick="openRoomSettings()" style="width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,0.22);color:#fff;font-size:15px;flex-shrink:0;">⊞</button></div></div>`;
+    root.innerHTML = `<div class="room-fs" style="background:${roomBgTheme};"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:8px;"><div style="width:36px;height:36px;border-radius:10px;background:#f59e0b;color:#0f172a;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;">ET</div><div><div style="font-weight:900;font-size:14px;">${roomState.name}</div><div style="font-size:10.5px;color:#cbd5e1;">ID: ${roomState.id} • ${zegoStatus}</div></div></div><div style="display:flex;gap:6px;"><button onclick="startRoomPk()" title="Start PK Battle" style="background:linear-gradient(135deg,#ef4444,#3b82f6);color:#fff;border:none;border-radius:99px;padding:0 10px;height:32px;font-size:11px;font-weight:900;">⚔️ PK</button><button onclick="shareCurrentRoom()" style="background:rgba(255,255,255,0.18);color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:14px;">↗️</button><button onclick="minimizeRoom()" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid #fde047;border-radius:50%;width:32px;height:32px;font-size:15px;font-weight:900;">—</button><button onclick="exitRoom()" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:14px;font-weight:900;">✕</button></div></div><div style="display:flex;gap:8px;margin-top:8px;font-size:11px;font-weight:800;"><span onclick="openRecharge()" style="background:rgba(0,0,0,0.35);padding:4px 10px;border-radius:99px;color:#fde047;cursor:pointer;">🪙 ${Number(user.coins).toLocaleString()} &gt;</span><span onclick="openGameCenter()" style="background:rgba(0,0,0,0.35);padding:4px 10px;border-radius:99px;color:#38bdf8;cursor:pointer;">🎮 ${totalGifts.toLocaleString()} &gt;</span></div>${roomState.pk && roomState.pk.active ? `<div style="margin:6px 0;background:rgba(0,0,0,0.45);border-radius:99px;padding:4px 8px;border:1px solid #fde047;"><div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:900;margin-bottom:3px;"><span style="color:#f87171;">🔥 RED: ${Number(roomState.pk.redScore||0).toLocaleString()}</span><span style="color:#fde047;">⚔️ PK LIVE</span><span style="color:#60a5fa;">BLUE: ${Number(roomState.pk.blueScore||0).toLocaleString()} ❄️</span></div><div style="height:6px;background:#3b82f6;border-radius:99px;overflow:hidden;"><div style="height:6px;background:#ef4444;width:${Math.max(10, Math.min(90, Math.round(((roomState.pk.redScore||1)/((roomState.pk.redScore||1)+(roomState.pk.blueScore||1)))*100)))}%;"></div></div></div>` : ''}${seatsArea}<div style="display:flex;gap:8px;flex:1;margin-top:8px;min-height:130px;"><div style="display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:800;"><div onclick="roomFilterTab='all';render()" style="writing-mode:vertical-rl;padding:8px 4px;border-radius:8px;background:${roomFilterTab==='all'?'#ff6b00':'rgba(255,255,255,0.12)'};">All</div><div onclick="roomFilterTab='room';render()" style="writing-mode:vertical-rl;padding:8px 4px;border-radius:8px;background:${roomFilterTab==='room'?'#ff6b00':'rgba(255,255,255,0.12)'};">Room</div><div onclick="roomFilterTab='chat';render()" style="writing-mode:vertical-rl;padding:8px 4px;border-radius:8px;background:${roomFilterTab==='chat'?'#ff6b00':'rgba(255,255,255,0.12)'};">Chat</div></div><div id="r-chat" style="flex:1;background:rgba(0,0,0,0.32);border-radius:14px;padding:10px;font-size:11.5px;overflow-y:auto;"><div style="color:#fde047;">🔔 <b>System:</b> Welcome! Be respectful on mic.</div><div onclick="vcAsk('Announcement','Enter announcement',function(t){roomAnnouncement=t;render();})" style="background:rgba(255,255,255,0.1);border-radius:10px;padding:7px 9px;margin-top:6px;"><b style="color:#fb923c;">Announcement:</b> ${roomAnnouncement}</div><div style="margin-top:6px;color:#38bdf8;">💎 <b>${user.name}</b> joined</div></div><div style="display:flex;flex-direction:column;gap:8px;justify-content:flex-end;"><div onclick="openTaskCenter('tasks')" style="background:rgba(0,0,0,0.45);border:1px solid #fde047;border-radius:12px;padding:6px;text-align:center;font-size:9.5px;font-weight:800;">📋<br>Task</div><div onclick="openGameCenter()" style="background:rgba(0,0,0,0.45);border:1px solid #f59e0b;border-radius:12px;padding:6px;text-align:center;font-size:9.5px;font-weight:800;">🎁<br>Chest</div></div></div><div style="display:flex;gap:6px;margin-top:10px;align-items:center;"><input id="c-inp" class="inp" style="margin:0;background:rgba(255,255,255,0.15);color:#fff;border:none;border-radius:20px;" placeholder="Say Hello..."><button onclick="sendChat()" class="btn" style="border-radius:20px;padding:9px 13px;">Send</button><button onclick="toggleMute()" style="width:36px;height:36px;border-radius:50%;border:none;background:${muted?'#ef4444':'#ff6b00'};color:#fff;font-size:15px;flex-shrink:0;">${muted?'🔇':'🎙️'}</button><button onclick="openGameCenter()" style="width:36px;height:36px;border-radius:50%;border:none;background:#8b5cf6;color:#fff;font-size:15px;flex-shrink:0;">🎮</button><button onclick="openGiftPicker()" style="width:36px;height:36px;border-radius:50%;border:none;background:#f59e0b;color:#fff;font-size:15px;flex-shrink:0;">🎁</button><button onclick="openRoomSettings()" style="width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,0.22);color:#fff;font-size:15px;flex-shrink:0;">⊞</button></div></div>`;
     return;
   }
 
@@ -748,7 +927,7 @@ function render() {
       { t: "# Show Yourself", icon: "✨", bg: "#fce7f3" },
       { t: "# Ethiopia VIP", icon: "🇪🇹", bg: "#dcfce7" }
     ];
-    var topicCards = topics.map(tp => `<div onclick="selectedMomentTopic=(selectedMomentTopic==='${tp.t}'?'':'${tp.t}');render()" style="flex:1;min-width:110px;background:${tp.bg};border:${selectedMomentTopic===tp.t?'2px solid #14b8a6':'1px solid rgba(0,0,0,0.06)'};border-radius:12px;padding:8px;display:flex;align-items:center;gap:6px;cursor:pointer;"><span style="font-size:20px;">${tp.icon}</span><b style="font-size:11px;color:#0f172a;">${tp.t.replace('# ','')}</b></div>`).join("");
+    var topicCards = topics.map(tp => `<div onclick="selectedMomentTopic=(selectedMomentTopic==='${tp.t}'?'':'${tp.t}');render()" style="flex:1;min-width:110px;background:${tp.bg};border:${selectedMomentTopic===tp.t?'2px solid #ff6b00':'1px solid rgba(0,0,0,0.06)'};border-radius:12px;padding:8px;display:flex;align-items:center;gap:6px;cursor:pointer;"><span style="font-size:20px;">${tp.icon}</span><b style="font-size:11px;color:#0f172a;">${tp.t.replace('# ','')}</b></div>`).join("");
 
     var filteredMoments = moments.filter(function(m) {
       if (momentSubTab === "Follow" && !(user.following || []).includes(m.uid)) return false;
@@ -762,12 +941,12 @@ function render() {
       return `<div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <div style="display:flex;align-items:center;gap:8px;" onclick="openChatThread('${m.uid}','${m.name}')">
-            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#3b82f6);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;">${(m.name||'U')[0].toUpperCase()}</div>
+            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#ff6b00,#3b82f6);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;">${(m.name||'U')[0].toUpperCase()}</div>
             <div><b style="font-size:13.5px;">${m.name}</b><div style="font-size:10px;color:#64748b;">ID: ${m.uid}</div></div>
           </div>
           <button onclick="fetch('/api/social/follow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:user.uid,targetUid:'${m.uid}'})}).then(r=>r.json()).then(d=>{if(d.ok){user=d.user;alert('Followed!');render();}})" class="btn-sub" style="padding:4px 10px;font-size:11px;">+ Follow</button>
         </div>
-        ${m.topic ? `<div style="display:inline-block;background:#f0fdfa;color:#0d9488;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;margin-top:7px;">${m.topic} &gt;</div>` : ''}
+        ${m.topic ? `<div style="display:inline-block;background:#fff7ed;color:#ea580c;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;margin-top:7px;">${m.topic} &gt;</div>` : ''}
         <p style="margin:7px 0;font-size:13.5px;line-height:1.45;">${m.text}</p>
         ${m.img ? `<img src="${m.img}" style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;margin-bottom:8px;">` : ''}
         <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f1f5f9;padding-top:8px;font-size:11.5px;color:#64748b;">
@@ -775,21 +954,21 @@ function render() {
           <div style="display:flex;gap:14px;font-weight:800;">
             <span onclick="vcAsk('Comment','Write your comment...',function(t){interactMoment(${m.id},'comment',t)})" style="cursor:pointer;">💬 ${(m.comments||[]).length}</span>
             <span onclick="interactMoment(${m.id},'like')" style="color:#ef4444;cursor:pointer;">❤️ ${likes}</span>
-            <span onclick="interactMoment(${m.id},'share')" style="color:#0d9488;cursor:pointer;">↗️ ${m.shares||0}</span>
+            <span onclick="interactMoment(${m.id},'share')" style="color:#ea580c;cursor:pointer;">↗️ ${m.shares||0}</span>
           </div>
         </div>${cmts}
       </div>`;
     }).join("") : `<div class="card" style="text-align:center;padding:30px 14px;color:#94a3b8;">🪐<br><b style="color:#475569;">No Moments yet</b><div style="font-size:12px;margin-top:4px;">Tap the pen button below to post your first photo & topic!</div></div>`;
 
-    body = `<div style="background:linear-gradient(180deg,#ccfbf1,#f8fafc);padding:34px 16px 10px;">
+    body = `<div style="background:linear-gradient(180deg,#ffedd5,#f8fafc);padding:34px 16px 10px;">
       <div style="display:flex;gap:16px;align-items:center;font-size:18px;font-weight:900;">
-        <span onclick="momentSubTab='Moment';render()" style="color:${momentSubTab==='Moment'?'#0f172a':'#94a3b8'};border-bottom:${momentSubTab==='Moment'?'3px solid #14b8a6':'none'};padding-bottom:3px;cursor:pointer;">Moment</span>
-        <span onclick="momentSubTab='Follow';render()" style="color:${momentSubTab==='Follow'?'#0f172a':'#94a3b8'};border-bottom:${momentSubTab==='Follow'?'3px solid #14b8a6':'none'};padding-bottom:3px;cursor:pointer;">Follow</span>
+        <span onclick="momentSubTab='Moment';render()" style="color:${momentSubTab==='Moment'?'#0f172a':'#94a3b8'};border-bottom:${momentSubTab==='Moment'?'3px solid #ff6b00':'none'};padding-bottom:3px;cursor:pointer;">Moment</span>
+        <span onclick="momentSubTab='Follow';render()" style="color:${momentSubTab==='Follow'?'#0f172a':'#94a3b8'};border-bottom:${momentSubTab==='Follow'?'3px solid #ff6b00':'none'};padding-bottom:3px;cursor:pointer;">Follow</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;margin-bottom:6px;"><b style="font-size:13px;">Topic</b><span onclick="selectedMomentTopic='';render()" style="font-size:11px;color:#64748b;cursor:pointer;">All Topics &gt;</span></div>
       <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;">${topicCards}</div>
     </div>${feedHtml}
-    <div onclick="openComposeMoment()" style="position:fixed;right:16px;bottom:175px;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#2dd4bf,#0d9488);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 18px rgba(13,148,136,0.4);z-index:1400;cursor:pointer;">✏️</div>`;
+    <div onclick="openComposeMoment()" style="position:fixed;right:16px;bottom:175px;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 18px rgba(13,148,136,0.4);z-index:1400;cursor:pointer;">✏️</div>`;
 
   } else if (tab === "message") {
     if (activeChatUid) {
@@ -808,15 +987,15 @@ function render() {
           bubble = `<div onclick="joinRoom('${m.roomId || 'room_101'}')" style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px 12px;max-width:80%;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
             <div style="font-weight:800;font-size:12.5px;color:#0f172a;">Invite you to join the room &gt;</div>
             <div style="font-size:11px;color:#64748b;margin-top:4px;">${m.fromName} • ID:${m.fromUid}</div>
-            <span style="display:inline-block;background:#10b981;color:#fff;font-size:10px;padding:2px 8px;border-radius:99px;margin-top:4px;">Live Voice</span>
+            <span style="display:inline-block;background:#ff6b00;color:#fff;font-size:10px;padding:2px 8px;border-radius:99px;margin-top:4px;">Live Voice</span>
           </div>`;
         } else if (m.type === "voice" && m.mediaUrl) {
-          bubble = `<div style="background:${mine?'#14b8a6':'#fff'};color:${mine?'#fff':'#0f172a'};border-radius:14px;padding:8px 10px;max-width:80%;">
+          bubble = `<div style="background:${mine?'#ff6b00':'#fff'};color:${mine?'#fff':'#0f172a'};border-radius:14px;padding:8px 10px;max-width:80%;">
             <div style="font-size:11px;font-weight:800;margin-bottom:4px;">🎙️ Voice Message</div>
             <audio controls src="${m.mediaUrl}" style="height:30px;max-width:200px;"></audio>
           </div>`;
         } else {
-          bubble = `<div style="background:${mine?'#14b8a6':'#fff'};color:${mine?'#fff':'#0f172a'};border:1px solid ${mine?'#14b8a6':'#e2e8f0'};border-radius:14px;padding:9px 12px;max-width:78%;font-size:13px;">${m.text}</div>`;
+          bubble = `<div style="background:${mine?'#ff6b00':'#fff'};color:${mine?'#fff':'#0f172a'};border:1px solid ${mine?'#ff6b00':'#e2e8f0'};border-radius:14px;padding:9px 12px;max-width:78%;font-size:13px;">${m.text}</div>`;
         }
         return `<div style="display:flex;flex-direction:column;align-items:${mine?'flex-end':'flex-start'};margin-bottom:10px;">${bubble}<span style="font-size:9.5px;color:#94a3b8;margin-top:2px;">${m.time}</span></div>`;
       }).join("") : `<div style="text-align:center;padding:30px;color:#94a3b8;font-size:12px;">Say Hi or send a Room Invite / Coin Trade!</div>`;
@@ -824,11 +1003,11 @@ function render() {
       body = `<div style="position:fixed;inset:0;background:#f8fafc;z-index:2500;display:flex;flex-direction:column;">
         <div style="background:#fff;padding:32px 14px 10px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
           <button onclick="activeChatUid='';render()" style="border:none;background:#f1f5f9;border-radius:8px;padding:5px 10px;font-weight:900;">&lt;</button>
-          <div style="text-align:center;"><b>${activeChatName}</b><div style="font-size:10.5px;color:#10b981;">● Online • ID:${activeChatUid}</div></div>
+          <div style="text-align:center;"><b>${activeChatName}</b><div style="font-size:10.5px;color:#ff6b00;">● Online • ID:${activeChatUid}</div></div>
           <span style="background:#fce7f3;color:#db2777;padding:3px 8px;border-radius:99px;font-size:10.5px;font-weight:800;">❤️ 0 Intimacy</span>
         </div>
         <div style="background:#fff;padding:8px 14px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
-          <span>Official WhatsApp: <b style="color:#0d9488;">+251919108311</b></span>
+          <span>Official WhatsApp: <b style="color:#ea580c;">+251919108311</b></span>
           <button onclick="openCoinSeller('transfer')" class="btn-teal" style="padding:4px 10px;font-size:11px;">Send Coins</button>
         </div>
         <div style="flex:1;overflow-y:auto;padding:12px;">${msgsHtml}</div>
@@ -855,24 +1034,24 @@ function render() {
       });
       var peerRows = Object.values(peers).map(p => `<div onclick="openChatThread('${p.uid}','${p.name}')" style="display:flex;justify-content:space-between;align-items:center;padding:11px 6px;border-bottom:1px solid #f1f5f9;cursor:pointer;">
         <div style="display:flex;align-items:center;gap:10px;">
-          <div style="width:42px;height:42px;border-radius:50%;background:#14b8a6;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;">${p.name[0].toUpperCase()}</div>
+          <div style="width:42px;height:42px;border-radius:50%;background:#ff6b00;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;">${p.name[0].toUpperCase()}</div>
           <div><b style="font-size:13.5px;">${p.name}</b><div style="font-size:11.5px;color:#64748b;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.last}</div></div>
         </div>
         <span style="font-size:10.5px;color:#94a3b8;">${p.time}</span>
       </div>`).join("");
 
-      body = `<div style="background:linear-gradient(180deg,#a7f3d0,#f8fafc);padding:34px 16px 10px;">
+      body = `<div style="background:linear-gradient(180deg,#ffedd5,#f8fafc);padding:34px 16px 10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:19px;">Message</b><button onclick="vcAsk('Start New Chat','Enter User ID',function(id){openChatThread(id,'Member_'+id.slice(-4))})" class="btn-teal" style="padding:5px 11px;font-size:11px;">+ New Chat</button></div>
         <div style="display:flex;gap:8px;margin-top:10px;">
-          <span onclick="dmFilterTab='All';render()" style="background:${dmFilterTab==='All'?'#14b8a6':'#fff'};color:${dmFilterTab==='All'?'#fff':'#475569'};padding:4px 12px;border-radius:99px;font-size:12px;font-weight:800;cursor:pointer;">All</span>
-          <span onclick="dmFilterTab='Unread';render()" style="background:${dmFilterTab==='Unread'?'#14b8a6':'#fff'};color:${dmFilterTab==='Unread'?'#fff':'#475569'};padding:4px 12px;border-radius:99px;font-size:12px;font-weight:800;cursor:pointer;">Unread</span>
+          <span onclick="dmFilterTab='All';render()" style="background:${dmFilterTab==='All'?'#ff6b00':'#fff'};color:${dmFilterTab==='All'?'#fff':'#475569'};padding:4px 12px;border-radius:99px;font-size:12px;font-weight:800;cursor:pointer;">All</span>
+          <span onclick="dmFilterTab='Unread';render()" style="background:${dmFilterTab==='Unread'?'#ff6b00':'#fff'};color:${dmFilterTab==='Unread'?'#fff':'#475569'};padding:4px 12px;border-radius:99px;font-size:12px;font-weight:800;cursor:pointer;">Unread</span>
         </div>
       </div>
       <div class="card" style="padding:8px 12px;">
         <div onclick="alert('System Message: Welcome to Voice Chat ET!')" style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #f1f5f9;cursor:pointer;"><div class="ico" style="margin:0;background:#38bdf8;border-radius:50%;">✉️</div><div><b>System Message ☑️</b><div style="font-size:11px;color:#64748b;">Room &amp; PK Bonus Alerts</div></div></div>
-        <div onclick="openDailyCheckinModal()" style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #f1f5f9;cursor:pointer;"><div class="ico" style="margin:0;background:#14b8a6;border-radius:50%;">🔔</div><div><b>Official Notification ☑️</b><div style="font-size:11px;color:#64748b;">Tap to claim 7-Day Daily Check-In Bonus!</div></div></div>
+        <div onclick="openDailyCheckinModal()" style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #f1f5f9;cursor:pointer;"><div class="ico" style="margin:0;background:#ff6b00;border-radius:50%;">🔔</div><div><b>Official Notification ☑️</b><div style="font-size:11px;color:#64748b;">Tap to claim 7-Day Daily Check-In Bonus!</div></div></div>
         <div onclick="openCoinSeller('transfer')" style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #f1f5f9;cursor:pointer;"><div class="ico" style="margin:0;background:#f59e0b;border-radius:50%;">🧾</div><div><b>Order Messages ☑️</b><div style="font-size:11px;color:#64748b;">Coin Purchase &amp; Recharge Receipts</div></div></div>
-        <div onclick="openAgency()" style="display:flex;align-items:center;gap:10px;padding:10px 4px;cursor:pointer;"><div class="ico" style="margin:0;background:#10b981;border-radius:50%;">🎧</div><div><b>Customer Service ☑️</b><div style="font-size:11px;color:#64748b;">WhatsApp: +251919108311 • Telegram: @0919108311</div></div></div>
+        <div onclick="openSupportModal()" style="display:flex;align-items:center;gap:10px;padding:10px 4px;cursor:pointer;"><div class="ico" style="margin:0;background:#ff6b00;border-radius:50%;">🎧</div><div><b>Customer Service ☑️</b><div style="font-size:11px;color:#64748b;">WhatsApp: +251919108311 • Telegram: @0919108311</div></div></div>
         ${peerRows}
       </div>`;
     }
@@ -887,21 +1066,21 @@ function render() {
     var iBag = `<svg width="34" height="34" viewBox="0 0 36 36"><rect x="8" y="11" width="20" height="20" rx="6" fill="#60a5fa"/><path d="M13 11V8a5 5 0 0 1 10 0v3" stroke="#2563eb" stroke-width="2.5" fill="none"/><rect x="12" y="19" width="12" height="7" rx="2" fill="#93c5fd"/></svg>`;
     var iIsland = `<svg width="34" height="34" viewBox="0 0 36 36"><ellipse cx="18" cy="27" rx="13" ry="5" fill="#84cc16"/><path d="M18 24V12" stroke="#92400e" stroke-width="3"/><path d="M18 12c-5-2-9 1-9 1s4 3 9 1c5 2 9-1 9-1s-4-3-9-1z" fill="#16a34a"/><circle cx="22" cy="24" r="3" fill="#f59e0b"/></svg>`;
     var iLevel = `<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="#c084fc"/><polygon points="18,10 20.5,15.5 26.5,16 22,20 23.5,26 18,22.8 12.5,26 14,20 9.5,16 15.5,15.5" fill="#fff"/></svg>`;
-    var iTask = `<svg width="34" height="34" viewBox="0 0 36 36"><rect x="6" y="7" width="24" height="23" rx="5" fill="#2dd4bf"/><rect x="6" y="7" width="24" height="6" rx="3" fill="#0d9488"/><path d="M13 20l3.5 3.5L24 16" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>`;
+    var iTask = `<svg width="34" height="34" viewBox="0 0 36 36"><rect x="6" y="7" width="24" height="23" rx="5" fill="#fb923c"/><rect x="6" y="7" width="24" height="6" rx="3" fill="#ea580c"/><path d="M13 20l3.5 3.5L24 16" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>`;
     var iBadge = `<svg width="34" height="34" viewBox="0 0 36 36"><polygon points="18,5 28,11 28,24 18,31 8,24 8,11" fill="#fb923c"/><path d="M12 20l2-5 4 3 4-3 2 5H12z" fill="#fff"/></svg>`;
-    var iHost = `<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="16" cy="13" r="5" fill="#14b8a6"/><path d="M7 28c0-5 4-8 9-8s9 3 9 8" fill="#2dd4bf"/><rect x="26" y="15" width="4" height="8" rx="2" fill="#0d9488"/></svg>`;
-    var iAgency = `<svg width="34" height="34" viewBox="0 0 36 36"><rect x="6" y="12" width="24" height="17" rx="4" fill="#14b8a6"/><path d="M13 12V9a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3" stroke="#0f766e" stroke-width="2.5" fill="none"/><rect x="15" y="18" width="6" height="4" rx="1" fill="#fff"/></svg>`;
-    var iSeller = `<svg width="34" height="34" viewBox="0 0 36 36"><rect x="6" y="10" width="24" height="17" rx="3" fill="#10b981"/><circle cx="18" cy="18.5" r="4.5" fill="#fff"/><text x="18" y="21" font-size="8" font-weight="900" fill="#059669" text-anchor="middle">$</text></svg>`;
+    var iHost = `<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="16" cy="13" r="5" fill="#ff6b00"/><path d="M7 28c0-5 4-8 9-8s9 3 9 8" fill="#fb923c"/><rect x="26" y="15" width="4" height="8" rx="2" fill="#ea580c"/></svg>`;
+    var iAgency = `<svg width="34" height="34" viewBox="0 0 36 36"><rect x="6" y="12" width="24" height="17" rx="4" fill="#ff6b00"/><path d="M13 12V9a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3" stroke="#c2410c" stroke-width="2.5" fill="none"/><rect x="15" y="18" width="6" height="4" rx="1" fill="#fff"/></svg>`;
+    var iSeller = `<svg width="34" height="34" viewBox="0 0 36 36"><rect x="6" y="10" width="24" height="17" rx="3" fill="#ff6b00"/><circle cx="18" cy="18.5" r="4.5" fill="#fff"/><text x="18" y="21" font-size="8" font-weight="900" fill="#059669" text-anchor="middle">$</text></svg>`;
     var iSupport = `<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="19" r="10" fill="#bae6fd"/><path d="M8 19a10 10 0 0 1 20 0" stroke="#0284c7" stroke-width="3" fill="none"/><rect x="6" y="16" width="4" height="8" rx="2" fill="#0284c7"/><rect x="26" y="16" width="4" height="8" rx="2" fill="#0284c7"/></svg>`;
     var iAbout = `<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="#22c55e"/><text x="18" y="22" font-size="12" font-weight="900" fill="#fff" text-anchor="middle">ET</text></svg>`;
-    var iSetting = `<svg width="34" height="34" viewBox="0 0 36 36"><rect x="6" y="10" width="24" height="6" rx="3" fill="#2dd4bf"/><circle cx="24" cy="13" r="3" fill="#fff"/><rect x="6" y="20" width="24" height="6" rx="3" fill="#14b8a6"/><circle cx="12" cy="23" r="3" fill="#fff"/></svg>`;
+    var iSetting = `<svg width="34" height="34" viewBox="0 0 36 36"><rect x="6" y="10" width="24" height="6" rx="3" fill="#fb923c"/><circle cx="24" cy="13" r="3" fill="#fff"/><rect x="6" y="20" width="24" height="6" rx="3" fill="#ff6b00"/><circle cx="12" cy="23" r="3" fill="#fff"/></svg>`;
 
-    body = `<div style="background:linear-gradient(180deg,#ccfbf1,#f8fafc);padding:34px 16px 12px;"><div style="display:flex;align-items:center;gap:12px;" onclick="openSettingModal()"><div style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#78350f);border:2.5px solid #fde047;color:#fde047;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;flex-shrink:0;">Mame<br>Family</div><div style="flex:1;"><div style="font-weight:900;font-size:17px;color:#0f172a;">${user.name} &gt;</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-size:10px;font-weight:800;"><span style="background:#14b8a6;color:#fff;padding:2px 6px;border-radius:99px;">🎤 1</span><span style="background:#3b82f6;color:#fff;padding:2px 6px;border-radius:99px;">💎 1</span><span style="background:#a855f7;color:#fff;padding:2px 6px;border-radius:99px;">🔮 1</span><span style="background:#f59e0b;color:#fff;padding:2px 6px;border-radius:99px;">🪙 Seller</span><span style="background:#0ea5e9;color:#fff;padding:2px 6px;border-radius:99px;">🅰️ AGENCY</span></div><div onclick="event.stopPropagation();if(navigator.clipboard)navigator.clipboard.writeText('${user.uid}');alert('ID Copied: ${user.uid}')" style="font-size:11.5px;color:#475569;margin-top:4px;cursor:pointer;">ID: <b>${user.uid}</b> 📋</div></div></div><div style="display:flex;justify-content:space-around;text-align:center;margin-top:14px;padding-top:10px;border-top:1px solid rgba(0,0,0,0.06);"><div onclick="openSocialModal('followers')" style="cursor:pointer;"><b style="font-size:16px;">${(user.followers||[]).length}</b><div style="font-size:11px;color:#64748b;">Followed</div></div><div onclick="openSocialModal('following')" style="cursor:pointer;"><b style="font-size:16px;">${(user.following||[]).length}</b><div style="font-size:11px;color:#64748b;">Following</div></div><div onclick="openSocialModal('friends')" style="cursor:pointer;"><b style="font-size:16px;">${(user.following||[]).length}</b><div style="font-size:11px;color:#64748b;">Friends</div></div></div></div>`;
+    body = `<div style="background:linear-gradient(180deg,#ffedd5,#f8fafc);padding:34px 16px 12px;"><div style="display:flex;align-items:center;gap:12px;" onclick="openSettingModal()"><div style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#78350f);border:2.5px solid #fde047;color:#fde047;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;flex-shrink:0;">Mame<br>Family</div><div style="flex:1;"><div style="font-weight:900;font-size:17px;color:#0f172a;">${user.name} &gt;</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-size:10px;font-weight:800;"><span style="background:#ff6b00;color:#fff;padding:2px 6px;border-radius:99px;">🎤 1</span><span style="background:#3b82f6;color:#fff;padding:2px 6px;border-radius:99px;">💎 1</span><span style="background:#a855f7;color:#fff;padding:2px 6px;border-radius:99px;">🔮 1</span><span style="background:#f59e0b;color:#fff;padding:2px 6px;border-radius:99px;">🪙 Seller</span><span style="background:#0ea5e9;color:#fff;padding:2px 6px;border-radius:99px;">🅰️ AGENCY</span></div><div onclick="event.stopPropagation();if(navigator.clipboard)navigator.clipboard.writeText('${user.uid}');alert('ID Copied: ${user.uid}')" style="font-size:11.5px;color:#475569;margin-top:4px;cursor:pointer;">ID: <b>${user.uid}</b> 📋</div></div></div><div style="display:flex;justify-content:space-around;text-align:center;margin-top:14px;padding-top:10px;border-top:1px solid rgba(0,0,0,0.06);"><div onclick="openSocialModal('followers')" style="cursor:pointer;"><b style="font-size:16px;">${(user.followers||[]).length}</b><div style="font-size:11px;color:#64748b;">Followed</div></div><div onclick="openSocialModal('following')" style="cursor:pointer;"><b style="font-size:16px;">${(user.following||[]).length}</b><div style="font-size:11px;color:#64748b;">Following</div></div><div onclick="openSocialModal('friends')" style="cursor:pointer;"><b style="font-size:16px;">${(user.following||[]).length}</b><div style="font-size:11px;color:#64748b;">Friends</div></div></div></div>`;
     if (isOwner) {
       body += `<div class="card" style="background:linear-gradient(135deg,#1e1b4b,#311042);color:#fff;margin-top:4px;"><div style="font-size:11px;color:#fde047;font-weight:800;">👑 OWNER 3% COMMISSION VAULT</div><div style="font-size:19px;font-weight:900;margin-top:2px;">${Number(user.commissionVault || 0).toLocaleString()} Coins / Pts</div><div style="font-size:10px;color:#cbd5e1;margin-top:2px;">CBE: 1000273060937 • Telebirr: +251919108311 • ShegerPay • USDT TRC20</div></div>`;
     }
     body += `<div class="card" onclick="openVipClub()" style="background:linear-gradient(90deg,#78350f,#92400e);color:#fff;display:flex;justify-content:space-between;align-items:center;cursor:pointer;"><div><b style="color:#fde047;">👑 VIP Club</b><div style="font-size:11px;color:#fef3c7;">Upgrade to VIP and get free coins daily</div></div><span style="background:#fde047;color:#78350f;padding:5px 12px;border-radius:99px;font-weight:900;font-size:11px;">Get VIP</span></div>
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;"><div onclick="openCoinSeller('transfer')" style="cursor:pointer;flex:1;"><div style="font-size:11.5px;color:#64748b;">Coins</div><b style="font-size:18px;color:#f59e0b;">🪙 ${Number(user.coins).toLocaleString()}</b></div><div style="width:1px;height:28px;background:#e2e8f0;"></div><div onclick="openPointsHub('cashout')" style="cursor:pointer;flex:1;padding-left:16px;"><div style="font-size:11.5px;color:#64748b;">Points</div><b style="font-size:18px;color:#14b8a6;">💎 ${Number(user.points).toLocaleString()}</b></div></div>
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;"><div onclick="openCoinSeller('transfer')" style="cursor:pointer;flex:1;"><div style="font-size:11.5px;color:#64748b;">Coins</div><b style="font-size:18px;color:#f59e0b;">🪙 ${Number(user.coins).toLocaleString()}</b></div><div style="width:1px;height:28px;background:#e2e8f0;"></div><div onclick="openPointsHub('cashout')" style="cursor:pointer;flex:1;padding-left:16px;"><div style="font-size:11.5px;color:#64748b;">Points</div><b style="font-size:18px;color:#ff6b00;">💎 ${Number(user.points).toLocaleString()}</b></div></div>
       <div class="card" style="padding:14px 10px;"><div class="grid4">
         ${mIco(iRecharge, "openRecharge()", "Recharge")}
         ${mIco(iStore, "openStore()", "Store")}
@@ -924,7 +1103,7 @@ function render() {
         ${mIco(iHost, "openHostCenterModal()", "Host Center")}
         ${mIco(iAgency, "openAgency()", "Agency")}
         ${mIco(iSeller, "openCoinSeller('transfer')", "Coin Seller")}
-        ${mIco(iSupport, "openAgency()", "Support")}
+        ${mIco(iSupport, "openSupportModal()", "Support")}
         ${mIco(iAbout, "openAboutModal()", "About")}
         ${mIco(iSetting, "openSettingModal()", "Setting")}
       </div></div>`;
