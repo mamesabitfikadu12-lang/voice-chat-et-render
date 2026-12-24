@@ -1931,6 +1931,134 @@ socket.emit = function(ev, payload) {
   return __origEmit(ev, payload);
 };
 
+
+// === V18.0 UNIVERSAL 'ME' BUTTONS & SAFE DEFAULTS FOR EVERY USER ===
+(function() {
+  var _prevRender = render;
+  render = function() {
+    if (user) {
+      if (!Array.isArray(user.backpack)) user.backpack = ["🎤 Starter Mic Frame (7d)", "✨ Welcome Entry Effect"];
+      if (!Array.isArray(user.badges)) user.badges = ["🌟 New Star", "🎙️ Voice Member"];
+      if (typeof user.vip !== "number") user.vip = 0;
+      if (typeof user.level !== "number") user.level = 1;
+      if (typeof user.coins !== "number") user.coins = 10000;
+      if (typeof user.points !== "number") user.points = 0;
+    }
+    _prevRender();
+  };
+})();
+
+function openVipModal() {
+  openModal("👑 VIP Club Privileges",
+    `<div style="padding:8px 0;">
+      <div style="background:linear-gradient(135deg,#78350f,#f59e0b);color:#fff;padding:12px;border-radius:12px;margin-bottom:10px;">
+        <b>Current Status:</b> VIP ${user.vip || 0} &nbsp;|&nbsp; <b>Coins:</b> ${(user.coins||0).toLocaleString()}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button onclick="buyVipLevel(1, 5000)" class="btn">VIP 1 (5,000 Coins)</button>
+        <button onclick="buyVipLevel(2, 15000)" class="btn">VIP 2 (15,000 Coins)</button>
+        <button onclick="buyVipLevel(3, 50000)" class="btn-teal">VIP 3 (50,000 Coins)</button>
+        <button onclick="buyVipLevel(5, 150000)" class="btn" style="background:#7c3aed;">SVIP 5 (150k Coins)</button>
+      </div>
+    </div>`
+  );
+}
+
+function buyVipLevel(lvl, cost) {
+  if ((user.coins || 0) < cost) { alert("Insufficient Coins! Tap Recharge first."); return; }
+  user.coins -= cost;
+  user.vip = Math.max(user.vip || 0, lvl);
+  closeModal(); render();
+  alert("👑 Congratulations! You upgraded to VIP " + lvl + "!");
+}
+
+function openStoreModal() {
+  openModal("🏪 Avatar Frames & Entry Rides Store",
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0;">
+      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center;">
+        <div style="font-size:28px;">👑</div><b>Golden Crown Frame</b><div style="font-size:11px;color:#64748b;">2,000 Coins</div>
+        <button onclick="buyStoreItem('👑 Golden Crown Frame', 2000)" class="btn" style="margin-top:6px;padding:6px;">Buy</button>
+      </div>
+      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center;">
+        <div style="font-size:28px;">🏎️</div><b>Sports Car Entry</b><div style="font-size:11px;color:#64748b;">5,000 Coins</div>
+        <button onclick="buyStoreItem('🏎️ Sports Car Entry', 5000)" class="btn-teal" style="margin-top:6px;padding:6px;">Buy</button>
+      </div>
+      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center;">
+        <div style="font-size:28px;">🐉</div><b>Fire Dragon Ride</b><div style="font-size:11px;color:#64748b;">10,000 Coins</div>
+        <button onclick="buyStoreItem('🐉 Fire Dragon Ride', 10000)" class="btn" style="margin-top:6px;padding:6px;">Buy</button>
+      </div>
+      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center;">
+        <div style="font-size:28px;">💎</div><b>Diamond Mic Ring</b><div style="font-size:11px;color:#64748b;">3,000 Coins</div>
+        <button onclick="buyStoreItem('💎 Diamond Mic Ring', 3000)" class="btn-teal" style="margin-top:6px;padding:6px;">Buy</button>
+      </div>
+    </div>`
+  );
+}
+
+function buyStoreItem(item, cost) {
+  if ((user.coins || 0) < cost) { alert("Insufficient Coins!"); return; }
+  user.coins -= cost;
+  if (!Array.isArray(user.backpack)) user.backpack = [];
+  user.backpack.push(item);
+  closeModal(); render();
+  alert("✅ Purchased " + item + "! Check your Backpack.");
+}
+
+function openInvitationModal() {
+  var inviteLink = location.origin + "/?ref=" + user.uid;
+  openModal("🤝 Invite Friends & Earn Coins",
+    `<div style="text-align:center;padding:8px;">
+      <p style="font-size:12px;color:#475569;">Share your invite link and earn <b>+1,000 Coins</b> for every friend who joins!</p>
+      <input readonly value="${inviteLink}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:10px;font-size:11px;margin:8px 0;" />
+      <button onclick="navigator.clipboard&&navigator.clipboard.writeText('${inviteLink}');alert('✅ Invite link copied!')" class="btn">📋 Copy Invite Link</button>
+    </div>`
+  );
+}
+
+function openBackpackModal() {
+  var items = Array.isArray(user.backpack) ? user.backpack : ["🎤 Starter Mic Frame"];
+  openModal("🎒 My Backpack (" + items.length + ")",
+    `<div style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
+      ${items.map(function(it) { return '<div style="background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;"><b>' + it + '</b><span style="color:#10b981;font-size:11px;font-weight:800;">Equipped ✓</span></div>'; }).join("")}
+    </div>`
+  );
+}
+
+function openLevelModal() {
+  openModal("⭐ Wealth & Charm Level",
+    `<div style="text-align:center;padding:10px;">
+      <div style="font-size:36px;">🏅</div>
+      <b>Level ${user.level || 1}</b>
+      <p style="font-size:12px;color:#64748b;margin:8px 0;">Send gifts, speak in Voice Rooms, and complete daily tasks to level up!</p>
+      <div style="background:#e2e8f0;border-radius:99px;height:10px;overflow:hidden;"><div style="background:#f97316;width:45%;height:100%;"></div></div>
+    </div>`
+  );
+}
+
+function openTaskModal() {
+  openModal("📋 Daily Tasks & Rewards",
+    `<div style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
+      <div style="background:#f8fafc;padding:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;">
+        <div><b>Daily Check-In</b><div style="font-size:11px;color:#64748b;">+200 Free Coins</div></div>
+        <button onclick="user.coins=(user.coins||0)+200;closeModal();render();alert('🎉 +200 Coins Claimed!')" class="btn" style="padding:6px 12px;">Claim</button>
+      </div>
+      <div style="background:#f8fafc;padding:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;">
+        <div><b>Join a Live Voice Room</b><div style="font-size:11px;color:#64748b;">+300 Free Coins</div></div>
+        <button onclick="user.coins=(user.coins||0)+300;closeModal();render();alert('🎉 +300 Coins Claimed!')" class="btn-teal" style="padding:6px 12px;">Claim</button>
+      </div>
+    </div>`
+  );
+}
+
+function openBadgeModal() {
+  var badges = Array.isArray(user.badges) ? user.badges : ["🌟 New Star", "🎙️ Voice Member"];
+  openModal("🎖️ My Badges (" + badges.length + ")",
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0;">
+      ${badges.map(function(b) { return '<div style="background:#fffbeb;border:1px solid #fcd34d;padding:12px;border-radius:12px;text-align:center;font-weight:800;">' + b + '</div>'; }).join("")}
+    </div>`
+  );
+}
+
 </script>
 <div id="modal-root"></div>
 </body>
