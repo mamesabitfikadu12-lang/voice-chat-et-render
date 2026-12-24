@@ -2059,6 +2059,50 @@ function openBadgeModal() {
   );
 }
 
+
+// === V19.0 PLAYABLE ROOM MINI-GAMES ENGINE ===
+function openGameCenter() {
+  openModal("🎮 Live Room Mini-Games",
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0;">
+      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center;">
+        <div style="font-size:28px;">🎡</div><b>Lucky Wheel</b><div style="font-size:11px;color:#64748b;">Bet 200 -> Win up to 1,000</div>
+        <button onclick="playRoomMiniGame('🎡 Lucky Wheel', 200, 1000)" class="btn" style="margin-top:6px;padding:6px;">Spin</button>
+      </div>
+      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center;">
+        <div style="font-size:28px;">🎲</div><b>Lucky Dice</b><div style="font-size:11px;color:#64748b;">Bet 500 -> Win up to 2,500</div>
+        <button onclick="playRoomMiniGame('🎲 Lucky Dice', 500, 2500)" class="btn-teal" style="margin-top:6px;padding:6px;">Roll</button>
+      </div>
+      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center;">
+        <div style="font-size:28px;">🎰</div><b>Fruit Slot</b><div style="font-size:11px;color:#64748b;">Bet 1,000 -> Win up to 5,000</div>
+        <button onclick="playRoomMiniGame('🎰 Fruit Slot', 1000, 5000)" class="btn" style="background:#7c3aed;margin-top:6px;padding:6px;">Play</button>
+      </div>
+      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center;">
+        <div style="font-size:28px;">🏎️</div><b>Turbo Race</b><div style="font-size:11px;color:#64748b;">Bet 2,000 -> Win up to 10,000</div>
+        <button onclick="playRoomMiniGame('🏎️ Turbo Race', 2000, 10000)" class="btn" style="background:#f59e0b;margin-top:6px;padding:6px;">Race</button>
+      </div>
+    </div>`
+  );
+}
+
+function playRoomMiniGame(gameName, bet, maxWin) {
+  if ((user.coins || 0) < bet) { alert("Insufficient Coins! Tap Recharge first."); return; }
+  user.coins -= bet;
+  var won = Math.random() < 0.55;
+  var prize = won ? Math.floor(bet * 1.5 + Math.random() * (maxWin - bet)) : 0;
+  if (won) user.coins += prize;
+  fetch("/api/coins/spend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, amount: won ? 0 : bet }) }).catch(function(){});
+  if (activeRoomId) {
+    socket.emit("room_chat", {
+      roomId: activeRoomId,
+      uid: user.uid,
+      name: user.name,
+      text: won ? ("🎉 Won +" + prize.toLocaleString() + " Coins in " + gameName + "!") : ("🎮 Played " + gameName + " — good luck next round!")
+    });
+  }
+  closeModal(); render();
+  alert(won ? ("🎉 YOU WON +" + prize.toLocaleString() + " COINS in " + gameName + "!") : ("😅 Almost! Try again in " + gameName + "!"));
+}
+
 </script>
 <div id="modal-root"></div>
 </body>
