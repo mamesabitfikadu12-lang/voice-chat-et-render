@@ -12,7 +12,7 @@ const io = new Server(server, { cors: { origin: "*" } });
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
-const DB_FILE = path.join(__dirname, "db.json");
+const DB_FILE = fs.existsSync("/var/data") ? "/var/data/db.json" : path.join(__dirname, "db.json");
 function loadDB() {
   try {
     if (fs.existsSync(DB_FILE)) return JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
@@ -62,6 +62,10 @@ async function restoreCloudDB() {
       const raw = Buffer.from(j.content, "base64").toString("utf8");
       const parsed = JSON.parse(raw);
       if (parsed && parsed.users) {
+        db.users = Object.assign({}, parsed.users, db.users);
+        if (parsed.rooms) db.rooms = Object.assign({}, parsed.rooms, db.rooms);
+        if (parsed.moments && parsed.moments.length > (db.moments || []).length) db.moments = parsed.moments;
+        if (parsed.dms) db.dms = Object.assign({}, parsed.dms, db.dms);
         db = Object.assign(db, parsed);
         fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); scheduleCloudBackup();
         console.log("✅ CLOUD DB RESTORED:", Object.keys(db.users).length, "users");
@@ -255,6 +259,15 @@ app.post("/api/auth/login", (req, res) => {
 });
 
 app.post("/api/user/sync", (req, res) => {
+
+  if (db.users[uid]) {
+    if (name && name !== "User_" + String(uid).slice(-4)) db.users[uid].name = name;
+    if (uid === "1005167") {
+      db.users[uid].role = "owner";
+      db.users[uid].coins = Math.max(db.users[uid].coins || 0, 596000343);
+    }
+  }
+
   if (req.body) req.body.uid = resolveOwnerUid(req.body.uid, req.body.email);
   const { uid, name } = req.body || {};
   if (!uid) return res.json({ ok: false, needAuth: true });
