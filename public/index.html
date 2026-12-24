@@ -1634,6 +1634,114 @@ document.addEventListener("touchstart", function() {
   document.querySelectorAll("audio").forEach(function(a) { a.muted = false; a.volume = 1.0; a.play().catch(function(){}); });
 }, { passive: true });
 render();
+
+// === ANDROID WEBVIEW APK & CHROME SINGLE-CONTEXT LIVE VOICE ENGINE ===
+var __wvCtx = null, __wvProc = null, __wvSrc = null, __wvMute = null, __wvNextTime = 0;
+
+function getWvCtx() {
+  if (!__wvCtx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) __wvCtx = new AC();
+  }
+  if (__wvCtx && __wvCtx.state === "suspended") __wvCtx.resume().catch(function(){});
+  return __wvCtx;
+}
+
+function f32ToB64(buf, inRate) {
+  var ratio = Math.max(1, (inRate || 48000) / 16000);
+  var outLen = Math.floor(buf.length / ratio);
+  var i16 = new Int16Array(outLen);
+  var peak = 0;
+  for (var i = 0; i < outLen; i++) {
+    var s = Math.max(-1, Math.min(1, buf[Math.floor(i * ratio)]));
+    if (Math.abs(s) > peak) peak = Math.abs(s);
+    i16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+  }
+  if (peak < 0.003) return "";
+  var u8 = new Uint8Array(i16.buffer);
+  var bin = "";
+  for (var j = 0; j < u8.length; j++) bin += String.fromCharCode(u8[j]);
+  return btoa(bin);
+}
+
+function b64ToF32(b64) {
+  var bin = atob(b64);
+  var u8 = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  var i16 = new Int16Array(u8.buffer);
+  var f32 = new Float32Array(i16.length);
+  for (var j = 0; j < i16.length; j++) f32[j] = i16[j] / 32768.0;
+  return f32;
+}
+
+function startDirectMicStream(stream) {
+  try {
+    var ctx = getWvCtx();
+    if (!ctx) return;
+    if (__wvProc) { try { __wvProc.disconnect(); } catch(e){} }
+    if (__wvSrc) { try { __wvSrc.disconnect(); } catch(e){} }
+    __wvSrc = ctx.createMediaStreamSource(stream);
+    __wvProc = ctx.createScriptProcessor(4096, 1, 1);
+    __wvMute = ctx.createGain();
+    __wvMute.gain.value = 0;
+    __wvProc.onaudioprocess = function(ev) {
+      if (!activeRoomId || mySeat <= 0 || muted || isRecordingVoice) return;
+      var b64 = f32ToB64(ev.inputBuffer.getChannelData(0), ctx.sampleRate || 48000);
+      if (b64) {
+        socket.emit("voice_pcm", { roomId: activeRoomId, fromUid: user.uid, pcm: b64 });
+      }
+    };
+    __wvSrc.connect(__wvProc);
+    __wvProc.connect(__wvMute);
+    __wvMute.connect(ctx.destination);
+    zegoStatus = "Live Voice ON 🟢";
+  } catch (e) {}
+}
+
+socket.off("voice_pcm");
+socket.on("voice_pcm", function(data) {
+  if (!activeRoomId || !data || !data.pcm || data.fromSocket === socket.id || String(data.fromUid) === String(user.uid)) return;
+  if (typeof data.pcm !== "string" || data.pcm.indexOf("data:") === 0) return;
+  try {
+    var ctx = getWvCtx();
+    if (!ctx) return;
+    var f32 = b64ToF32(data.pcm);
+    if (!f32 || !f32.length) return;
+    var buf = ctx.createBuffer(1, f32.length, 16000);
+    buf.getChannelData(0).set(f32);
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    var now = ctx.currentTime;
+    if (__wvNextTime < now) __wvNextTime = now + 0.03;
+    src.start(__wvNextTime);
+    __wvNextTime += buf.duration;
+  } catch (e) {}
+});
+
+function unlockAllRoomAudio() {
+  var ctx = getWvCtx();
+  if (ctx) {
+    try {
+      var osc = ctx.createOscillator(), g = ctx.createGain();
+      g.gain.value = 0.05; osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.12);
+    } catch (e) {}
+  }
+  if (activeRoomId) {
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false })
+      .then(function(st) {
+        localMicStream = st;
+        startDirectMicStream(st);
+        render();
+        alert("🔊 Live Voice & Speaker Activated (" + (ctx ? ctx.sampleRate + "Hz" : "ON") + ")!");
+      })
+      .catch(function() {
+        alert("Please allow Microphone permission in Phone Settings -> Apps -> Voice Chat ET!");
+      });
+  }
+}
+
 </script>
 <div id="modal-root"></div>
 </body>
