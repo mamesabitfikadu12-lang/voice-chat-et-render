@@ -1623,7 +1623,7 @@ if (user && user.uid === "1005167") { user.role = "owner"; }
 
     body = `<div style="background:linear-gradient(180deg,#ffedd5,#f8fafc);padding:34px 16px 12px;"><div style="display:flex;align-items:center;gap:12px;" onclick="openProfileEditorModal()">${avHtml}<div style="flex:1;"><div style="font-weight:900;font-size:17px;color:#0f172a;">${user.name} <span style="font-size:11px;color:#ff6b00;">✏️ Edit &gt;</span></div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;font-size:10px;font-weight:800;"><span style="background:#ff6b00;color:#fff;padding:2px 6px;border-radius:99px;">🎤 ${mLv}</span><span style="background:#3b82f6;color:#fff;padding:2px 6px;border-radius:99px;">💎 ${wLv}</span><span style="background:#a855f7;color:#fff;padding:2px 6px;border-radius:99px;">🔮 ${chLv}</span>${showSeller?'<span style="background:#f59e0b;color:#fff;padding:2px 6px;border-radius:99px;">🪙 Seller</span>':''}${showAgency?'<span style="background:#0ea5e9;color:#fff;padding:2px 6px;border-radius:99px;">🅰️ AGENCY</span>':''}</div><div onclick="event.stopPropagation();if(navigator.clipboard)navigator.clipboard.writeText('${user.uid}');alert('ID Copied: ${user.uid}')" style="font-size:11.5px;color:#475569;margin-top:4px;cursor:pointer;">ID: <b>${user.uid}</b> 📋 ${famTitle ? '• 🛡️ ' + famTitle : ''}</div></div></div><div style="display:flex;justify-content:space-around;text-align:center;margin-top:14px;padding-top:10px;border-top:1px solid rgba(0,0,0,0.06);"><div onclick="openSocialModal('followers')" style="cursor:pointer;"><b style="font-size:16px;">${(user.followers||[]).length}</b><div style="font-size:11px;color:#64748b;">Followed</div></div><div onclick="openSocialModal('following')" style="cursor:pointer;"><b style="font-size:16px;">${(user.following||[]).length}</b><div style="font-size:11px;color:#64748b;">Following</div></div><div onclick="openSocialModal('friends')" style="cursor:pointer;"><b style="font-size:16px;">${(user.following||[]).filter(id=>(user.followers||[]).includes(id)).length}</b><div style="font-size:11px;color:#64748b;">Friends</div></div></div></div>`;
     if (isOwner) {
-      body += `<div class="card" style="background:linear-gradient(135deg,#1e1b4b,#311042);color:#fff;margin-top:4px;"><div style="font-size:11px;color:#fde047;font-weight:800;">👑 OWNER 3% COMMISSION VAULT</div><div style="font-size:19px;font-weight:900;margin-top:2px;">${Number(user.commissionVault || 0).toLocaleString()} Coins / Pts</div><div style="font-size:10px;color:#cbd5e1;margin-top:2px;">CBE: 1000273060937 • Telebirr: +251919108311 • ShegerPay • USDT TRC20</div></div>`;
+      body += `<div class="card" style="background:linear-gradient(135deg,#1e1b4b,#311042);color:#fff;margin-top:4px;"><div style="font-size:11px;color:#fde047;font-weight:800;">👑 OWNER COMMISSION VAULT (TAP TO MANAGE)</div><div style="font-size:19px;font-weight:900;margin-top:2px;">${Number(user.commissionVault || 0).toLocaleString()} Coins / Pts</div><div style="font-size:10px;color:#cbd5e1;margin-top:2px;">CBE: 1000273060937 • Telebirr: +251919108311 • ShegerPay • USDT TRC20</div></div>`;
     }
     body += `<div class="card" onclick="openVipClub()" style="background:linear-gradient(90deg,#78350f,#92400e);color:#fff;display:flex;justify-content:space-between;align-items:center;cursor:pointer;"><div><b style="color:#fde047;">👑 VIP Club</b><div style="font-size:11px;color:#fef3c7;">Upgrade to VIP and get free coins daily</div></div><span style="background:#fde047;color:#78350f;padding:5px 12px;border-radius:99px;font-weight:900;font-size:11px;">Get VIP</span></div>
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;"><div onclick="openCoinSeller('transfer')" style="cursor:pointer;flex:1;"><div style="font-size:11.5px;color:#64748b;">Coins</div><b style="font-size:18px;color:#f59e0b;">🪙 ${Number(user.coins).toLocaleString()}</b></div><div style="width:1px;height:28px;background:#e2e8f0;"></div><div onclick="openPointsHub('cashout')" style="cursor:pointer;flex:1;padding-left:16px;"><div style="font-size:11.5px;color:#64748b;">Points</div><b style="font-size:18px;color:#ff6b00;">💎 ${Number(user.points).toLocaleString()}</b></div></div>
@@ -2243,6 +2243,80 @@ function openBadgeModal() {
       ${rows}
     </div>`
   );
+}
+
+
+// === V27.0 ADMIN ACCOUNTING, COMMISSION CUT & ETB/USDT RATE MANAGER ===
+function openAdminAccountingModal() {
+  fetch("/api/admin/economy").then(function(r) { return r.json(); }).then(function(d) {
+    var ec = (d && d.economy) ? d.economy : {
+      ownerCutPct: 30, agencyCutPct: 10, hostSharePct: 60,
+      coinBuyEtbPer10k: 200, coinBuyUsdtPer10k: 1.5,
+      pointCashoutEtbPer10k: 110, pointCashoutUsdtPer10k: 0.82, vaultCoins: 48756
+    };
+    var logs = (d && Array.isArray(d.ledger)) ? d.ledger : [];
+    var netMarginPct = Math.round(((ec.coinBuyEtbPer10k - ec.pointCashoutEtbPer10k) / Math.max(1, ec.coinBuyEtbPer10k)) * 100);
+
+    var logRows = logs.length ? logs.map(function(tx) {
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 8px;border-bottom:1px solid #e2e8f0;font-size:11px;">
+        <div><b>${tx.type}</b> <span style="color:#64748b;">(${tx.time})</span><div style="color:#475569;">${tx.note || ('UID: ' + tx.uid)}</div></div>
+        <div style="text-align:right;font-weight:800;color:#0f172a;">${tx.coins ? tx.coins.toLocaleString()+' Coins' : ''} ${tx.etb ? tx.etb+' ETB' : ''}</div>
+      </div>`;
+    }).join("") : '<div style="text-align:center;padding:12px;font-size:11px;color:#64748b;">No transactions recorded yet — all new gifts, recharges & games appear here automatically.</div>';
+
+    openModal("📊 Owner Accounting & Rate Control",
+      `<div style="max-height:72vh;overflow-y:auto;padding-right:2px;">
+        <div style="background:linear-gradient(135deg,#1e1b4b,#312e81);color:#fff;border-radius:14px;padding:12px;margin-bottom:10px;">
+          <div style="font-size:10px;color:#c7d2fe;font-weight:800;">COST-BENEFIT PROFIT MARGIN</div>
+          <div style="font-size:18px;font-weight:900;color:#fde047;">+${netMarginPct}% Net Profit Margin</div>
+          <div style="font-size:11px;color:#e0e7ff;margin-top:2px;">Vault: ${(ec.vaultCoins||0).toLocaleString()} Coins • Split: ${ec.ownerCutPct}% Owner / ${ec.agencyCutPct}% Agency / ${ec.hostSharePct}% Host</div>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:900;margin-bottom:6px;color:#0f172a;">1. Commission Split (%)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;">
+            <div><label>Owner Cut (%)</label><input id="ec-owner" type="number" value="${ec.ownerCutPct}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:8px;" /></div>
+            <div><label>Agency Cut (%)</label><input id="ec-agency" type="number" value="${ec.agencyCutPct}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:8px;" /></div>
+          </div>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:900;margin-bottom:6px;color:#0f172a;">2. 10,000 Coins / Points Rate (ETB & USDT)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;">
+            <div><label>Buy 10k Coins (ETB)</label><input id="ec-buy-etb" type="number" value="${ec.coinBuyEtbPer10k}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:8px;" /></div>
+            <div><label>Buy 10k Coins (USDT)</label><input id="ec-buy-usdt" type="number" step="0.01" value="${ec.coinBuyUsdtPer10k}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:8px;" /></div>
+            <div><label>Host Cashout 10k (ETB)</label><input id="ec-sell-etb" type="number" value="${ec.pointCashoutEtbPer10k}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:8px;" /></div>
+            <div><label>Host Cashout 10k (USDT)</label><input id="ec-sell-usdt" type="number" step="0.01" value="${ec.pointCashoutUsdtPer10k}" style="width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:8px;" /></div>
+          </div>
+          <button onclick="saveAdminEconomy()" class="btn" style="width:100%;margin-top:8px;">💾 Save Rates & Commission Split</button>
+        </div>
+
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px;">
+          <div style="font-size:12px;font-weight:900;margin-bottom:4px;color:#0f172a;">3. Financial Ledger & Commission Logs</div>
+          ${logRows}
+        </div>
+      </div>`
+    );
+  });
+}
+
+function saveAdminEconomy() {
+  var payload = {
+    ownerCutPct: Number(document.getElementById("ec-owner").value || 30),
+    agencyCutPct: Number(document.getElementById("ec-agency").value || 10),
+    coinBuyEtbPer10k: Number(document.getElementById("ec-buy-etb").value || 200),
+    coinBuyUsdtPer10k: Number(document.getElementById("ec-buy-usdt").value || 1.5),
+    pointCashoutEtbPer10k: Number(document.getElementById("ec-sell-etb").value || 110),
+    pointCashoutUsdtPer10k: Number(document.getElementById("ec-sell-usdt").value || 0.82)
+  };
+  fetch("/api/admin/economy", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(function() {
+    closeModal();
+    alert("✅ Accounting Rates & Commission Split Saved!");
+  });
 }
 
 </script>

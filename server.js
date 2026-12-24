@@ -112,6 +112,51 @@ function resolveOwnerUid(rawUid, email) {
   return u;
 }
 
+
+// === V27.0 FULL ACCOUNTING, COMMISSION SPLIT & TRANSACTION LEDGER ===
+if (!db.economy) {
+  db.economy = {
+    ownerCutPct: 30,
+    agencyCutPct: 10,
+    hostSharePct: 60,
+    coinBuyEtbPer10k: 200,
+    coinBuyUsdtPer10k: 1.50,
+    pointCashoutEtbPer10k: 110,
+    pointCashoutUsdtPer10k: 0.82,
+    vaultCoins: 48756,
+    totalRevenueEtb: 0
+  };
+}
+if (!Array.isArray(db.ledger)) db.ledger = [];
+
+function logTx(type, uid, coins, points, etb, note) {
+  if (!Array.isArray(db.ledger)) db.ledger = [];
+  db.ledger.unshift({
+    id: "TX" + Date.now().toString().slice(-6),
+    time: new Date().toISOString().replace("T", " ").slice(0, 16),
+    type, uid, coins: Number(coins || 0), points: Number(points || 0), etb: Number(etb || 0), note: note || ""
+  });
+  if (db.ledger.length > 200) db.ledger.length = 200;
+}
+
+app.get("/api/admin/economy", (req, res) => {
+  res.json({ ok: true, economy: db.economy, ledger: (db.ledger || []).slice(0, 50) });
+});
+
+app.post("/api/admin/economy", (req, res) => {
+  const b = req.body || {};
+  if (b.ownerCutPct !== undefined) db.economy.ownerCutPct = Math.max(5, Math.min(70, Number(b.ownerCutPct)));
+  if (b.agencyCutPct !== undefined) db.economy.agencyCutPct = Math.max(0, Math.min(30, Number(b.agencyCutPct)));
+  db.economy.hostSharePct = Math.max(10, 100 - db.economy.ownerCutPct - db.economy.agencyCutPct);
+  if (b.coinBuyEtbPer10k !== undefined) db.economy.coinBuyEtbPer10k = Number(b.coinBuyEtbPer10k);
+  if (b.coinBuyUsdtPer10k !== undefined) db.economy.coinBuyUsdtPer10k = Number(b.coinBuyUsdtPer10k);
+  if (b.pointCashoutEtbPer10k !== undefined) db.economy.pointCashoutEtbPer10k = Number(b.pointCashoutEtbPer10k);
+  if (b.pointCashoutUsdtPer10k !== undefined) db.economy.pointCashoutUsdtPer10k = Number(b.pointCashoutUsdtPer10k);
+  logTx("RATE_UPDATE", "1005167", 0, 0, 0, `Split ${db.economy.ownerCutPct}%/${db.economy.agencyCutPct}%/${db.economy.hostSharePct}%`);
+  saveDB();
+  res.json({ ok: true, economy: db.economy });
+});
+
 function saveDB() {
   try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); scheduleCloudBackup(); } catch (e) {}
 }
