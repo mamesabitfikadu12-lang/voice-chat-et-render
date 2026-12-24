@@ -98,6 +98,19 @@ if (db.users["8844427"]) {
   db.users["8844427"].role = "owner";
 }
 
+
+function resolveOwnerUid(rawUid, email) {
+  const e = String(email || "").toLowerCase().trim();
+  const u = String(rawUid || "").trim();
+  if (e === "mamesabitfikadu12@gmail.com" || u === "8844427" || u === "1005167") return "1005167";
+  return u;
+}
+if (db.users["8844427"] && db.users["1005167"]) {
+  db.users["1005167"].points = (db.users["1005167"].points || 0) + (db.users["8844427"].points || 0);
+  db.users["1005167"].coins = Math.max(db.users["1005167"].coins || 0, 595999743);
+  delete db.users["8844427"];
+}
+
 function saveDB() {
   try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); scheduleCloudBackup(); } catch (e) {}
 }
@@ -200,6 +213,7 @@ app.get("/api/users/discover", (req, res) => {
 });
 
 app.post("/api/auth/login", (req, res) => {
+  if (req.body) req.body.uid = resolveOwnerUid(req.body.uid, req.body.email);
   const { mode, name, email, password, refUid, loginUid } = req.body || {};
   if (mode === "login") {
     const id = String(loginUid || "").trim();
@@ -235,6 +249,7 @@ app.post("/api/auth/login", (req, res) => {
 });
 
 app.post("/api/user/sync", (req, res) => {
+  if (req.body) req.body.uid = resolveOwnerUid(req.body.uid, req.body.email);
   const { uid, name } = req.body || {};
   if (!uid) return res.json({ ok: false, needAuth: true });
   if (!db.users[uid]) {
