@@ -91,6 +91,13 @@ function scheduleCloudBackup() {
   }, 4000);
 }
 
+
+if (db.users["8844427"]) {
+  db.users["8844427"].coins = Math.max(db.users["8844427"].coins || 0, 596000000);
+  db.users["8844427"].points = Math.max(db.users["8844427"].points || 0, 200000);
+  db.users["8844427"].role = "owner";
+}
+
 function saveDB() {
   try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); scheduleCloudBackup(); } catch (e) {}
 }
@@ -233,10 +240,10 @@ app.post("/api/user/sync", (req, res) => {
   if (!db.users[uid]) {
     db.users[uid] = {
       uid: String(uid), name: name || ("User_" + String(uid).slice(-4)),
-      coins: (uid === "1005167" || uid === "1502782") ? 596000000 : 0,
-      points: (uid === "1005167" || uid === "1502782") ? 200000 : 0,
+      coins: (uid === "1005167" || uid === "1502782" || uid === "8844427") ? 596000000 : 0,
+      points: (uid === "1005167" || uid === "1502782" || uid === "8844427") ? 200000 : 0,
       frozenPoints: 0, commissionVault: 0, vip: 1, vipExpire: 0,
-      role: (uid === "1005167" || uid === "1502782") ? "owner" : "user",
+      role: (uid === "1005167" || uid === "1502782" || uid === "8844427") ? "owner" : "user",
       bag: [], equippedFrame: "", equippedTheme: "", badges: [],
       following: [], followers: [], loan: 0, tasks: {}, lastTaskReset: Date.now(),
       stats: { roomMins: 0, micMins: 0, giftsSent: 0, giftsRecv: 0, gamesPlayed: 0, recharged: 0 }
@@ -252,7 +259,7 @@ app.post("/api/user/sync", (req, res) => {
   }
   saveDB();
   const userDms = db.dms.filter(m => m.toUid === uid || m.fromUid === uid).slice(-40);
-  const isOwner = (uid === "1005167" || uid === "1502782");
+  const isOwner = (uid === "1005167" || uid === "1502782" || uid === "8844427");
   const supList = (db.supports || []).filter(x => isOwner || x.uid === uid).slice(-50);
   res.json({ ok: true, user: u, moments: db.moments, dms: userDms, supports: supList, rooms: Object.values(rooms) });
 });
