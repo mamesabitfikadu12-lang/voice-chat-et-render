@@ -258,7 +258,7 @@ cashoutBtn.addEventListener('click', () => {
 function showResult(title, multiplier, winAmount, isWin) {
     resultTitle.innerText = title;
     resultMultiplier.innerText = multiplier.toFixed(2) + 'x';
-    winAmountEl.innerText = isWin ? '+$' + winAmount.toFixed(2) : '-$' + currentBet.toFixed(2);
+    winAmountEl.innerText = isWin ? '+🪙 ' + winAmount.toFixed(2) : '-🪙 ' + currentBet.toFixed(2);
     winAmountEl.className = isWin ? 'win-amount' : 'win-amount lose-text';
     
     overlay.style.display = 'flex';

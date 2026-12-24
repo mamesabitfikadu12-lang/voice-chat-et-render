@@ -163,7 +163,7 @@ function handleOpenPosition(type) {
   // DOM visual update
   const profitWidgetVal = document.getElementById('widget-profit');
   if (profitWidgetVal) {
-    profitWidgetVal.innerText = '$0.00';
+    profitWidgetVal.innerText = '🪙 0.00';
     profitWidgetVal.className = 'pnl-val-compact text-up';
   }
   const widgetFrame = document.getElementById('active-position-widget');

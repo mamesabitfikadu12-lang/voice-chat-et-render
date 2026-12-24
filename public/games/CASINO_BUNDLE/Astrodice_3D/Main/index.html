@@ -185,10 +185,10 @@
             <div class="setting-item">
               <span class="setting-title-lbl">Quick Bet Presets:</span>
               <div class="presets-bet-grid">
-                <button class="preset-bet-btn" data-preset="10">$10</button>
-                <button class="preset-bet-btn" data-preset="25">$25</button>
-                <button class="preset-bet-btn" data-preset="50">$50</button>
-                <button class="preset-bet-btn" data-preset="100">$100</button>
+                <button class="preset-bet-btn" data-preset="10">🪙 10</button>
+                <button class="preset-bet-btn" data-preset="25">🪙 25</button>
+                <button class="preset-bet-btn" data-preset="50">🪙 50</button>
+                <button class="preset-bet-btn" data-preset="100">🪙 100</button>
               </div>
             </div>
 
@@ -224,7 +224,7 @@
             <div class="win-toast-emoji">🎉</div>
             <div class="win-toast-content">
               <div class="win-toast-title">BIG WIN!</div>
-              <div class="win-toast-amount" id="win_toast_amount">+$0</div>
+              <div class="win-toast-amount" id="win_toast_amount">+🪙 0</div>
             </div>
             <button class="win-toast-close" id="btn_close_toast" title="Dismiss">✕</button>
           </div>
@@ -253,7 +253,7 @@
             </div>
             <div class="balance-info">
               <span class="balance-lbl">Balance</span>
-              <span class="balance-num" id="balance_num_val">$1,000</span>
+              <span class="balance-num" id="balance_num_val">🪙 1,000</span>
             </div>
           </div>
 
@@ -264,7 +264,7 @@
             </button>
 
             <!-- Reset balance rounded btn -->
-            <button class="clay-round-btn" id="btn_reset_balance" title="Reset Balance to $1,000">
+            <button class="clay-round-btn" id="btn_reset_balance" title="Reset Balance to 🪙 1,000">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
                 <path d="M3 3v5h5"/>
@@ -357,7 +357,7 @@
               
               <div class="bet-display-box">
                 <span class="bet-title">Current Bet</span>
-                <span class="bet-value" id="bet_val_text">$10</span>
+                <span class="bet-value" id="bet_val_text">🪙 10</span>
               </div>
 
               <button class="clay-control-btn" id="btn_bet_max">MAX</button>
@@ -508,10 +508,10 @@
             <h3 class="modal-title">Out of Coins!</h3>
 
             <p class="warn-descr">
-              You do not have enough coins left to match your bet of <strong class="gold-high" id="warn_bet_val_text">$10</strong>. Take a free credit restock to keep playing!
+              You do not have enough coins left to match your bet of <strong class="gold-high" id="warn_bet_val_text">🪙 10</strong>. Take a free credit restock to keep playing!
             </p>
 
-            <button class="modal-action-btn btn-refill" id="btn_refill_credits">Get Free Restock (+$1,000)</button>
+            <button class="modal-action-btn btn-refill" id="btn_refill_credits">Get Free Restock (+🪙 1,000)</button>
           </div>
         </div>
 
@@ -606,8 +606,8 @@
     while ((n = walker.nextNode())) {
       var v = n.nodeValue;
       if (!v) continue;
-      if (v.includes("$1,000") || v.includes("$1000") || v.includes("1000.00 EUR") || v.includes("1,000.00")) {
-        n.nodeValue = v.replace(/\$1,?000(\.00)?|1,?000\.00\s*EUR/gi, coins.toLocaleString() + " Coins");
+      if (v.includes("🪙 1,000") || v.includes("🪙 1000") || v.includes("1000.00 EUR") || v.includes("1,000.00")) {
+        n.nodeValue = v.replace(/\🪙 1,?000(\.00)?|1,?000\.00\s*EUR/gi, coins.toLocaleString() + " Coins");
       } else if (v.includes("$") || v.includes("EUR")) {
         n.nodeValue = v.replace(/\$/g, "").replace(/EUR/gi, "Coins");
       }

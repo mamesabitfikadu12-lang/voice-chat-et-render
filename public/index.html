@@ -1962,7 +1962,7 @@ function openGameCenter() {
   openModal("🎮 Purchased Games (16) • Daily Wheel Bonus",
     `<div style="background:linear-gradient(135deg,#f97316,#f59e0b);color:#fff;padding:12px;border-radius:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
       <div><b>Daily Treasure Chest</b><div style="font-size:11px;opacity:0.9;">Play with your Coins: ${(user.coins||0).toLocaleString()}</div></div>
-      <button onclick="launchPurchasedGame('Daily Wheel Bonus','/games/Money-Wheel/Main/index.html')" style="background:#fff;color:#ea580c;border:none;border-radius:10px;padding:6px 14px;font-weight:800;cursor:pointer;">Play</button>
+      <button onclick="openDailyWheelBonus()" style="background:#fff;color:#ea580c;border:none;border-radius:10px;padding:6px 14px;font-weight:800;cursor:pointer;">Play</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:58vh;overflow-y:auto;padding-bottom:6px;">
       ${cards}
@@ -1978,6 +1978,130 @@ function launchPurchasedGame(title, url) {
       <iframe src="${url}?uid=${user.uid}&coins=${user.coins||0}" style="width:100%;height:100%;border:none;"></iframe>
     </div>`
   );
+}
+
+
+// === V24.0 COINS-ONLY DAILY WHEEL BONUS & LIVE COINS BRIDGE FOR ALL 16 GAMES ===
+var __dwBet = 100;
+var __dwSpinning = false;
+var __dwAngle = 0;
+
+function openDailyWheelBonus() {
+  __dwBet = 100;
+  __dwSpinning = false;
+  var wheelPrizes = [
+    { label: "2x WIN", mult: 2, color: "#ea580c" },
+    { label: "0x", mult: 0, color: "#334155" },
+    { label: "5x WIN", mult: 5, color: "#10b981" },
+    { label: "0.5x", mult: 0.5, color: "#6366f1" },
+    { label: "10x JACKPOT", mult: 10, color: "#eab308" },
+    { label: "0x", mult: 0, color: "#1e293b" },
+    { label: "3x WIN", mult: 3, color: "#ec4899" },
+    { label: "1.5x", mult: 1.5, color: "#0284c7" }
+  ];
+  var segHtml = wheelPrizes.map(function(p, i) {
+    var deg = i * 45;
+    return `<div style="position:absolute;inset:0;transform:rotate(${deg}deg);clip-path:polygon(50% 50%, 50% 0%, 85% 15%);background:${p.color};display:flex;justify-content:center;padding-top:18px;font-size:10px;font-weight:900;color:#fff;">
+      <span style="transform:rotate(22deg);">${p.label}</span>
+    </div>`;
+  }).join("");
+
+  openModal("🎡 Daily Wheel Bonus • Coins",
+    `<div style="background:#0f172a;color:#fff;border-radius:16px;padding:12px;text-align:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="text-align:left;">
+          <div style="font-size:13px;font-weight:900;">🎮 Daily Wheel Bonus</div>
+          <div id="dw-coins-hud" style="font-size:12px;color:#fbbf24;font-weight:800;">🪙 Coins: ${(user.coins||0).toLocaleString()}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button onclick="closeModal();if(typeof startRoomPk==='function')startRoomPk();" style="background:#f59e0b;color:#0f172a;border:none;border-radius:8px;padding:6px 10px;font-weight:900;font-size:11px;cursor:pointer;">⚔️ PK</button>
+          <button onclick="closeModal()" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-weight:900;font-size:11px;cursor:pointer;">Exit</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:11px;">
+        <span style="color:#94a3b8;font-weight:700;">Bet Coins:</span>
+        <div id="dw-bets" style="display:flex;gap:4px;">
+          ${[100, 500, 1000, 5000, 10000].map(function(b) {
+            var lbl = b >= 1000 ? (b/1000)+"K" : b;
+            return `<button onclick="setDwBet(${b}, this)" style="background:${b===100?'#facc15':'#1e293b'};color:${b===100?'#0f172a':'#fff'};border:none;border-radius:6px;padding:4px 8px;font-weight:800;font-size:11px;cursor:pointer;">${lbl}</button>`;
+          }).join("")}
+        </div>
+      </div>
+
+      <div style="display:inline-block;border:1.5px solid #facc15;background:#1e293b;padding:6px 18px;border-radius:99px;font-weight:900;color:#facc15;font-size:13px;margin-bottom:12px;">
+        COINS BALANCE: <span id="dw-bal-pill">${(user.coins||0).toLocaleString()}</span>
+      </div>
+
+      <div style="position:relative;width:220px;height:220px;margin:0 auto 14px;">
+        <div style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:16px solid #ef4444;z-index:10;"></div>
+        <div id="dw-wheel-disc" style="width:100%;height:100%;border-radius:50%;border:5px solid #facc15;position:relative;overflow:hidden;transition:transform 2.6s cubic-bezier(0.17,0.67,0.12,0.99);background:conic-gradient(#ea580c 0deg 45deg,#334155 45deg 90deg,#10b981 90deg 135deg,#6366f1 135deg 180deg,#eab308 180deg 225deg,#1e293b 225deg 270deg,#ec4899 270deg 315deg,#0284c7 315deg 360deg);">
+          <div style="position:absolute;top:24px;left:55%;font-size:10px;font-weight:900;">2x WIN</div>
+          <div style="position:absolute;top:65px;right:24px;font-size:10px;font-weight:900;">0x</div>
+          <div style="position:absolute;bottom:65px;right:18px;font-size:10px;font-weight:900;">5x WIN</div>
+          <div style="position:absolute;bottom:24px;left:56%;font-size:10px;font-weight:900;">0.5x</div>
+          <div style="position:absolute;bottom:24px;left:22%;font-size:10px;font-weight:900;">10x</div>
+          <div style="position:absolute;bottom:65px;left:24px;font-size:10px;font-weight:900;">0x</div>
+          <div style="position:absolute;top:65px;left:18px;font-size:10px;font-weight:900;">3x WIN</div>
+          <div style="position:absolute;top:24px;left:26%;font-size:10px;font-weight:900;">1.5x</div>
+        </div>
+      </div>
+
+      <button id="dw-spin-btn" onclick="spinDailyWheelCoins()" style="width:100%;background:linear-gradient(90deg,#f97316,#facc15);color:#0f172a;border:none;border-radius:99px;padding:12px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(245,158,11,0.4);">
+        🎡 SPIN DAILY WHEEL (100 Coins)
+      </button>
+      <div id="dw-res-msg" style="margin-top:8px;font-size:12px;font-weight:800;color:#38bdf8;min-height:18px;"></div>
+    </div>`
+  );
+}
+
+function setDwBet(amt, btn) {
+  __dwBet = amt;
+  document.querySelectorAll("#dw-bets button").forEach(function(b) {
+    b.style.background = "#1e293b"; b.style.color = "#fff";
+  });
+  if (btn) { btn.style.background = "#facc15"; btn.style.color = "#0f172a"; }
+  var sb = document.getElementById("dw-spin-btn");
+  if (sb) sb.textContent = "🎡 SPIN DAILY WHEEL (" + amt.toLocaleString() + " Coins)";
+}
+
+function spinDailyWheelCoins() {
+  if (__dwSpinning) return;
+  if ((user.coins || 0) < __dwBet) { alert("Insufficient Coins Balance!"); return; }
+  __dwSpinning = true;
+  user.coins -= __dwBet;
+  fetch("/api/coins/spend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, amount: __dwBet }) }).catch(function(){});
+
+  var slices = [
+    { name: "2x WIN", mult: 2 },
+    { name: "1.5x", mult: 1.5 },
+    { name: "3x WIN", mult: 3 },
+    { name: "0x", mult: 0 },
+    { name: "10x JACKPOT", mult: 10 },
+    { name: "0.5x", mult: 0.5 },
+    { name: "5x WIN", mult: 5 },
+    { name: "0x", mult: 0 }
+  ];
+  var pick = Math.floor(Math.random() * slices.length);
+  __dwAngle += 1440 + (pick * 45) + 22;
+  var disc = document.getElementById("dw-wheel-disc");
+  if (disc) disc.style.transform = "rotate(" + __dwAngle + "deg)";
+
+  setTimeout(function() {
+    var winCoins = Math.floor(__dwBet * slices[pick].mult);
+    if (winCoins > 0) {
+      user.coins += winCoins;
+      fetch("/api/user/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(user) }).catch(function(){});
+    }
+    var hud = document.getElementById("dw-coins-hud");
+    var pill = document.getElementById("dw-bal-pill");
+    var msg = document.getElementById("dw-res-msg");
+    if (hud) hud.textContent = "🪙 Coins: " + user.coins.toLocaleString();
+    if (pill) pill.textContent = user.coins.toLocaleString();
+    if (msg) msg.textContent = winCoins > 0 ? ("🎉 " + slices[pick].name + "! +" + winCoins.toLocaleString() + " Coins") : "😅 0x! Try again!";
+    __dwSpinning = false;
+    render();
+  }, 2650);
 }
 
 </script>

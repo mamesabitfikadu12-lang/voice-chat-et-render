@@ -18,7 +18,7 @@
 
         <div class="menu-card">
             <span class="card-label">Your Wallet Balance</span>
-            <p class="wallet-amount" id="walletBalanceText">$100.00</p>
+            <p class="wallet-amount" id="walletBalanceText">🪙 100.00</p>
             <button class="btn-refill" onclick="refillWalletBalance()">Refill Balance</button>
         </div>
 
@@ -103,8 +103,8 @@
     while ((n = walker.nextNode())) {
       var v = n.nodeValue;
       if (!v) continue;
-      if (v.includes("$1,000") || v.includes("$1000") || v.includes("1000.00 EUR") || v.includes("1,000.00")) {
-        n.nodeValue = v.replace(/\$1,?000(\.00)?|1,?000\.00\s*EUR/gi, coins.toLocaleString() + " Coins");
+      if (v.includes("🪙 1,000") || v.includes("🪙 1000") || v.includes("1000.00 EUR") || v.includes("1,000.00")) {
+        n.nodeValue = v.replace(/\🪙 1,?000(\.00)?|1,?000\.00\s*EUR/gi, coins.toLocaleString() + " Coins");
       } else if (v.includes("$") || v.includes("EUR")) {
         n.nodeValue = v.replace(/\$/g, "").replace(/EUR/gi, "Coins");
       }

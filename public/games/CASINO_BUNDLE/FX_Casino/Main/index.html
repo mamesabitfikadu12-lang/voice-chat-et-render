@@ -74,13 +74,13 @@
         </div>
 
         <!-- Wallet card frame with real simulation balance -->
-        <div class="leather-card gold-stub-border btn-balance-reset-trigger styled-18"  title="Reset balance to $1,000.00">
+        <div class="leather-card gold-stub-border btn-balance-reset-trigger styled-18"  title="Reset balance to 🪙 1,000.00">
           <div class="flex-col-center styled-19" >
             <i data-lucide="rotate-ccw"  class="styled-20"></i>
           </div>
           <div class="styled-21">
             <div class="styled-22">WALLET BALANCE</div>
-            <div class="font-mono stat-balance-val styled-23" id="stat-balance-mobile" >$1,000.00</div>
+            <div class="font-mono stat-balance-val styled-23" id="stat-balance-mobile" >🪙 1,000.00</div>
           </div>
         </div>
       </header>
@@ -113,7 +113,7 @@
                   <div class="chart-header-left">
                     <div class="styled-27">
                       <div class="asset-badge">
-                        <span id="active-symbol-title">EUR/USD</span>
+                        <span id="active-symbol-title">EUR/Coins</span>
                       </div>
                       <div class="asset-rates-subheader">
                         <span id="live-price-header" class="live-price-header-val text-emerald-400 styled-28" >1.09645</span>
@@ -124,7 +124,7 @@
                     <!-- Live Position Status Widget (Moved next to currency pair display, showing only P&L) -->
                     <div id="active-position-widget"  class="active-position-indicator styled-30">
                       <span class="pnl-label-compact">P&L:</span>
-                      <span id="widget-profit" class="pnl-val-compact text-up" >+$0.00</span>
+                      <span id="widget-profit" class="pnl-val-compact text-up" >+🪙 0.00</span>
                       <!-- Keep hidden elements to prevent JavaScript errors -->
                       <span id="widget-type-badge"  style="display: none;"></span>
                       <div id="widget-meta"  style="display: none;"></div>
@@ -166,13 +166,13 @@
           
           <!-- Desktop Only Wallet Header to perfectly match reference image structure -->
           <div class="balance-header-desktop">
-            <div class="leather-card gold-stub-border btn-balance-reset-trigger styled-39"  title="Reset balance to $1,000.00">
+            <div class="leather-card gold-stub-border btn-balance-reset-trigger styled-39"  title="Reset balance to 🪙 1,000.00">
               <div class="flex-col-center styled-40" >
                 <i data-lucide="rotate-ccw"  class="styled-41"></i>
               </div>
               <div class="styled-42">
                 <div class="styled-43">WALLET BALANCE</div>
-                <div class="font-mono stat-balance-val styled-44" id="stat-balance-desktop" >$1,000.00</div>
+                <div class="font-mono stat-balance-val styled-44" id="stat-balance-desktop" >🪙 1,000.00</div>
               </div>
             </div>
           </div>
@@ -201,7 +201,7 @@
 
                       <!-- Steel plate display for active stake -->
                       <div id="btn-steel-interactive" class="steel-plate" title="Double click to edit stake">
-                        <span id="amount-text-stake">$100.00</span>
+                        <span id="amount-text-stake">🪙 100.00</span>
                       </div>
 
                       <!-- MAX Button -->
@@ -276,7 +276,7 @@
           <div class="styled-51">
             <p class="styled-52">Simulator Objective</p>
             <p class="styled-53">
-              Forecast high-frequency directional shifts of the **EUR/USD** currency pair. Back your predictions with live stakes to double your holdings or trade conservatively.
+              Forecast high-frequency directional shifts of the **EUR/Coins** currency pair. Back your predictions with live stakes to double your holdings or trade conservatively.
             </p>
           </div>
 
@@ -287,7 +287,7 @@
               <div>
                 <span class="styled-57">1. Stake Sizing & Reset</span>
                 <p class="styled-58">
-                  Set amounts with **MIN**, **MAX**, or double-click the steel plate to input custom stakes. Tap the **Wallet Balance** in the header at any time to instantly reset to **$1,000.00**.
+                  Set amounts with **MIN**, **MAX**, or double-click the steel plate to input custom stakes. Tap the **Wallet Balance** in the header at any time to instantly reset to **🪙 1,000.00**.
                 </p>
               </div>
             </div>
@@ -510,8 +510,8 @@
     while ((n = walker.nextNode())) {
       var v = n.nodeValue;
       if (!v) continue;
-      if (v.includes("$1,000") || v.includes("$1000") || v.includes("1000.00 EUR") || v.includes("1,000.00")) {
-        n.nodeValue = v.replace(/\$1,?000(\.00)?|1,?000\.00\s*EUR/gi, coins.toLocaleString() + " Coins");
+      if (v.includes("🪙 1,000") || v.includes("🪙 1000") || v.includes("1000.00 EUR") || v.includes("1,000.00")) {
+        n.nodeValue = v.replace(/\🪙 1,?000(\.00)?|1,?000\.00\s*EUR/gi, coins.toLocaleString() + " Coins");
       } else if (v.includes("$") || v.includes("EUR")) {
         n.nodeValue = v.replace(/\$/g, "").replace(/EUR/gi, "Coins");
       }

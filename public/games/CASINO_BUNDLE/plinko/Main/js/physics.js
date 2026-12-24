@@ -214,7 +214,7 @@ const Physics = {
                     config.pegRadius,
                     {
                         isStatic:    true,
-                        label:       `peg-${this.pegBodies.length}`,
+                        label:       `peg-🪙 {this.pegBodies.length}`,
                         restitution: 0.85,  /* Bounciness */
                         friction:    0.05
                     }

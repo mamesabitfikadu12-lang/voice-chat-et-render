@@ -628,16 +628,16 @@
 
       <h3>Stake Management</h3>
       <ul class="doc-list">
-        <li><strong>Configurable stake range:</strong> $10 minimum to $10,000 maximum.</li>
-        <li><strong>Eight preset stake buttons:</strong> $10, $50, $100, $250, $500, $1,000, $2,000, $5,000 — cycling through them with a single click.</li>
+        <li><strong>Configurable stake range:</strong> 🪙 10 minimum to 🪙 10,000 maximum.</li>
+        <li><strong>Eight preset stake buttons:</strong> 🪙 10, 🪙 50, 🪙 100, 🪙 250, 🪙 500, 🪙 1,000, 🪙 2,000, 🪙 5,000 — cycling through them with a single click.</li>
         <li><strong>Custom stake input</strong> via a Promise-driven modal prompt, accessible on double-click of the stake selector.</li>
         <li><strong>MAX stake button</strong> automatically caps at account balance or the configured maximum.</li>
       </ul>
 
       <h3>Account &amp; UI</h3>
       <ul class="doc-list">
-        <li><strong>Simulated $1,000 starting balance</strong> tracked across trades with real-time header display on both mobile and desktop layouts.</li>
-        <li><strong>One-click balance reset</strong> to $1,000 available from the wallet card (mobile &amp; desktop).</li>
+        <li><strong>Simulated 🪙 1,000 starting balance</strong> tracked across trades with real-time header display on both mobile and desktop layouts.</li>
+        <li><strong>One-click balance reset</strong> to 🪙 1,000 available from the wallet card (mobile &amp; desktop).</li>
         <li><strong>Claymorphic splash screen</strong> with animated progress bar and a glassmorphic entry button.</li>
         <li><strong>Four-step interactive tutorial</strong> (Masterclass) with live mock-trade simulation in step 3, re-accessible from the toolbar at any time.</li>
         <li><strong>Trading rules modal</strong> with full game mechanics explanation, accessible via the Rules button.</li>
@@ -687,7 +687,7 @@
         <li><strong>Sound icon:</strong> toggles audio feedback on/off.</li>
         <li><strong>RULES button:</strong> opens the trading rules modal.</li>
         <li><strong>TUTORIAL button:</strong> re-opens the masterclass onboarding flow.</li>
-        <li><strong>Wallet card:</strong> click to instantly reset balance to $1,000.</li>
+        <li><strong>Wallet card:</strong> click to instantly reset balance to 🪙 1,000.</li>
         <li><strong>Stake selector:</strong> single-click cycles through presets; double-click opens a custom amount prompt.</li>
       </ul>
     </section>
@@ -865,12 +865,12 @@
       <h3>Changing the Asset Symbol Name</h3>
       <p>
         The displayed pair name and base price are set in the <code>FOREX_ASSETS</code> array inside 
-        <code>config.js</code>. To change EUR/USD to a different label (for example, BTC/USD as a cosmetic 
+        <code>config.js</code>. To change EUR/Coins to a different label (for example, BTC/Coins as a cosmetic 
         change — this is a simulator, not connected to a live feed):
       </p>
       <pre><code>FOREX_ASSETS: [
   {
-    symbol: 'BTC/USD',       // ← change label here
+    symbol: 'BTC/Coins',       // ← change label here
     name: 'Bitcoin / US Dollar',
     pipsDecimal: 2,          // ← 2 for crypto-style display
     basePrice: 68000.00,     // ← adjust starting price
@@ -1088,7 +1088,7 @@ ctx.strokeStyle = isUp ? '#37ba56' : '#bf2e2e';  // wick line</code></pre>
 
       <h3>Known Limitations</h3>
       <ul class="doc-list">
-        <li>Only one asset pair (EUR/USD) is pre-configured. Adding additional live-switching pairs requires code changes in <code>app.js</code> and <code>state.js</code>.</li>
+        <li>Only one asset pair (EUR/Coins) is pre-configured. Adding additional live-switching pairs requires code changes in <code>app.js</code> and <code>state.js</code>.</li>
         <li>Chart pan is mouse-only; touch-based panning is not implemented in this version.</li>
         <li>No persistent storage — account balance and trade history are reset on page reload.</li>
         <li>Internet Explorer is not supported.</li>

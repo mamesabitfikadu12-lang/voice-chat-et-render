@@ -92,7 +92,7 @@ class LinearCongruentialGenerator {
     return this.seed / 4294967296;
   }
   getHashForNextRoll() {
-    return `seed-${this.initialSeed}-roll-${this.counter}`;
+    return `seed-🪙 {this.initialSeed}-roll-🪙 {this.counter}`;
   }
 }
 

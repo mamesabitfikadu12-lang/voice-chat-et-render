@@ -7,7 +7,7 @@ const showWinToastNotification = (amount) => {
   const amountEl = document.getElementById('win_toast_amount');
   if (!toast || !amountEl) return;
 
-  amountEl.textContent = `+$${amount.toLocaleString()}`;
+  amountEl.textContent = `+🪙 ${amount.toLocaleString()}`;
   toast.classList.add('active');
 
   if (window.toastTimeout) clearTimeout(window.toastTimeout);
@@ -132,7 +132,7 @@ window.evaluateGameRound = () => {
     });
 
     // Log the jackpot or win
-    window.addHistoryLog('win', `Won +$${winnings.toLocaleString()}`, `${hits[0].label}`);
+    window.addHistoryLog('win', `Won +🪙 ${winnings.toLocaleString()}`, `${hits[0].label}`);
 
     window.triggerCoinExplosion();
     window.drawThunderStrikes(hits);
@@ -150,7 +150,7 @@ window.evaluateGameRound = () => {
     msgNode.textContent = 'Better luck next time';
     window.AudioEngine.playNoWin();
 
-    window.addHistoryLog('lose', `No Matches (-$${window.bet.toLocaleString()})`);
+    window.addHistoryLog('lose', `No Matches (-🪙 ${window.bet.toLocaleString()})`);
   }
 
   updateUI();
@@ -263,7 +263,7 @@ document.getElementById('btn_refill_credits').addEventListener('click', () => {
   window.balance += 1000;
   document.getElementById('status_win_msg').textContent = "SELECT YOUR BET";
   document.getElementById('out_of_coins_modal').classList.remove('active');
-  window.addHistoryLog('refill', 'Free coin restock activated: +$1,000');
+  window.addHistoryLog('refill', 'Free coin restock activated: +🪙 1,000');
   updateUI();
   window.updateDesktopStats();
 });

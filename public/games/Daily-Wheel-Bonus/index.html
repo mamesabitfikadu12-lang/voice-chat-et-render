@@ -66,7 +66,7 @@ function spinWheel() {
     coins += win;
     localStorage.setItem("vc_live_coins", String(coins));
     syncUI();
-    document.getElementById("m").innerText = win > 0 ? `🎉 ${slices[idx].label}! +${win.toLocaleString()} Coins` : "Try again!";
+    document.getElementById("m").innerText = win > 0 ? `🎉 ${slices[idx].label}! +🪙 {win.toLocaleString()} Coins` : "Try again!";
     busy = false;
   }, 4100);
 }

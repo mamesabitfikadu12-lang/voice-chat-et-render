@@ -450,7 +450,7 @@ export class UIManager {
             // Reset win text if not playing
             const winText = cashoutBtn.querySelector('#potentialWin');
             if (winText) {
-                winText.textContent = `$0.00`;
+                winText.textContent = `🪙 0.00`;
             }
         }
     }

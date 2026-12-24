@@ -285,7 +285,7 @@ const UI = {
         /* Risk buttons — active state + disabled-while-balls-falling */
         document.querySelectorAll('[data-risk]').forEach(btn => {
             const r   = btn.getAttribute('data-risk');
-            let   cls = `btn-risk ${gameState.riskLevel === r ? `btn-risk-${r}-active` : 'btn-risk-inactive'}`;
+            let   cls = `btn-risk ${gameState.riskLevel === r ? `btn-risk-🪙 {r}-active` : 'btn-risk-inactive'}`;
             if (hasActiveBalls) cls += ' btn-risk-disabled';
             btn.className = cls;
         });

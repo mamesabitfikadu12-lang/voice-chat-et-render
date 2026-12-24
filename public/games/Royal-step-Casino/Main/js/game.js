@@ -576,7 +576,7 @@ export class GameCore {
         return {
             success: true,
             message: 'Balance Reset',
-            subtext: 'Wallet restored to $1,000.00'
+            subtext: 'Wallet restored to 🪙 1,000.00'
         };
     }
 

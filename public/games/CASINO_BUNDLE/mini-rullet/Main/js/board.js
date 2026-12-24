@@ -190,7 +190,7 @@
       if (tipBet) tipBet.textContent = "BET: " + U.money(MR.Bets.active[betId] || 0);
       if (tipName) tipName.textContent = def.label;
       if (tipPays) tipPays.textContent = "PAYS " + def.pay + " TO 1";
-      if (tipLimits) tipLimits.textContent = "MIN: $0.25 · MAX: $500";
+      if (tipLimits) tipLimits.textContent = "MIN: 🪙 0.25 · MAX: 🪙 500";
 
       t.style.left = U.clamp(r.left + r.width / 2, 110, global.innerWidth - 110) + "px";
       t.style.top = r.top + "px";

@@ -288,7 +288,7 @@ function showResult(isWin, amount) {
         el.resultToast.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(16, 185, 129, 0.3)';
         el.toastTitle.textContent = "WINNER!";
         el.toastTitle.className = "toast-title win";
-        el.toastAmount.textContent = `+$${amount.toFixed(2)}`;
+        el.toastAmount.textContent = `+🪙 ${amount.toFixed(2)}`;
         el.toastAmount.className = "toast-amount win";
         el.toastAmount.style.display = "block";
     } else {
@@ -558,7 +558,7 @@ function init() {
 
     el.resetBalanceBtn.addEventListener('click', () => {
         if (state.gameState !== GAME_STATE.IDLE) return;
-        if (confirm("Reset balance to $1,000.00?")) {
+        if (confirm("Reset balance to 🪙 1,000.00?")) {
             state.balance = 1000.00;
             updateBalanceDisplay();
         }

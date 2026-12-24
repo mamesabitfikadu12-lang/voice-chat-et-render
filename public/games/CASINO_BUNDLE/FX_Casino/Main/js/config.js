@@ -4,7 +4,7 @@ export const CONFIG = {
   // Available tradeable assets configuration
   FOREX_ASSETS: [
     { 
-      symbol: 'EUR/USD', 
+      symbol: 'EUR/Coins', 
       name: 'Euro / US Dollar', 
       pipsDecimal: 4, 
       basePrice: 1.09645, 

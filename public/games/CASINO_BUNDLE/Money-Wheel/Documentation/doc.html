@@ -730,7 +730,7 @@ border-color: #00ff00;          /* Bright green */</code></pre>
                 </ol>
                 
                 <pre><code>// In updateUI() function:
-D.balanceText.textContent = `BALANCE: ${state.balance.toFixed(2)} USD`;</code></pre>
+D.balanceText.textContent = `BALANCE: ${state.balance.toFixed(2)} Coins`;</code></pre>
             </section>
             
             <section id="architecture">
@@ -831,8 +831,8 @@ D.balanceText.textContent = `BALANCE: ${state.balance.toFixed(2)} USD`;</code></
                 </div>
                 
                 <div class="faq-item">
-                    <div class="faq-question">Q: How do I change the currency from EUR to USD?</div>
-                    <p>A: Search for "EUR" in both files and replace with "USD" or your preferred currency symbol.</p>
+                    <div class="faq-question">Q: How do I change the currency from EUR to Coins?</div>
+                    <p>A: Search for "EUR" in both files and replace with "Coins" or your preferred currency symbol.</p>
                 </div>
                 
                 <div class="faq-item">
@@ -989,7 +989,7 @@ D.balanceText.textContent = `BALANCE: ${state.balance.toFixed(2)} USD`;</code></
                 let html = block.innerHTML;
                 
                 // Highlight keywords
-                html = html.replace(/\b(const|let|var|function|return|if|else|for|while|switch|case|break|default)\b/g, '<span class="keyword">$1</span>');
+                html = html.replace(/\b(const|let|var|function|return|if|else|for|while|switch|case|break|default)\b/g, '<span class="keyword">🪙 1</span>');
                 
                 // Highlight strings
                 html = html.replace(/(["'])(?:(?=(\\?))\2.)*?\1/g, '<span class="string">$&</span>');
@@ -999,10 +999,10 @@ D.balanceText.textContent = `BALANCE: ${state.balance.toFixed(2)} USD`;</code></
                 html = html.replace(/\/\*[\s\S]*?\*\//g, '<span class="comment">$&</span>');
                 
                 // Highlight numbers
-                html = html.replace(/\b(\d+)\b/g, '<span class="number">$1</span>');
+                html = html.replace(/\b(\d+)\b/g, '<span class="number">🪙 1</span>');
                 
                 // Highlight operators
-                html = html.replace(/(=|\+|-|\*|\/|%|&amp;|&lt;|&gt;|!|\||\^|~)/g, '<span class="operator">$1</span>');
+                html = html.replace(/(=|\+|-|\*|\/|%|&amp;|&lt;|&gt;|!|\||\^|~)/g, '<span class="operator">🪙 1</span>');
                 
                 block.innerHTML = html;
             });

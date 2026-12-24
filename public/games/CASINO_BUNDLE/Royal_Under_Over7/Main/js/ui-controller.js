@@ -649,7 +649,7 @@ class UIController {
                             </div>
                         </div>
                         <div style="font-size: 0.875rem; font-weight: 900; ${h.win ? 'color: #10b981;' : 'color: #ef4444;'}">
-                            ${h.win ? `+${h.payout.toFixed(0)}` : `-${h.amount.toFixed(0)}`}
+                            ${h.win ? `+🪙 {h.payout.toFixed(0)}` : `-🪙 {h.amount.toFixed(0)}`}
                         </div>
                     </div>
                 `;

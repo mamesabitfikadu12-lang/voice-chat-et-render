@@ -158,7 +158,7 @@ export class Game {
                     </div>
                     
                     <div class="text-center">
-                       <span class="text-[10px] text-white/40 uppercase font-black tracking-widest">Limits: ${MIN_BET}-${MAX_BET}</span>
+                       <span class="text-[10px] text-white/40 uppercase font-black tracking-widest">Limits: ${MIN_BET}-🪙 {MAX_BET}</span>
                     </div>
                  </div>
 
@@ -633,7 +633,7 @@ export class Game {
             <h2 class="text-xl font-black text-white mb-2 uppercase tracking-tighter">Refill Balance</h2>
             <p class="text-white/60 mb-6 text-[11px] px-2 leading-relaxed">Running low on BDT? Get a free refill to keep the game going!</p>
             <div class="bg-black/30 rounded-2xl p-4 mb-6 border border-white/5 shadow-inner">
-              <span class="block text-white font-black text-3xl tracking-tighter">+${REFILL_AMOUNT} BDT</span>
+              <span class="block text-white font-black text-3xl tracking-tighter">+🪙 {REFILL_AMOUNT} BDT</span>
             </div>
             <div class="flex flex-col gap-3">
               <button id="confirm-refill-btn" class="w-full py-4 btn-green-3d text-white font-black uppercase tracking-widest text-xs btn-3d">Confirm Refill</button>

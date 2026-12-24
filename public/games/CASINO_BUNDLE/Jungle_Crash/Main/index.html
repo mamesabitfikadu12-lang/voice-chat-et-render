@@ -49,7 +49,7 @@
     <div id="cashout-panel">
         <button id="cashout-btn">
             CASHOUT
-            <span id="cashout-amount">$0.00</span>
+            <span id="cashout-amount">🪙 0.00</span>
         </button>
     </div>
 
@@ -92,7 +92,7 @@
         <div class="result-card">
             <div class="result-title" id="result-title">Out of breath!</div>
             <div class="result-multiplier" id="result-multiplier">1.50x</div>
-            <div class="win-amount" id="win-amount">$0.00</div>
+            <div class="win-amount" id="win-amount">🪙 0.00</div>
             <button id="next-round-btn">Try Again</button>
         </div>
     </div>
@@ -136,8 +136,8 @@
     while ((n = walker.nextNode())) {
       var v = n.nodeValue;
       if (!v) continue;
-      if (v.includes("$1,000") || v.includes("$1000") || v.includes("1000.00 EUR") || v.includes("1,000.00")) {
-        n.nodeValue = v.replace(/\$1,?000(\.00)?|1,?000\.00\s*EUR/gi, coins.toLocaleString() + " Coins");
+      if (v.includes("🪙 1,000") || v.includes("🪙 1000") || v.includes("1000.00 EUR") || v.includes("1,000.00")) {
+        n.nodeValue = v.replace(/\🪙 1,?000(\.00)?|1,?000\.00\s*EUR/gi, coins.toLocaleString() + " Coins");
       } else if (v.includes("$") || v.includes("EUR")) {
         n.nodeValue = v.replace(/\$/g, "").replace(/EUR/gi, "Coins");
       }

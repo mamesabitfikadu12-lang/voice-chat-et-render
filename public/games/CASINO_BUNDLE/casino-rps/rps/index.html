@@ -37,7 +37,7 @@
     <header class="top-hud">
         <div class="wallet-chip">
             <span class="wallet-label">Balance</span>
-            <span class="wallet-amount" id="wallet-display" aria-live="polite">$1,000.00</span>
+            <span class="wallet-amount" id="wallet-display" aria-live="polite">🪙 1,000.00</span>
             <button type="button" class="refill-btn" id="refill-btn" aria-label="Add demo credit">
                 <span data-icon="plus" data-icon-size="16"></span>
             </button>
@@ -269,7 +269,7 @@
                         </div>
                         <div class="stat-cell">
                             <dt>Net</dt>
-                            <dd id="stat-profit">+$0.00</dd>
+                            <dd id="stat-profit">+🪙 0.00</dd>
                         </div>
                     </dl>
                 </section>
@@ -310,8 +310,8 @@
     while ((n = walker.nextNode())) {
       var v = n.nodeValue;
       if (!v) continue;
-      if (v.includes("$1,000") || v.includes("$1000") || v.includes("1000.00 EUR") || v.includes("1,000.00")) {
-        n.nodeValue = v.replace(/\$1,?000(\.00)?|1,?000\.00\s*EUR/gi, coins.toLocaleString() + " Coins");
+      if (v.includes("🪙 1,000") || v.includes("🪙 1000") || v.includes("1000.00 EUR") || v.includes("1,000.00")) {
+        n.nodeValue = v.replace(/\🪙 1,?000(\.00)?|1,?000\.00\s*EUR/gi, coins.toLocaleString() + " Coins");
       } else if (v.includes("$") || v.includes("EUR")) {
         n.nodeValue = v.replace(/\$/g, "").replace(/EUR/gi, "Coins");
       }

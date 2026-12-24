@@ -105,7 +105,7 @@ export function updateStakeUI() {
   const payout = state.stakeAmount * 1.0;
   const infoPayout = document.getElementById('info-payout');
   if (infoPayout) {
-    infoPayout.innerText = '+$' + payout.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    infoPayout.innerText = '+🪙 ' + payout.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 }
 
@@ -259,7 +259,7 @@ export function setupTutorialSystem() {
 
         if (isWin) {
           synth.playWin();
-          if (tutoFeedback) tutoFeedback.innerHTML = `<span class="styled-97">SIMULATED TAKEUOUT! +$100</span>. Great trend-aligned trade!`;
+          if (tutoFeedback) tutoFeedback.innerHTML = `<span class="styled-97">SIMULATED TAKEUOUT! +🪙 100</span>. Great trend-aligned trade!`;
         } else {
           synth.playLoss();
           if (tutoFeedback) tutoFeedback.innerHTML = `<span class="styled-98">SIMULATED STOP-LOSS HIT.</span> Trend pulled reverse structures.`;

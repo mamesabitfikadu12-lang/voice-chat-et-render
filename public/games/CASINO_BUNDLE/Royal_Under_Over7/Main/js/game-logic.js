@@ -184,7 +184,7 @@ class GameLogic {
      * @returns {string} - Formatted result message
      */
     getResultMessage(win, payout) {
-        return win ? `WINNER! +${payout.toFixed(0)}` : 'HOUSE WINS';
+        return win ? `WINNER! +🪙 {payout.toFixed(0)}` : 'HOUSE WINS';
     }
 
     /**
