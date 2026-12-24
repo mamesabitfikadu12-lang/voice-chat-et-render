@@ -107,14 +107,14 @@ function resolveOwnerUid(rawUid, email) {
 }
 if (db.users["8844427"] && db.users["1005167"]) {
   db.users["1005167"].points = (db.users["1005167"].points || 0) + (db.users["8844427"].points || 0);
-  db.users["1005167"].coins = Math.max(db.users["1005167"].coins || 0, 595999743);
+  db.users["1005167"].coins = Math.max(db.users["1005167"].coins || 0, 596000343);
   delete db.users["8844427"];
 }
 
 
 if (db.users["1005167"]) {
   db.users["1005167"].role = "owner";
-  db.users["1005167"].coins = Math.max(db.users["1005167"].coins || 0, 595999743);
+  db.users["1005167"].coins = Math.max(db.users["1005167"].coins || 0, 596000343);
 }
 
 function saveDB() {
