@@ -1934,7 +1934,7 @@ socket.on("voice_pcm", function(data) {
 
 // === V22.0 PURCHASED 16 HTML5 CASINO GAMES & CRAFTPIX ASSETS ENGINE ===
 const PURCHASED_GAMES_16 = [
-  { name: "Money Wheel", icon: "💰", path: "/games/Money-Wheel/Main/index.html", color: "linear-gradient(135deg,#f97316,#ea580c)" },
+  { name: "Daily Wheel Bonus", icon: "🎡", path: "/games/Money-Wheel/Main/index.html", color: "linear-gradient(135deg,#f97316,#ea580c)" },
   { name: "Astrodice 3D", icon: "🎲", path: "/games/Astrodice_3D/Main/index.html", color: "linear-gradient(135deg,#6366f1,#4338ca)" },
   { name: "Balloon Crash", icon: "🎈", path: "/games/Balloon-Crash/Main/index.html", color: "linear-gradient(135deg,#ef4444,#b91c1c)" },
   { name: "Chicken Road", icon: "🐔", path: "/games/Chicken-Road/Main/index.html", color: "linear-gradient(135deg,#10b981,#047857)" },
@@ -1959,10 +1959,10 @@ function openGameCenter() {
     </div>`;
   }).join("");
 
-  openModal("🎮 Purchased Games (16)",
+  openModal("🎮 Purchased Games (16) • Daily Wheel Bonus",
     `<div style="background:linear-gradient(135deg,#f97316,#f59e0b);color:#fff;padding:12px;border-radius:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
       <div><b>Daily Treasure Chest</b><div style="font-size:11px;opacity:0.9;">Play with your Coins: ${(user.coins||0).toLocaleString()}</div></div>
-      <button onclick="launchPurchasedGame('Daily Lucky Wheel','/games/Money-Wheel/Main/index.html')" style="background:#fff;color:#ea580c;border:none;border-radius:10px;padding:6px 14px;font-weight:800;cursor:pointer;">Play</button>
+      <button onclick="launchPurchasedGame('Daily Wheel Bonus','/games/Money-Wheel/Main/index.html')" style="background:#fff;color:#ea580c;border:none;border-radius:10px;padding:6px 14px;font-weight:800;cursor:pointer;">Play</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:58vh;overflow-y:auto;padding-bottom:6px;">
       ${cards}
