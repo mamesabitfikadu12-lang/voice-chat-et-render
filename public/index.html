@@ -54,6 +54,8 @@
 
 #modal-root, #modal, .modal { position: fixed !important; z-index: 2147483647 !important; }
 #modal-root .modal { pointer-events: auto !important; }
+
+#gift-overlay, .gift-anim, .gift-stage, [id*='gift-anim'] { pointer-events: none !important; }
 </style>
 </head>
 <body>
@@ -1702,7 +1704,7 @@ function startDirectMicStream(stream) {
 }
 
 socket.off("voice_pcm");
-socket.on("voice_pcm", function(data) {
+socket.on("__disabled_old_voice_pcm", function(data) {
   if (!activeRoomId || !data || !data.pcm || data.fromSocket === socket.id || String(data.fromUid) === String(user.uid)) return;
   if (typeof data.pcm !== "string" || data.pcm.indexOf("data:") === 0) return;
   try {
@@ -1908,6 +1910,26 @@ socket.on("voice_pcm", function(data) {
     __wvNextTime += buf.duration;
   } catch (e) {}
 });
+
+
+// === V17.0 GIFT CLICK-UNLOCK & STRICT ZERO-ECHO GUARD ===
+setInterval(function() {
+  document.querySelectorAll("[id*='gift'], .gift-anim, .gift-stage").forEach(function(el) {
+    if (el.id !== "modal-root" && !el.closest("#modal-root")) {
+      el.style.pointerEvents = "none";
+    }
+  });
+}, 1000);
+
+// Double-lock zero self-echo on emit & receive
+var __origEmit = socket.emit.bind(socket);
+socket.emit = function(ev, payload) {
+  if (ev === "voice_pcm" && payload && typeof payload === "object") {
+    payload.fromSocket = socket.id;
+    payload.fromUid = user ? user.uid : payload.fromUid;
+  }
+  return __origEmit(ev, payload);
+};
 
 </script>
 <div id="modal-root"></div>
