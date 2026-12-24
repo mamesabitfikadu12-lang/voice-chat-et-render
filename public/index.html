@@ -49,10 +49,12 @@
 
 #modal-root { position: fixed !important; inset: 0; z-index: 2147483647 !important; pointer-events: none; }
 #modal-root .modal { pointer-events: auto !important; z-index: 2147483647 !important; }
+
+.room-fs button, .room-fs [onclick] { position: relative; z-index: 50; pointer-events: auto !important; }
 </style>
 </head>
 <body>
-<div id="app"></div><div id="modal-root"></div><div id="anim-root"></div>
+<div id="app"></div><div id="anim-root"></div>
 <div id="vc-toast" style="display:none;position:fixed;top:48px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border:1.5px solid #f59e0b;padding:11px 18px;border-radius:14px;font-size:13px;font-weight:800;z-index:99999;box-shadow:0 10px 25px rgba(0,0,0,0.35);max-width:88%;text-align:center;"></div>
 <div id="vc-prompt-box"></div>
 <script>
@@ -991,7 +993,7 @@ function followUserById(tid) {
 }
 
 function shareCurrentRoom() { var link = window.location.origin + "/?room=" + (activeRoomId || "room_101"); if (navigator.share) navigator.share({ title: roomState ? roomState.name : "Voice Chat ET", url: link }).catch(function(){}); else { if (navigator.clipboard) navigator.clipboard.writeText(link); alert("Room link copied: " + link); } }
-function openRoomSettings() { var is9 = roomState && roomState.isPersonal; openModal("Room Settings", `<div class="pkg-grid"><div onclick="closeModal();vcAsk('Room Title','Enter new title',function(t){roomState.name=t;render();})" class="pkg-box">✏️<br><b>Room Title</b></div><div onclick="closeModal();vcAsk('Announcement','Enter announcement',function(t){roomAnnouncement=t;render();})" class="pkg-box">📢<br><b>Announcement</b></div><div onclick="roomState.isPersonal=!roomState.isPersonal;closeModal();render()" class="pkg-box">🪑<br><b>${is9 ? '30 Seats Mode' : '9 Seats Mode'}</b></div><div onclick="seat9Locked=!seat9Locked;closeModal();render()" class="pkg-box">${seat9Locked ? '🔓' : '🔒'}<br><b>${seat9Locked ? 'Unlock Seat 9' : 'Lock Seat 9'}</b></div><div onclick="roomBgTheme='linear-gradient(180deg,#0f172a,#1e3a8a 55%,#090d16)';closeModal();render()" class="pkg-box">🌌<br><b>Royal Blue BG</b></div><div onclick="roomBgTheme='linear-gradient(180deg,#451a03,#78350f 55%,#1c1917)';closeModal();render()" class="pkg-box">☕<br><b>Coffee Gold BG</b></div><div onclick="toggleMute();closeModal()" class="pkg-box">🎙️<br><b>${muted ? 'Unmute Mic' : 'Mute Mic'}</b></div><div onclick="closeModal();shareCurrentRoom()" class="pkg-box">↗️<br><b>Share Room</b></div></div>`); }
+function openRoomSettings() { var is9 = roomState && roomState.isPersonal; openModal("Room Settings", `<div class="pkg-grid"><div onclick="closeModal();vcAsk('Room Title','Enter new title',function(t){roomState.name=t;render();})" class="pkg-box">✏️<br><b>Room Title</b></div><div onclick="closeModal();vcAsk('Announcement','Enter announcement',function(t){roomAnnouncement=t;render();})" class="pkg-box">📢<br><b>Announcement</b></div><div onclick="roomState.isPersonal=!roomState.isPersonal;closeModal();render()" class="pkg-box">🪑<br><b>${is9 ? '30 Seats Mode' : '9 Seats Mode'}</b></div><div onclick="seat9Locked=!seat9Locked;closeModal();render()" class="pkg-box">${seat9Locked ? '🔓' : '🔒'}<br><b>${seat9Locked ? 'Unlock Seat 9' : 'Lock Seat 9'}</b></div><div onclick="roomBgTheme='linear-gradient(180deg,#0f172a,#1e3a8a 55%,#090d16)';closeModal();render()" class="pkg-box">🌌<br><b>Royal Blue BG</b></div><div onclick="roomBgTheme='linear-gradient(180deg,#451a03,#78350f 55%,#1c1917)';closeModal();render()" class="pkg-box">☕<br><b>Coffee Gold BG</b></div><div onclick="toggleRoomMute()" class="pkg-box">🎙️<br><b>${muted ? 'Unmute Mic' : 'Mute Mic'}</b></div><div onclick="closeModal();shareCurrentRoom()" class="pkg-box">↗️<br><b>Share Room</b></div></div>`); }
 function openPersonalRoom() { var myId = "room_" + user.uid; roomState = { id: myId, name: user.name + " Live Room", host: user.name, tag: "PARTY", isPersonal: true, seats: {} }; joinRoom(myId); fetch("/api/room/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, hostName: user.name, roomName: roomState.name, tag: "PARTY" }) }).catch(function(){}); }
 function joinRoom(id) { activeRoomId = id; isRoomMinimized = false; mySeat = 1; var found = roomList.find(function(x) { return x.id === id; }); if (!roomState || roomState.id !== id) roomState = found ? { id: found.id, name: found.name, host: found.host, tag: found.tag, isPersonal: (id === "room_" + user.uid), seats: {} } : { id: id, name: user.name + " Live Room", host: user.name, tag: "PARTY", isPersonal: true, seats: {} }; roomState.seats[1] = { uid: user.uid, name: user.name, gifts: 0 }; render(); socket.emit("join_room", { roomId: id, user: user }); socket.emit("take_seat", { roomId: id, seatNum: 1, user: user }); startZego(id); }
 function minimizeRoom() { isRoomMinimized = true; render(); }
@@ -1625,5 +1627,6 @@ document.addEventListener("touchstart", function() {
 }, { passive: true });
 render();
 </script>
+<div id="modal-root"></div>
 </body>
 </html>
