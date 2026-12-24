@@ -42,8 +42,57 @@ function loadDB() {
   };
 }
 let db = loadDB();
+
+const GH_TOKEN = process.env.GH_TOKEN || "";
+const GH_REPO = "mamesabitfikadu12-lang/voice-chat-et-render";
+const GH_PATH = "db_cloud_backup.json";
+const GH_API_URL = "https://api.github.com" + GH_REPO + "/contents/" + GH_PATH;
+let ghSha = "";
+let ghSaveTimer = null;
+
+async function restoreCloudDB() {
+  if (!GH_TOKEN) return;
+  try {
+    const r = await fetch(GH_API_URL, {
+      headers: { Authorization: "token " + GH_TOKEN, Accept: "application/vnd.github.v3+json" }
+    });
+    if (r.ok) {
+      const j = await r.json();
+      ghSha = j.sha || "";
+      const raw = Buffer.from(j.content, "base64").toString("utf8");
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.users) {
+        db = Object.assign(db, parsed);
+        fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); scheduleCloudBackup();
+        console.log("✅ CLOUD DB RESTORED:", Object.keys(db.users).length, "users");
+      }
+    }
+  } catch (e) { console.log("Cloud restore skip:", e.message); }
+}
+
+function scheduleCloudBackup() {
+  if (!GH_TOKEN) return;
+  if (ghSaveTimer) clearTimeout(ghSaveTimer);
+  ghSaveTimer = setTimeout(async () => {
+    try {
+      const contentB64 = Buffer.from(JSON.stringify(db)).toString("base64");
+      const body = { message: "Auto-backup user database", content: contentB64 };
+      if (ghSha) body.sha = ghSha;
+      const r = await fetch(GH_API_URL, {
+        method: "PUT",
+        headers: { Authorization: "token " + GH_TOKEN, Accept: "application/vnd.github.v3+json", "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (r.ok) {
+        const j = await r.json();
+        if (j.content && j.content.sha) ghSha = j.content.sha;
+      }
+    } catch (e) {}
+  }, 4000);
+}
+
 function saveDB() {
-  try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); } catch (e) {}
+  try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); scheduleCloudBackup(); } catch (e) {}
 }
 
 function creditOwnerCommission(amount) {
@@ -629,4 +678,4 @@ io.on("connection", (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log("Voice Chat ET V3.0 Clean Server running on port", PORT));
+restoreCloudDB().then(() => server.listen(PORT, () => console.log("Voice Chat ET V3.0 Clean Server running on port", PORT)));
