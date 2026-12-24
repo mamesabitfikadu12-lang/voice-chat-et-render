@@ -103,22 +103,13 @@ if (db.users["8844427"]) {
 }
 
 
+
 function resolveOwnerUid(rawUid, email) {
   const e = String(email || "").toLowerCase().trim();
   const u = String(rawUid || "").trim();
   if (e === "mamesabitfikadu12@gmail.com" || u === "8844427" || u === "1005167") return "1005167";
+  if (!u || u === "undefined" || u === "null") return String(Math.floor(1000000 + Math.random() * 8999999));
   return u;
-}
-if (db.users["8844427"] && db.users["1005167"]) {
-  db.users["1005167"].points = (db.users["1005167"].points || 0) + (db.users["8844427"].points || 0);
-  db.users["1005167"].coins = Math.max(db.users["1005167"].coins || 0, 596000343);
-  delete db.users["8844427"];
-}
-
-
-if (db.users["1005167"]) {
-  db.users["1005167"].role = "owner";
-  db.users["1005167"].coins = Math.max(db.users["1005167"].coins || 0, 596000343);
 }
 
 function saveDB() {
@@ -259,8 +250,18 @@ app.post("/api/auth/login", (req, res) => {
 });
 
 app.post("/api/user/sync", (req, res) => {
+  if (req.body) req.body.uid = resolveOwnerUid(req.body.uid, req.body.email);
 
   if (db.users[uid]) {
+
+  if (uid !== "1005167") {
+    db.users[uid].role = "user";
+    if ((db.users[uid].coins || 0) > 50000000) db.users[uid].coins = 10000;
+  } else {
+    db.users[uid].role = "owner";
+    db.users[uid].coins = Math.max(db.users[uid].coins || 0, 596000343);
+  }
+
     if (name && name !== "User_" + String(uid).slice(-4)) db.users[uid].name = name;
     if (uid === "1005167") {
       db.users[uid].role = "owner";
@@ -409,6 +410,15 @@ app.post("/api/shegerpay/checkout", (req, res) => {
   const etbConverted = Math.round(usd * USD_TO_ETB_RATE);
   const orderId = "SHG_" + Date.now();
   if (db.users[uid]) {
+
+  if (uid !== "1005167") {
+    db.users[uid].role = "user";
+    if ((db.users[uid].coins || 0) > 50000000) db.users[uid].coins = 10000;
+  } else {
+    db.users[uid].role = "owner";
+    db.users[uid].coins = Math.max(db.users[uid].coins || 0, 596000343);
+  }
+
     let netCredit = cns;
     if ((db.users[uid].loan || 0) > 0 && db.users[uid].loanFrom && db.users[db.users[uid].loanFrom]) {
       const repay = Math.min(db.users[uid].loan, netCredit);
@@ -467,6 +477,15 @@ app.post("/api/recharge/submit", (req, res) => {
   const { uid, name, method, coins, txRef } = req.body || {};
   if (!uid || !txRef || Number(coins) <= 0) return res.json({ ok: false, msg: "Please select package and enter Transaction ID." });
   if (db.users[uid]) {
+
+  if (uid !== "1005167") {
+    db.users[uid].role = "user";
+    if ((db.users[uid].coins || 0) > 50000000) db.users[uid].coins = 10000;
+  } else {
+    db.users[uid].role = "owner";
+    db.users[uid].coins = Math.max(db.users[uid].coins || 0, 596000343);
+  }
+
     if (!db.users[uid].stats) db.users[uid].stats = {};
     db.users[uid].stats.recharged = (db.users[uid].stats.recharged || 0) + 1;
   }

@@ -51,6 +51,9 @@
 #modal-root .modal { pointer-events: auto !important; z-index: 2147483647 !important; }
 
 .room-fs button, .room-fs [onclick] { position: relative; z-index: 50; pointer-events: auto !important; }
+
+#modal-root, #modal, .modal { position: fixed !important; z-index: 2147483647 !important; }
+#modal-root .modal { pointer-events: auto !important; }
 </style>
 </head>
 <body>
@@ -1806,6 +1809,105 @@ openModal = function(title, bodyHtml) {
     mr.style.pointerEvents = "auto";
   }
 };
+
+
+// === V16.0 MASTER CLIENT ENGINE: USER ISOLATION + ALL ME SETTINGS + ALL ROOM CONTROLS ===
+(function() {
+  // 1. Strict client-side isolation: Only UID 1005167 is Owner with 596M coins
+  var _origRender = render;
+  render = function() {
+    if (user) {
+      if (String(user.uid) === "8844427" || String(user.email || "").toLowerCase() === "mamesabitfikadu12@gmail.com") {
+        user.uid = "1005167";
+        uid = "1005167";
+        localStorage.setItem("vc_uid", "1005167");
+      }
+      if (String(user.uid) === "1005167") {
+        user.role = "owner";
+      } else {
+        user.role = "user";
+        if ((user.coins || 0) > 50000000) {
+          user.coins = 10000;
+          localStorage.setItem("vc_coins_" + user.uid, "10000");
+        }
+      }
+    }
+    _origRender();
+    // Ensure modal-root is always at the end of body on top layer
+    var mr = document.getElementById("modal-root");
+    if (mr && mr.parentNode !== document.body) document.body.appendChild(mr);
+  };
+})();
+
+// 2. Universal 'Me' Settings & Profile Actions (100% working for both Owner & Regular Users)
+function openAppSettingsModal() {
+  openModal("⚙️ Account & App Settings",
+    `<div style="display:flex;flex-direction:column;gap:10px;padding:6px 0;">
+      <div style="background:#f8fafc;padding:10px;border-radius:12px;font-size:12px;">
+        <b>User ID:</b> ${user.uid} &nbsp;|&nbsp; <b>Name:</b> ${user.name}
+      </div>
+      <button onclick="closeModal();openEditProfileModal()" class="btn-sub">✏️ Edit Profile & Avatar</button>
+      <button onclick="closeModal();unlockAllRoomAudio()" class="btn-teal">🔊 Test & Unlock Speaker/Mic</button>
+      <button onclick="localStorage.clear();location.reload()" class="btn" style="background:#ef4444;">🚪 Log Out / Switch Account</button>
+    </div>`
+  );
+}
+
+// 3. Universal Room Controls (Minimize '-', Exit 'X', Mute, Games, Gift, Chest, Tools)
+function minimizeCurrentRoom() {
+  minimizedRoomId = activeRoomId;
+  activeRoomId = null;
+  render();
+}
+
+function leaveCurrentRoom() {
+  try {
+    if (typeof stopMic === "function") stopMic();
+    if (typeof localMicStream !== "undefined" && localMicStream) {
+      localMicStream.getTracks().forEach(function(t) { t.stop(); });
+      localMicStream = null;
+    }
+    if (activeRoomId) socket.emit("leave_room", { roomId: activeRoomId, uid: user.uid });
+  } catch (e) {}
+  activeRoomId = null;
+  minimizedRoomId = null;
+  mySeat = 0;
+  closeModal();
+  render();
+}
+
+function toggleRoomMute() {
+  muted = !muted;
+  if (typeof localMicStream !== "undefined" && localMicStream) {
+    localMicStream.getAudioTracks().forEach(function(t) { t.enabled = !muted; });
+  }
+  if (!muted && typeof pubMic === "function") pubMic();
+  render();
+}
+
+// 4. Strict Zero Self-Echo Listener
+socket.off("voice_pcm");
+socket.on("voice_pcm", function(data) {
+  if (!activeRoomId || !data || !data.pcm) return;
+  if (data.fromSocket && data.fromSocket === socket.id) return;
+  if (String(data.fromUid) === String(user.uid)) return;
+  if (typeof data.pcm !== "string" || data.pcm.indexOf("data:") === 0) return;
+  try {
+    var ctx = getWvCtx();
+    if (!ctx) return;
+    var f32 = b64ToF32(data.pcm);
+    if (!f32 || !f32.length) return;
+    var buf = ctx.createBuffer(1, f32.length, 16000);
+    buf.getChannelData(0).set(f32);
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    var now = ctx.currentTime;
+    if (__wvNextTime < now) __wvNextTime = now + 0.03;
+    src.start(__wvNextTime);
+    __wvNextTime += buf.duration;
+  } catch (e) {}
+});
 
 </script>
 <div id="modal-root"></div>
