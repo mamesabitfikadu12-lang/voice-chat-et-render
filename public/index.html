@@ -181,6 +181,7 @@ function createRtcPeer(peerSocketId, roomId, isInitiator) {
 }
 
 socket.on("rtc_signal", async function(data) {
+  if (!data || data.fromSocket === socket.id) return;
   if (!activeRoomId || !data || !data.fromSocket) return;
   try {
     await ensureLocalMic().catch(function(){});
