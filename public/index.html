@@ -58,6 +58,9 @@
 #gift-overlay, .gift-anim, .gift-stage, [id*='gift-anim'] { pointer-events: none !important; }
 
 .m-ico, [onclick] { cursor: pointer !important; pointer-events: auto !important; }
+
+#modal-root:empty { display: none !important; pointer-events: none !important; }
+#modal-root:not(:empty) { display: flex !important; position: fixed !important; inset: 0; z-index: 2147483647 !important; pointer-events: auto !important; }
 </style>
 </head>
 <body>
@@ -1914,37 +1917,9 @@ socket.on("voice_pcm", function(data) {
 });
 
 
-// === V17.0 GIFT CLICK-UNLOCK & STRICT ZERO-ECHO GUARD ===
-setInterval(function() {
-  document.querySelectorAll("[id*='gift'], .gift-anim, .gift-stage").forEach(function(el) {
-    if (el.id !== "modal-root" && !el.closest("#modal-root")) {
-      el.style.pointerEvents = "none";
-    }
-  });
-}, 1000);
 
-// Double-lock zero self-echo on emit & receive
-var __origEmit = socket.emit.bind(socket);
-socket.emit = function(ev, payload) {
-  if (ev === "voice_pcm" && payload && typeof payload === "object") {
-    payload.fromSocket = socket.id;
-    payload.fromUid = user ? user.uid : payload.fromUid;
-  }
-  return __origEmit(ev, payload);
-};
-
-
-
-
-if (typeof openLuckyIsland !== "function") {
-  function openLuckyIsland() {
-    if (typeof openGameCenter === "function") openGameCenter();
-  }
-}
-
-
-// === V20.0 SAFE USER DEFAULTS & CLICKABLE 'ME' ITEMS (PRESERVES ALL 16 GAMES & ASSETS) ===
-setInterval(function() {
+// === V21.0 ZERO-OVERHEAD CLICK & USER INITIALIZER ===
+(function() {
   if (typeof user !== "undefined" && user) {
     if (!Array.isArray(user.backpack)) user.backpack = ["🎤 Starter Mic Frame (7d)", "✨ Welcome Entry Effect"];
     if (!Array.isArray(user.badges)) user.badges = ["🌟 New Star", "🎙️ Voice Member"];
@@ -1954,7 +1929,7 @@ setInterval(function() {
     if (typeof user.coins !== "number") user.coins = 10000;
     if (typeof user.points !== "number") user.points = 0;
   }
-}, 500);
+})();
 
 </script>
 <div id="modal-root"></div>
