@@ -46,7 +46,7 @@ let db = loadDB();
 const GH_TOKEN = process.env.GH_TOKEN || "";
 const GH_REPO = "mamesabitfikadu12-lang/voice-chat-et-render";
 const GH_PATH = "db_cloud_backup.json";
-const GH_API_URL = "https://" + "api." + "github.com" + GH_REPO + "/contents/" + GH_PATH;
+const GH_API_URL = "https://" + "api." + "github.com" + "/repos/" + GH_REPO + "/contents/" + GH_PATH;
 let ghSha = "";
 let ghSaveTimer = null;
 
