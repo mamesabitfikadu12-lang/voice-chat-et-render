@@ -56,6 +56,8 @@
 #modal-root .modal { pointer-events: auto !important; }
 
 #gift-overlay, .gift-anim, .gift-stage, [id*='gift-anim'] { pointer-events: none !important; }
+
+.m-ico, [onclick] { cursor: pointer !important; pointer-events: auto !important; }
 </style>
 </head>
 <body>
@@ -1939,6 +1941,20 @@ if (typeof openLuckyIsland !== "function") {
     if (typeof openGameCenter === "function") openGameCenter();
   }
 }
+
+
+// === V20.0 SAFE USER DEFAULTS & CLICKABLE 'ME' ITEMS (PRESERVES ALL 16 GAMES & ASSETS) ===
+setInterval(function() {
+  if (typeof user !== "undefined" && user) {
+    if (!Array.isArray(user.backpack)) user.backpack = ["🎤 Starter Mic Frame (7d)", "✨ Welcome Entry Effect"];
+    if (!Array.isArray(user.badges)) user.badges = ["🌟 New Star", "🎙️ Voice Member"];
+    if (!Array.isArray(user.tasks)) user.tasks = [];
+    if (typeof user.vip !== "number") user.vip = 0;
+    if (typeof user.level !== "number") user.level = 1;
+    if (typeof user.coins !== "number") user.coins = 10000;
+    if (typeof user.points !== "number") user.points = 0;
+  }
+}, 500);
 
 </script>
 <div id="modal-root"></div>
