@@ -121,8 +121,8 @@ if (!db.economy) {
     hostSharePct: 60,
     coinBuyEtbPer10k: 200,
     coinBuyUsdtPer10k: 1.50,
-    pointCashoutEtbPer10k: 110,
-    pointCashoutUsdtPer10k: 0.82,
+    pointCashoutEtbPer10k: 180,
+    pointCashoutUsdtPer10k: 1.00,
     vaultCoins: 48756,
     totalRevenueEtb: 0
   };

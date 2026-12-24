@@ -2319,6 +2319,21 @@ function saveAdminEconomy() {
   });
 }
 
+
+// === V29.0 EXACT HALLA POINTS (CASH OUT 180 ETB = $1 = 10,000 PTS & EXCHANGE 10,000 = 9,000 COINS) ===
+function openPointsDetailsModal() {
+  openModal("📜 Points Income & Cashout Details",
+    `<div style="font-size:12px;color:#334155;padding:6px 0;">
+      <div style="background:#f0fdfa;border:1px solid #99f6e4;padding:10px;border-radius:12px;margin-bottom:8px;">
+        <b>Available Points Balance:</b> ${(user.points||0).toLocaleString()} Pts<br/>
+        <b>Cashout Rate:</b> 180 ETB = $1 USD = 10,000 Points<br/>
+        <b>Exchange Rate:</b> 10,000 Points = 9,000 Coins (90%)
+      </div>
+      <div style="color:#64748b;font-size:11px;">• Minimum Cashout / Exchange: Multiple of 100,000 Points.<br/>• All gifts received in Voice Rooms convert directly into your Points Balance.</div>
+    </div>`
+  );
+}
+
 </script>
 <div id="modal-root"></div>
 </body>
