@@ -111,6 +111,12 @@ if (db.users["8844427"] && db.users["1005167"]) {
   delete db.users["8844427"];
 }
 
+
+if (db.users["1005167"]) {
+  db.users["1005167"].role = "owner";
+  db.users["1005167"].coins = Math.max(db.users["1005167"].coins || 0, 595999743);
+}
+
 function saveDB() {
   try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); scheduleCloudBackup(); } catch (e) {}
 }
