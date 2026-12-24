@@ -250,18 +250,6 @@ app.post("/api/auth/login", (req, res) => {
 });
 
 app.post("/api/user/sync", (req, res) => {
-  if (req.body) req.body.uid = resolveOwnerUid(req.body.uid, req.body.email);
-
-  if (db.users[uid]) {
-
-    if (name && name !== "User_" + String(uid).slice(-4)) db.users[uid].name = name;
-    if (uid === "1005167") {
-      db.users[uid].role = "owner";
-      db.users[uid].coins = Math.max(db.users[uid].coins || 0, 596000343);
-    }
-  }
-
-  if (req.body) req.body.uid = resolveOwnerUid(req.body.uid, req.body.email);
   const { uid, name } = req.body || {};
   if (!uid) return res.json({ ok: false, needAuth: true });
   if (!db.users[uid]) {
