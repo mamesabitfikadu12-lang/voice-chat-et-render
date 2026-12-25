@@ -3201,6 +3201,49 @@ function applyRoomSeatDisplay() {
 
 setInterval(applyRoomSeatDisplay, 400);
 
+
+// === V39.0 STRICT SEAT & ADMIN PROTECTION (ONLY OWNER 1005167 / ROOM HOST CAN CHANGE SEATS) ===
+function canManageRoomSeats() {
+  if (!user) return false;
+  if (String(user.uid) === "1005167" || user.role === "owner") return true;
+  if (typeof rooms !== "undefined" && Array.isArray(rooms) && activeRoomId) {
+    var rm = rooms.find(function(r) { return r.id === activeRoomId; });
+    if (rm && String(rm.hostUid) === String(user.uid)) return true;
+  }
+  return false;
+}
+
+var __origOpenSeatLayout = openSeatLayoutModal;
+openSeatLayoutModal = function() {
+  if (!canManageRoomSeats()) {
+    alert("🔒 Access Denied: Only the Room Owner/Admin can change or add/remove seats!");
+    return;
+  }
+  __origOpenSeatLayout();
+};
+
+var __origSetRoomSeatMode = setRoomSeatMode;
+setRoomSeatMode = function(cnt) {
+  if (!canManageRoomSeats()) {
+    alert("🔒 Access Denied: Only the Room Owner/Admin can modify seats!");
+    return;
+  }
+  __origSetRoomSeatMode(cnt);
+};
+
+// Hide Seat Layout button inside Room Tools for regular users
+var __origOpenRoomSettings = openRoomSettings;
+openRoomSettings = function() {
+  __origOpenRoomSettings();
+  if (!canManageRoomSeats()) {
+    document.querySelectorAll("#modal-root button").forEach(function(b) {
+      if (b.textContent && b.textContent.indexOf("Seat Layout") !== -1) {
+        b.style.display = "none";
+      }
+    });
+  }
+};
+
 </script>
 <div id="modal-root"></div>
 </body>
