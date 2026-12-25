@@ -3245,49 +3245,137 @@ openRoomSettings = function() {
 };
 
 
-// === V41.0 LIVE PROFILE & FAMILY PHOTO UPLOAD, CRAFTPIX AVATARS & INSTANT SAVE ===
-function applySavedProfilePhotos() {
+
+// === V42.0 COMPLETE PROFILE & FAMILY PHOTO UPLOAD + AVATAR EQUIP + INSTANT UI SYNC ===
+var __pendingProfilePhoto = null;
+var __pendingFamilyPhoto = null;
+
+function syncCustomAvatarToDOM() {
   if (!user) return;
   var savedAv = localStorage.getItem("vc_custom_avatar_" + user.uid);
   var savedFam = localStorage.getItem("vc_custom_family_logo_" + user.uid);
-  var savedFamName = localStorage.getItem("vc_custom_family_name_" + user.uid);
   if (savedAv) user.avatar = savedAv;
   if (savedFam) user.familyLogo = savedFam;
-  if (savedFamName) user.familyName = savedFamName;
-}
-applySavedProfilePhotos();
 
-// Inject Craftpix Purchased Avatars & instant file upload binding whenever Edit Profile & Family opens
-setInterval(function() {
-  var modal = document.getElementById("modal-root");
-  if (!modal || !modal.innerHTML || modal.innerHTML.indexOf("Edit Profile &amp; Family") === -1 && modal.innerHTML.indexOf("Edit Profile & Family") === -1) return;
-
-  // Populate My Purchased Avatars (12 Craftpix Luxury Avatars) if currently showing (0)
-  if (modal.innerHTML.indexOf("My Purchased Avatars (0)") !== -1 && !document.getElementById("v41-av-grid")) {
-    var avHtml = "";
-    for (var i = 1; i <= 12; i++) {
-      var src = "/assets/avatars/av_" + i + ".png";
-      avHtml += `<img src="${src}" onclick="selectCraftpixAvatar('${src}')" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #f97316;cursor:pointer;background:#fff7ed;" />`;
-    }
-    modal.innerHTML = modal.innerHTML.replace(
-      "My Purchased Avatars (0)",
-      "My Purchased Avatars (12 Luxury Avatars — Tap to Equip)"
-    ).replace(
-      "Buy avatars in Store to equip them here, or upload from your phone above!",
-      `<div id="v41-av-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px;">${avHtml}</div>`
-    );
+  // Update avatar image on Me page & Room seats immediately
+  if (savedAv) {
+    document.querySelectorAll("img").forEach(function(img) {
+      var alt = (img.alt || "").toLowerCase();
+      var src = img.getAttribute("src") || "";
+      if (alt.indexOf("avatar") !== -1 || alt.indexOf("profile") !== -1 || src.indexOf("Mame") !== -1 || img.classList.contains("me-av")) {
+        if (img.src !== savedAv) img.src = savedAv;
+      }
+    });
   }
-}, 400);
+}
 
-function selectCraftpixAvatar(src) {
+function handleProfileFilePick(input, isFamily) {
+  if (!input || !input.files || !input.files[0]) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var imgObj = new Image();
+    imgObj.onload = function() {
+      var canvas = document.createElement("canvas");
+      var size = 220;
+      canvas.width = size;
+      canvas.height = size;
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(imgObj, 0, 0, size, size);
+      var dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+      if (isFamily) {
+        __pendingFamilyPhoto = dataUrl;
+        var fPrev = document.getElementById("v42-fam-prev");
+        if (fPrev) fPrev.src = dataUrl;
+      } else {
+        __pendingProfilePhoto = dataUrl;
+        var pPrev = document.getElementById("v42-prof-prev");
+        if (pPrev) pPrev.src = dataUrl;
+      }
+    };
+    imgObj.src = e.target.result;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function openEditProfileModal() {
+  __pendingProfilePhoto = null;
+  __pendingFamilyPhoto = null;
+  var curAv = (user && user.avatar) || localStorage.getItem("vc_custom_avatar_" + user.uid) || "/assets/avatars/av_1.png";
+  var curFam = (user && user.familyLogo) || localStorage.getItem("vc_custom_family_logo_" + user.uid) || "/assets/avatars/av_2.png";
+  var curNick = (user && user.name) || "mamesabitfikadu12";
+  var curFamName = (user && user.familyName) || localStorage.getItem("vc_custom_family_name_" + user.uid) || "Mame Family";
+
+  var avThumbs = "";
+  for (var i = 1; i <= 12; i++) {
+    var src = "/assets/avatars/av_" + i + ".png";
+    avThumbs += `<img src="${src}" onclick="__pendingProfilePhoto='${src}';document.getElementById('v42-prof-prev').src='${src}';" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #f97316;cursor:pointer;background:#fff7ed;" />`;
+  }
+
+  openModal("Edit Profile & Family",
+    `<div style="max-height:74vh;overflow-y:auto;padding-right:2px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <img id="v42-prof-prev" src="${curAv}" onerror="this.src='/assets/avatars/av_1.png'" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #f97316;background:#fff7ed;" />
+        <div>
+          <label style="display:inline-block;background:#f97316;color:#fff;padding:8px 14px;border-radius:99px;font-size:12px;font-weight:900;cursor:pointer;">
+            📷 Upload Profile Photo
+            <input type="file" accept="image/*" onchange="handleProfileFilePick(this, false)" style="display:none;" />
+          </label>
+          <div style="font-size:11px;color:#64748b;margin-top:4px;font-weight:700;">ID: ${user ? user.uid : '1005167'}</div>
+        </div>
+      </div>
+
+      <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:4px;">Nickname</div>
+      <input id="v42-nick-inp" value="${curNick}" style="width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:13px;margin-bottom:12px;" />
+
+      <div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:14px;padding:10px;margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:900;color:#9a3412;margin-bottom:8px;">🛡️ Family Name & Logo</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <img id="v42-fam-prev" src="${curFam}" onerror="this.src='/assets/avatars/av_2.png'" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:2px solid #f59e0b;background:#fff;" />
+          <label style="display:inline-block;background:#fff;color:#ea580c;border:1.5px solid #fdba74;padding:7px 12px;border-radius:10px;font-size:11.5px;font-weight:800;cursor:pointer;">
+            Upload Family Photo
+            <input type="file" accept="image/*" onchange="handleProfileFilePick(this, true)" style="display:none;" />
+          </label>
+        </div>
+        <input id="v42-fam-inp" value="${curFamName}" style="width:100%;padding:9px 12px;border:1px solid #fdba74;border-radius:10px;font-size:13px;background:#fff;" />
+      </div>
+
+      <div style="font-size:12px;font-weight:900;color:#0f172a;margin-bottom:6px;">✨ My Purchased Avatars (12 Luxury Avatars — Tap to Equip)</div>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:14px;">${avThumbs}</div>
+
+      <button onclick="saveProfileAndFamilyV42()" class="btn" style="width:100%;padding:12px;font-size:14px;border-radius:99px;">Save Profile & Family</button>
+    </div>`
+  );
+}
+
+function saveProfileAndFamilyV42() {
   if (!user) return;
-  user.avatar = src;
-  localStorage.setItem("vc_custom_avatar_" + user.uid, src);
-  fetch("/api/user/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(user) }).catch(function(){});
+  var nickEl = document.getElementById("v42-nick-inp");
+  var famEl = document.getElementById("v42-fam-inp");
+  if (nickEl && nickEl.value.trim()) user.name = nickEl.value.trim();
+  if (famEl && famEl.value.trim()) {
+    user.familyName = famEl.value.trim();
+    localStorage.setItem("vc_custom_family_name_" + user.uid, user.familyName);
+  }
+  if (__pendingProfilePhoto) {
+    user.avatar = __pendingProfilePhoto;
+    localStorage.setItem("vc_custom_avatar_" + user.uid, __pendingProfilePhoto);
+  }
+  if (__pendingFamilyPhoto) {
+    user.familyLogo = __pendingFamilyPhoto;
+    localStorage.setItem("vc_custom_family_logo_" + user.uid, __pendingFamilyPhoto);
+  }
+  fetch("/api/user/sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(user)
+  }).catch(function(){});
   closeModal();
   render();
-  alert("✅ Luxury Avatar Equipped on Your Profile!");
+  syncCustomAvatarToDOM();
+  alert("✅ Profile Photo, Nickname & Family Saved!");
 }
+
+setInterval(syncCustomAvatarToDOM, 600);
 
 </script>
 <div id="modal-root"></div>
