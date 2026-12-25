@@ -3731,6 +3731,278 @@ function deleteMsgForEveryone(msgId) {
 
 setInterval(updateRealOnlineUI, 1200);
 
+
+// === V46.0 DM PHOTO UPLOAD & 1-ON-1 LIVE VOICE CALL ENGINE ===
+var __activeCallPeerUid = null;
+var __activeCallPeerName = "";
+var __callMicStream = null;
+var __callProc = null;
+var __callSrc = null;
+var __callMuted = false;
+
+function getCurrentDmPeer() {
+  var txt = document.body.innerText || "";
+  var idMatch = txt.match(/ID:\s*(\d+)/);
+  var peerUid = idMatch ? idMatch[1] : null;
+  var peerName = "User";
+  var sendInp = document.querySelector('input[placeholder*="Sending to "]');
+  if (sendInp) {
+    peerName = sendInp.placeholder.replace("Sending to ", "").replace("...", "").trim();
+  }
+  return { uid: peerUid, name: peerName };
+}
+
+function appendPhotoBubbleToChat(imgSrc, isMine, timeStr, msgId) {
+  var sendInp = document.querySelector('input[placeholder*="Sending to "]');
+  if (!sendInp) return;
+  var container = sendInp.closest("#app") || document.body;
+  // Find message scroll area above input bar
+  var scrollBox = Array.from(container.querySelectorAll("div")).find(function(d) {
+    var st = d.getAttribute("style") || "";
+    return st.indexOf("overflow-y:auto") !== -1 || st.indexOf("flex:1") !== -1;
+  }) || container;
+
+  if (msgId && document.querySelector('[data-msgid="' + msgId + '"]')) return;
+  var idAttr = msgId || ("img_" + Date.now());
+  var align = isMine ? "flex-end" : "flex-start";
+  var bg = isMine ? "#f97316" : "#fff";
+  var col = isMine ? "#fff" : "#0f172a";
+
+  var html = `<div data-msgid="${idAttr}" style="display:flex;flex-direction:column;align-items:${align};margin:8px 12px;">
+    <div style="background:${bg};color:${col};padding:6px;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,0.08);max-width:72%;">
+      <img src="${imgSrc}" onclick="openModal('🖼️ Photo Preview','<img src=\'${imgSrc}\' style=\'width:100%;border-radius:12px;\'/>')" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;display:block;cursor:pointer;" />
+    </div>
+    <span style="font-size:10px;color:#94a3b8;margin-top:2px;">${timeStr || "Now"}</span>
+  </div>`;
+
+  // Insert right before the bottom quick-chips ("Hi / Welcome!")
+  var hiBtn = Array.from(document.querySelectorAll("button")).find(function(b) { return b.textContent && b.textContent.trim() === "Hi"; });
+  if (hiBtn && hiBtn.parentElement) {
+    hiBtn.parentElement.insertAdjacentHTML("beforebegin", html);
+  } else {
+    scrollBox.insertAdjacentHTML("beforeend", html);
+  }
+}
+
+function handleDmPhotoSelect(input) {
+  if (!input || !input.files || !input.files[0]) return;
+  var peer = getCurrentDmPeer();
+  if (!peer.uid) { alert("Open a chat first!"); return; }
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var imgObj = new Image();
+    imgObj.onload = function() {
+      var canvas = document.createElement("canvas");
+      var maxW = 480;
+      var scale = Math.min(1, maxW / imgObj.width);
+      canvas.width = Math.round(imgObj.width * scale);
+      canvas.height = Math.round(imgObj.height * scale);
+      canvas.getContext("2d").drawImage(imgObj, 0, 0, canvas.width, canvas.height);
+      var dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+      var tStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      var msgId = "img_" + Date.now();
+      appendPhotoBubbleToChat(dataUrl, true, tStr, msgId);
+      socket.emit("dm_send_photo", {
+        fromUid: user.uid,
+        fromName: user.name,
+        toUid: peer.uid,
+        img: dataUrl
+      });
+    };
+    imgObj.src = e.target.result;
+  };
+  reader.readAsDataURL(input.files[0]);
+  input.value = "";
+}
+
+socket.on("dm_receive_photo", function(data) {
+  if (!data || !data.img || !user) return;
+  if (String(data.toUid) !== String(user.uid)) return;
+  var peer = getCurrentDmPeer();
+  if (peer.uid && String(peer.uid) === String(data.fromUid)) {
+    appendPhotoBubbleToChat(data.img, false, data.time, data.id);
+  } else {
+    alert("🖼️ New photo received from " + (data.fromName || data.fromUid) + "!");
+  }
+});
+
+// === 1-ON-1 PRIVATE LIVE VOICE CALL SYSTEM ===
+function startPrivateVoiceCall(targetUid, targetName) {
+  if (!targetUid) return;
+  __activeCallPeerUid = String(targetUid);
+  __activeCallPeerName = targetName || ("User_" + String(targetUid).slice(-4));
+  __callMuted = false;
+
+  socket.emit("private_call_signal", {
+    type: "ring",
+    fromUid: String(user.uid),
+    fromName: user.name,
+    toUid: __activeCallPeerUid
+  });
+
+  renderActiveCallOverlay("Calling " + __activeCallPeerName + "... 🔔");
+}
+
+function renderActiveCallOverlay(statusText) {
+  var old = document.getElementById("v46-call-overlay");
+  if (old) old.remove();
+  var div = document.createElement("div");
+  div.id = "v46-call-overlay";
+  div.style.cssText = "position:fixed;inset:0;background:linear-gradient(180deg,#1e1b4b 0%,#0f172a 100%);color:#fff;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:48px 20px;";
+  div.innerHTML = `
+    <div style="text-align:center;">
+      <div style="font-size:11px;color:#38bdf8;font-weight:800;letter-spacing:1px;">VOICE CHAT ET • PRIVATE CALL</div>
+      <div style="width:92px;height:92px;border-radius:50%;background:linear-gradient(135deg,#f97316,#f59e0b);font-size:38px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:20px auto 12px;border:3px solid #fde047;box-shadow:0 0 25px rgba(249,115,22,0.5);">
+        ${String(__activeCallPeerName || "U").charAt(0).toUpperCase()}
+      </div>
+      <div style="font-size:22px;font-weight:900;">${__activeCallPeerName}</div>
+      <div id="v46-call-status" style="font-size:13px;color:#fde047;margin-top:6px;font-weight:700;">${statusText}</div>
+    </div>
+    <div style="display:flex;gap:24px;align-items:center;">
+      <button id="v46-call-mute-btn" onclick="togglePrivateCallMute()" style="width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,0.15);color:#fff;border:none;font-size:24px;cursor:pointer;">🎙️</button>
+      <button onclick="endPrivateVoiceCall(true)" style="width:68px;height:68px;border-radius:50%;background:#ef4444;color:#fff;border:none;font-size:26px;cursor:pointer;box-shadow:0 6px 20px rgba(239,68,68,0.5);">📵</button>
+    </div>
+  `;
+  document.body.appendChild(div);
+}
+
+function togglePrivateCallMute() {
+  __callMuted = !__callMuted;
+  if (__callMicStream) {
+    __callMicStream.getAudioTracks().forEach(function(t) { t.enabled = !__callMuted; });
+  }
+  var b = document.getElementById("v46-call-mute-btn");
+  if (b) b.textContent = __callMuted ? "🔇" : "🎙️";
+}
+
+function beginPrivateCallAudio() {
+  var st = document.getElementById("v46-call-status");
+  if (st) st.textContent = "🟢 Connected • Live Voice";
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false })
+    .then(function(stream) {
+      __callMicStream = stream;
+      var ctx = getWvCtx();
+      if (!ctx) return;
+      __callSrc = ctx.createMediaStreamSource(stream);
+      __callProc = ctx.createScriptProcessor(4096, 1, 1);
+      var g = ctx.createGain(); g.gain.value = 0;
+      __callProc.onaudioprocess = function(ev) {
+        if (!__activeCallPeerUid || __callMuted) return;
+        var b64 = f32ToB64(ev.inputBuffer.getChannelData(0), ctx.sampleRate || 48000);
+        if (b64) {
+          socket.emit("private_call_pcm", {
+            fromUid: String(user.uid),
+            toUid: __activeCallPeerUid,
+            pcm: b64
+          });
+        }
+      };
+      __callSrc.connect(__callProc);
+      __callProc.connect(g);
+      g.connect(ctx.destination);
+    }).catch(function() {
+      alert("Please allow Microphone permission in Settings -> Apps -> Voice Chat ET!");
+    });
+}
+
+function endPrivateVoiceCall(notifyPeer) {
+  if (notifyPeer && __activeCallPeerUid) {
+    socket.emit("private_call_signal", { type: "end", fromUid: String(user.uid), toUid: __activeCallPeerUid });
+  }
+  __activeCallPeerUid = null;
+  if (__callProc) { try { __callProc.disconnect(); } catch(e){} __callProc = null; }
+  if (__callSrc) { try { __callSrc.disconnect(); } catch(e){} __callSrc = null; }
+  if (__callMicStream) { __callMicStream.getTracks().forEach(function(t) { t.stop(); }); __callMicStream = null; }
+  var ov = document.getElementById("v46-call-overlay");
+  if (ov) ov.remove();
+}
+
+socket.on("private_call_signal", function(data) {
+  if (!data || !user || String(data.toUid) !== String(user.uid)) return;
+  if (data.type === "ring") {
+    __activeCallPeerUid = String(data.fromUid);
+    __activeCallPeerName = data.fromName || ("User_" + String(data.fromUid).slice(-4));
+    openModal("📞 Incoming Voice Call",
+      `<div style="text-align:center;padding:12px;">
+        <div style="font-size:44px;margin-bottom:6px;">📞🔔</div>
+        <div style="font-size:17px;font-weight:900;color:#0f172a;">${__activeCallPeerName}</div>
+        <p style="font-size:12px;color:#475569;margin:6px 0 14px;">is calling you on Voice Chat ET...</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button onclick="closeModal();endPrivateVoiceCall(true);" class="btn" style="background:#ef4444;">📵 Decline</button>
+          <button onclick="closeModal();acceptPrivateVoiceCall();" class="btn-teal">📞 Accept</button>
+        </div>
+      </div>`
+    );
+  } else if (data.type === "accept") {
+    beginPrivateCallAudio();
+  } else if (data.type === "end") {
+    endPrivateVoiceCall(false);
+    alert("📵 Call Ended.");
+  }
+});
+
+function acceptPrivateVoiceCall() {
+  if (!__activeCallPeerUid) return;
+  socket.emit("private_call_signal", {
+    type: "accept",
+    fromUid: String(user.uid),
+    toUid: __activeCallPeerUid
+  });
+  renderActiveCallOverlay("🟢 Connected • Live Voice");
+  beginPrivateCallAudio();
+}
+
+socket.on("private_call_pcm", function(data) {
+  if (!data || !data.pcm || !user || String(data.toUid) !== String(user.uid)) return;
+  if (String(data.fromUid) === String(user.uid)) return;
+  try {
+    var ctx = getWvCtx();
+    if (!ctx) return;
+    var f32 = b64ToF32(data.pcm);
+    if (!f32 || !f32.length) return;
+    var buf = ctx.createBuffer(1, f32.length, 16000);
+    buf.getChannelData(0).set(f32);
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    var now = ctx.currentTime;
+    if (__wvNextTime < now) __wvNextTime = now + 0.03;
+    src.start(__wvNextTime);
+    __wvNextTime += buf.duration;
+  } catch (e) {}
+});
+
+// Inject 📞 Call button next to Send Coins & 🖼️ Photo button next to DM input bar
+setInterval(function() {
+  var peer = getCurrentDmPeer();
+  if (!peer.uid) return;
+
+  // 1. Add 📞 Call button beside Send Coins
+  if (!document.getElementById("v46-call-btn")) {
+    var sendCoinsBtn = Array.from(document.querySelectorAll("button")).find(function(b) {
+      return b.textContent && b.textContent.trim() === "Send Coins";
+    });
+    if (sendCoinsBtn) {
+      sendCoinsBtn.insertAdjacentHTML("beforebegin",
+        `<button id="v46-call-btn" onclick="startPrivateVoiceCall('${peer.uid}','${peer.name}')" style="margin-right:6px;background:#10b981;color:#fff;border:none;border-radius:99px;padding:6px 12px;font-size:11.5px;font-weight:900;cursor:pointer;">📞 Call</button>`
+      );
+    }
+  }
+
+  // 2. Add 🖼️ Photo button right next to "Sending to ..." input
+  if (!document.getElementById("v46-photo-btn")) {
+    var sendInp = document.querySelector('input[placeholder*="Sending to "]');
+    if (sendInp) {
+      sendInp.insertAdjacentHTML("beforebegin",
+        `<label id="v46-photo-btn" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#fff7ed;border:1.5px solid #fdba74;font-size:18px;cursor:pointer;margin-right:6px;flex-shrink:0;">
+          🖼️
+          <input type="file" accept="image/*" onchange="handleDmPhotoSelect(this)" style="display:none;" />
+        </label>`
+      );
+    }
+  }
+}, 500);
+
 </script>
 <div id="modal-root"></div>
 </body>

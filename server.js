@@ -215,6 +215,40 @@ app.post("/api/user/block", (req, res) => {
   res.json({ ok: true, blocked: db.blocks[uid] });
 });
 
+
+// === V46.0 DM PHOTO SHARING & 1-ON-1 PRIVATE VOICE CALL RELAY ===
+io.on("connection", (socket) => {
+  socket.on("dm_send_photo", (data) => {
+    if (!data || !data.toUid || !data.img) return;
+    const msgId = "img_" + Date.now();
+    const payload = {
+      id: msgId,
+      fromUid: String(data.fromUid),
+      fromName: data.fromName || "User",
+      toUid: String(data.toUid),
+      img: data.img,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    };
+    if (db.dms) {
+      const key = [String(data.fromUid), String(data.toUid)].sort().join("_");
+      if (!Array.isArray(db.dms[key])) db.dms[key] = [];
+      db.dms[key].push({ id: msgId, from: String(data.fromUid), text: "[📷 Photo]", img: data.img, time: payload.time });
+      saveDB();
+    }
+    io.emit("dm_receive_photo", payload);
+  });
+
+  socket.on("private_call_signal", (data) => {
+    if (!data || !data.toUid) return;
+    io.emit("private_call_signal", data);
+  });
+
+  socket.on("private_call_pcm", (data) => {
+    if (!data || !data.toUid || !data.pcm) return;
+    socket.broadcast.emit("private_call_pcm", data);
+  });
+});
+
 function saveDB() {
   try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); scheduleCloudBackup(); } catch (e) {}
 }
