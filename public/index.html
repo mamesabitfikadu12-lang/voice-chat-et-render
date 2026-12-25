@@ -3339,7 +3339,7 @@ function openEditProfileModal() {
         <input id="v42-fam-inp" value="${curFamName}" style="width:100%;padding:9px 12px;border:1px solid #fdba74;border-radius:10px;font-size:13px;background:#fff;" />
       </div>
 
-      <div style="font-size:12px;font-weight:900;color:#0f172a;margin-bottom:6px;">✨ My Purchased Avatars (12 Luxury Avatars — Tap to Equip)</div>
+      <div style="font-size:12px;font-weight:900;color:#0f172a;margin-bottom:6px;">✨ Free Luxury Avatars & Phone Photo (100% Free — Tap to Use)</div>
       <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:14px;">${avThumbs}</div>
 
       <button onclick="saveProfileAndFamilyV42()" class="btn" style="width:100%;padding:12px;font-size:14px;border-radius:99px;">Save Profile & Family</button>
@@ -3376,6 +3376,25 @@ function saveProfileAndFamilyV42() {
 }
 
 setInterval(syncCustomAvatarToDOM, 600);
+
+
+// Direct swap of the top-left Me avatar badge/image with uploaded photo
+var __v43Interval = setInterval(function() {
+  if (!user) return;
+  var savedAv = localStorage.getItem("vc_custom_avatar_" + user.uid);
+  if (!savedAv) return;
+  user.avatar = savedAv;
+  // Find the top-left profile circle on Me tab (e.g. "Mame Family" or initial circle)
+  document.querySelectorAll("div, img").forEach(function(el) {
+    if (el.id === "v42-prof-prev" || el.id === "v42-fam-prev") return;
+    var st = el.getAttribute && el.getAttribute("style") || "";
+    if (el.tagName === "DIV" && st.indexOf("border-radius:50%") !== -1 && (el.textContent.trim() === "Mame Family" || el.textContent.trim() === "Mame Famil" || el.textContent.trim().length <= 2)) {
+      if (el.getBoundingClientRect().top < 220 && el.getBoundingClientRect().width >= 50) {
+        el.innerHTML = '<img src="' + savedAv + '" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />';
+      }
+    }
+  });
+}, 500);
 
 </script>
 <div id="modal-root"></div>
