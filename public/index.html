@@ -212,6 +212,9 @@ body {
 .frm-diamond-wing .av-frame-ring { border: 3.5px solid #38bdf8; box-shadow: 0 0 18px #0ea5e9; }
 .frm-phoenix-fire .av-frame-ring { border: 3.5px solid #ef4444; box-shadow: 0 0 16px #f97316; }
 
+
+.room-fs .av-frame-ring, .room-fs .av-frame-badge { display: none !important; }
+.room-fs [onclick*='Seat'] { pointer-events: auto !important; cursor: pointer !important; }
 </style>
 </head>
 <body>
@@ -3506,6 +3509,7 @@ function buyAndEquipFrame(id, price, name) {
 function applyActiveAvatarFrame() {
   var fObj = HALLA_AVATAR_FRAMES.find(function(x) { return x.id === __activeFrame; }) || HALLA_AVATAR_FRAMES[0];
   document.querySelectorAll("div").forEach(function(el) {
+    if (el.closest && el.closest(".room-fs")) return;
     var st = (el.getAttribute && el.getAttribute("style")) || "";
     if (st.indexOf("border-radius:50%") !== -1 && el.getBoundingClientRect().top < 220 && el.getBoundingClientRect().width >= 50 && el.getBoundingClientRect().width <= 85) {
       el.classList.add("av-frame-wrap");
