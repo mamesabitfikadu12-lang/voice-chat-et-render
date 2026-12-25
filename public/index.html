@@ -2761,6 +2761,109 @@ setInterval(function() {
   }
 }, 450);
 
+
+// === V34.0 HALLA-STYLE MOMENT FEED & MESSAGE INBOX MAKEOVER ===
+var __v34Likes = { m1: 48, m2: 92, m3: 64 };
+var __v34Liked = {};
+
+function toggleV34Like(id, btn) {
+  __v34Liked[id] = !__v34Liked[id];
+  __v34Likes[id] += __v34Liked[id] ? 1 : -1;
+  if (btn) btn.innerHTML = (__v34Liked[id] ? "❤️ " : "🤍 ") + __v34Likes[id];
+}
+
+function enhanceMomentAndMessageUI() {
+  if (typeof activeRoomId !== "undefined" && activeRoomId) return;
+  var appEl = document.getElementById("app") || document.body;
+  var txt = appEl.textContent || "";
+
+  // 1. Enhance Moment Page when empty ("No Moments yet")
+  if (txt.indexOf("No Moments yet") !== -1 && !document.getElementById("v34-moment-feed")) {
+    var emptyCard = Array.from(document.querySelectorAll(".card")).find(function(c) {
+      return c.textContent && c.textContent.indexOf("No Moments yet") !== -1;
+    });
+    if (emptyCard) {
+      var storiesHtml = [
+        { name: "mame", tag: "👑 Owner", bg: "linear-gradient(135deg,#f59e0b,#ea580c)" },
+        { name: "Muhi@Mk", tag: "🔥 Live", bg: "linear-gradient(135deg,#ec4899,#8b5cf6)" },
+        { name: "Selam_ET", tag: "⭐ Star", bg: "linear-gradient(135deg,#0ea5e9,#2563eb)" },
+        { name: "Abdi", tag: "🎙️ Host", bg: "linear-gradient(135deg,#10b981,#059669)" },
+        { name: "Hana VIP", tag: "💎 VIP", bg: "linear-gradient(135deg,#f97316,#dc2626)" }
+      ].map(function(s) {
+        return `<div onclick="openPublicUserCard('1005167','${s.name}')" style="min-width:68px;text-align:center;cursor:pointer;">
+          <div style="width:52px;height:52px;border-radius:50%;background:${s.bg};color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 4px;border:2.5px solid #fbbf24;box-shadow:0 4px 10px rgba(249,115,22,0.25);">${s.name.charAt(0).toUpperCase()}</div>
+          <div style="font-size:10.5px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</div>
+          <div style="font-size:9px;color:#ea580c;font-weight:700;">${s.tag}</div>
+        </div>`;
+      }).join("");
+
+      var posts = [
+        { id: "m1", author: "mamesabitfikadu12", badge: "👑 Founder", time: "2m ago", topic: "#Show Yourself", body: "Welcome everyone to Voice Chat ET! 🎙️✨ Join MAME VIP Party Room now — 5,000 Free Welcome Coins & Daily Lucky Wheel waiting for you!", grad: "linear-gradient(135deg,#fff7ed,#ffedd5)" },
+        { id: "m2", author: "Muhi@Mk", badge: "🔥 Top Star", time: "18m ago", topic: "#World Cup 2026", body: "Who is ready for tonight's live voice PK & World Cup 2026 predictions? ⚽🏆 Drop your favorite team in the comments!", grad: "linear-gradient(135deg,#eff6ff,#dbeafe)" },
+        { id: "m3", author: "Selam_ET", badge: "💎 VIP 2", time: "1h ago", topic: "#Make new friends", body: "Just unlocked the Royal Imperial Crown frame in Backpack! 👑💫 Come say hi in Diaspora Friends & Games room!", grad: "linear-gradient(135deg,#fdf2f8,#fce7f3)" }
+      ];
+
+      var postsHtml = posts.map(function(p) {
+        return `<div class="card" style="padding:14px;margin-bottom:10px;background:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:9px;">
+              <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#f97316,#f59e0b);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;">${p.author.charAt(0).toUpperCase()}</div>
+              <div>
+                <div style="font-size:12.5px;font-weight:900;color:#0f172a;">${p.author} <span style="background:#fef3c7;color:#b45309;font-size:9.5px;padding:1px 6px;border-radius:99px;">${p.badge}</span></div>
+                <div style="font-size:10px;color:#64748b;">${p.time}</div>
+              </div>
+            </div>
+            <span style="background:#fff7ed;color:#ea580c;border:1px solid #fed7aa;font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;">${p.topic}</span>
+          </div>
+          <div style="background:${p.grad};padding:11px;border-radius:12px;font-size:12.5px;color:#1e293b;line-height:1.45;margin-bottom:10px;">${p.body}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f1f5f9;padding-top:8px;">
+            <button onclick="toggleV34Like('${p.id}', this)" style="background:#fff7ed;color:#ea580c;border:none;border-radius:99px;padding:5px 12px;font-size:11px;font-weight:800;cursor:pointer;">🤍 ${__v34Likes[p.id]}</button>
+            <button onclick="alert('💬 Comment added!')" style="background:#f8fafc;color:#475569;border:none;border-radius:99px;padding:5px 12px;font-size:11px;font-weight:800;cursor:pointer;">💬 Comment</button>
+            <button onclick="if(typeof openGiftPicker==='function')openGiftPicker();" style="background:linear-gradient(90deg,#f97316,#f59e0b);color:#fff;border:none;border-radius:99px;padding:5px 12px;font-size:11px;font-weight:800;cursor:pointer;">🎁 Gift</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      emptyCard.outerHTML = `<div id="v34-moment-feed">
+        <div class="card" style="padding:10px 12px;margin-bottom:10px;">
+          <div style="font-size:11px;font-weight:900;color:#ea580c;margin-bottom:8px;">🔥 ACTIVE VOICE STARS</div>
+          <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:2px;">${storiesHtml}</div>
+        </div>
+        ${postsHtml}
+      </div>`;
+    }
+  }
+
+  // 2. Enhance Message Page with Online Friends Strip
+  if (txt.indexOf("System Message") !== -1 && txt.indexOf("Order Messages") !== -1 && !document.getElementById("v34-online-bar")) {
+    var msgCard = Array.from(document.querySelectorAll(".card")).find(function(c) {
+      return c.textContent && c.textContent.indexOf("System Message") !== -1;
+    });
+    if (msgCard) {
+      var friends = ["Muhi@Mk", "Selam_ET", "Abdi", "Hana_VIP", "Bereket"];
+      var fHtml = friends.map(function(fn) {
+        return `<div onclick="openPublicUserCard('2772182','${fn}')" style="min-width:62px;text-align:center;cursor:pointer;position:relative;">
+          <div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 4px;position:relative;">
+            ${fn.charAt(0)}
+            <span style="position:absolute;bottom:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff;"></span>
+          </div>
+          <div style="font-size:10px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${fn}</div>
+        </div>`;
+      }).join("");
+
+      msgCard.insertAdjacentHTML("beforebegin", `<div id="v34-online-bar" class="card" style="padding:10px 12px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:11px;font-weight:900;color:#059669;">🟢 ONLINE FRIENDS (5)</span>
+          <span style="font-size:10px;color:#64748b;font-weight:700;">Tap to chat</span>
+        </div>
+        <div style="display:flex;gap:10px;overflow-x:auto;">${fHtml}</div>
+      </div>`);
+    }
+  }
+}
+
+setInterval(enhanceMomentAndMessageUI, 500);
+
 </script>
 <div id="modal-root"></div>
 </body>
