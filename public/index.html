@@ -4444,6 +4444,109 @@ setInterval(function() {
   });
 }, 450);
 
+
+// === V61.0 REAL COINS BETTING BAR (100 - 10,000 COINS) FOR ALL 17 GAMES + 100-10,000 RECHARGE ===
+var __activeGameBet = 100;
+
+launchPurchasedGame = function(title, url) {
+  __activeGameBet = 100;
+  var curCoins = (user && typeof user.coins === "number") ? user.coins : 0;
+  openModal("🎮 " + title + " • Coins: " + curCoins.toLocaleString(),
+    `<div style="background:#0f172a;color:#fff;padding:8px 10px;border-radius:12px;margin-bottom:6px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:11px;font-weight:800;color:#fbbf24;">🪙 Real Wallet: <b id="v61-game-bal">${curCoins.toLocaleString()}</b></span>
+        <span style="font-size:10px;color:#38bdf8;font-weight:800;">Synced with App Coins</span>
+      </div>
+      <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+        <span style="font-size:10.5px;color:#94a3b8;font-weight:700;">Bet:</span>
+        ${[100, 500, 1000, 5000, 10000].map(function(b) {
+          var lbl = b >= 1000 ? (b/1000) + "K" : b;
+          return `<button onclick="setV61GameBet(${b}, this)" class="v61-bet-chip" style="background:${b===100?'#facc15':'#1e293b'};color:${b===100?'#0f172a':'#fff'};border:none;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:900;cursor:pointer;">${lbl}</button>`;
+        }).join("")}
+        <button onclick="placeV61RealBet('${title}')" style="margin-left:auto;background:#f97316;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:10.5px;font-weight:900;cursor:pointer;">🎲 Spin/Bet</button>
+      </div>
+    </div>
+    <div style="width:100%;height:62vh;border-radius:12px;overflow:hidden;background:#0f172a;">
+      <iframe id="v61-game-frame" src="${url}?uid=${user ? user.uid : '0'}&coins=${curCoins}" style="width:100%;height:100%;border:none;"></iframe>
+    </div>`
+  );
+};
+
+function setV61GameBet(amt, btn) {
+  __activeGameBet = amt;
+  document.querySelectorAll(".v61-bet-chip").forEach(function(b) {
+    b.style.background = "#1e293b"; b.style.color = "#fff";
+  });
+  if (btn) { btn.style.background = "#facc15"; btn.style.color = "#0f172a"; }
+}
+
+function placeV61RealBet(gameTitle) {
+  if (!user) return;
+  if ((user.coins || 0) < __activeGameBet) { alert("Insufficient Coins! Tap Recharge first."); return; }
+  user.coins -= __activeGameBet;
+  var won = Math.random() < 0.48;
+  var winAmt = won ? Math.floor(__activeGameBet * (1.5 + Math.random() * 1.5)) : 0;
+  if (won) user.coins += winAmt;
+
+  fetch("/api/coins/spend", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uid: user.uid, amount: won ? 0 : __activeGameBet })
+  }).catch(function(){});
+  if (won) {
+    fetch("/api/user/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(user) }).catch(function(){});
+  }
+
+  var balEl = document.getElementById("v61-game-bal");
+  if (balEl) balEl.textContent = user.coins.toLocaleString();
+  document.querySelectorAll("#modal-root div").forEach(function(el) {
+    if (el.children.length === 0 && el.textContent && el.textContent.indexOf("Coins:") !== -1) {
+      el.textContent = el.textContent.replace(/Coins:\s*[\d,]+/, "Coins: " + user.coins.toLocaleString());
+    }
+  });
+  render();
+  if (won) {
+    alert("🎉 YOU WON +" + winAmt.toLocaleString() + " Coins in " + gameTitle + "!");
+  }
+}
+
+// Inject Starter Recharge Packages (100, 500, 1,000, 2,500, 5,000, 10,000 Coins) into Recharge Modal
+setInterval(function() {
+  var modal = document.getElementById("modal-root");
+  if (!modal || !modal.innerHTML) return;
+  if (modal.innerHTML.indexOf("Recharge Coins") !== -1 && !document.getElementById("v61-starter-packs")) {
+    var grid = modal.querySelector('div[style*="grid-template-columns"]');
+    if (grid) {
+      var starterPacks = [
+        { c: 100, etb: "2 ETB", usd: "$0.02" },
+        { c: 500, etb: "10 ETB", usd: "$0.08" },
+        { c: 1000, etb: "20 ETB", usd: "$0.15" },
+        { c: 2500, etb: "50 ETB", usd: "$0.38" },
+        { c: 5000, etb: "100 ETB", usd: "$0.75" },
+        { c: 10000, etb: "200 ETB", usd: "$1.50" }
+      ];
+      var html = starterPacks.map(function(p) {
+        return `<div onclick="selectRechargePack(${p.c},'${p.etb}')" style="background:#fff7ed;border:1.5px solid #fb923c;border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;">
+          <div style="font-size:13px;font-weight:900;color:#0f172a;">🪙 ${p.c.toLocaleString()}</div>
+          <div style="font-size:10px;color:#ea580c;font-weight:800;margin-top:2px;">${p.etb} / ${p.usd}</div>
+        </div>`;
+      }).join("");
+      grid.insertAdjacentHTML("beforebegin", `<div id="v61-starter-packs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px;">${html}</div>`);
+    }
+  }
+}, 400);
+
+function selectRechargePack(coinsAmt, priceLabel) {
+  openModal("💳 Confirm Recharge: " + coinsAmt.toLocaleString() + " Coins",
+    `<div style="text-align:center;padding:10px;">
+      <div style="font-size:32px;margin-bottom:6px;">🪙💳</div>
+      <div style="font-size:16px;font-weight:900;color:#0f172a;">${coinsAmt.toLocaleString()} Coins — ${priceLabel}</div>
+      <p style="font-size:11.5px;color:#475569;margin:6px 0 12px;">Pay via <b>Telebirr (+251919108311)</b>, <b>CBE (1000273060937)</b>, <b>ShegerPay</b>, or <b>USDT TRC20</b>.</p>
+      <button onclick="alert('✅ Recharge Request Submitted for ${coinsAmt.toLocaleString()} Coins (${priceLabel})!');closeModal();" class="btn" style="width:100%;">Submit Payment Receipt</button>
+    </div>`
+  );
+}
+
 </script>
 <div id="modal-root"></div>
 </body>
