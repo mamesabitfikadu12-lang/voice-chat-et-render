@@ -4624,6 +4624,73 @@ openBackpack = function(tab) {
 // Also wire Store icon on Me page directly to openBackpack('VIP Graphics') so all imported assets appear immediately!
 function openStoreModal() { openBackpack('VIP Graphics'); }
 
+
+// === V55.0 RESTORE FOLLOWED, FOLLOWING & FRIENDS LIST MODALS + LIVE ME COUNTERS ===
+function openRelationsListModal(tabType) {
+  var titleMap = {
+    "followed": "👥 Followed (My Followers)",
+    "following": "➕ Following",
+    "friends": "🤝 Mutual Friends"
+  };
+  var listUids = tabType === "followed"
+    ? (__myRelations.followers || [])
+    : (tabType === "following" ? (__myRelations.following || []) : (__myRelations.friends || []));
+
+  var rows = listUids.length ? listUids.map(function(fid) {
+    var uName = "User_" + String(fid).slice(-4);
+    var onlineNow = (typeof isUserReallyOnline === "function" && isUserReallyOnline(fid));
+    var actionBtn = tabType === "followed"
+      ? `<button onclick="executeFollowActionV51('${fid}','${uName}','follow')" class="btn" style="padding:5px 10px;font-size:11px;">+ Follow Back</button>`
+      : `<button onclick="handleFollowToggleV51('${fid}','${uName}')" class="btn-sub" style="padding:5px 10px;font-size:11px;">Unfollow</button>`;
+
+    return `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div onclick="openPublicUserCard('${fid}','${uName}')" style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+        <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#f97316,#f59e0b);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;">${uName.charAt(0)}</div>
+        <div>
+          <div style="font-size:12.5px;font-weight:900;color:#0f172a;">${uName} <span style="font-size:10px;color:${onlineNow?'#10b981':'#64748b'};">● ${onlineNow?'Online':'Offline'}</span></div>
+          <div style="font-size:10.5px;color:#64748b;">ID: ${fid}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button onclick="launchDmChatV51('${fid}','${uName}')" class="btn-teal" style="padding:5px 9px;font-size:11px;">💬</button>
+        ${actionBtn}
+      </div>
+    </div>`;
+  }).join("") : `<div style="text-align:center;padding:24px 10px;color:#64748b;font-size:12px;">No users in ${titleMap[tabType] || tabType} yet — tap any user in Room or Moment to follow!</div>`;
+
+  openModal((titleMap[tabType] || "Connections") + " (" + listUids.length + ")",
+    `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+      <button onclick="openRelationsListModal('followed')" style="background:${tabType==='followed'?'#f97316':'#fff7ed'};color:${tabType==='followed'?'#fff':'#9a3412'};border:1px solid #fdba74;border-radius:99px;padding:6px;font-size:11px;font-weight:800;cursor:pointer;">Followed (${(__myRelations.followers||[]).length})</button>
+      <button onclick="openRelationsListModal('following')" style="background:${tabType==='following'?'#f97316':'#fff7ed'};color:${tabType==='following'?'#fff':'#9a3412'};border:1px solid #fdba74;border-radius:99px;padding:6px;font-size:11px;font-weight:800;cursor:pointer;">Following (${(__myRelations.following||[]).length})</button>
+      <button onclick="openRelationsListModal('friends')" style="background:${tabType==='friends'?'#f97316':'#fff7ed'};color:${tabType==='friends'?'#fff':'#9a3412'};border:1px solid #fdba74;border-radius:99px;padding:6px;font-size:11px;font-weight:800;cursor:pointer;">Friends (${(__myRelations.friends||[]).length})</button>
+    </div>
+    <div style="max-height:56vh;overflow-y:auto;">${rows}</div>`
+  );
+}
+
+// Keep top counters on Me page synced with real server counts & clickable
+setInterval(function() {
+  if (typeof activeRoomId !== "undefined" && activeRoomId) return;
+  document.querySelectorAll("div").forEach(function(el) {
+    if (el.children.length === 2) {
+      var lbl = (el.children[1].textContent || "").trim();
+      if (lbl === "Followed" && __myRelations.followers) {
+        el.children[0].textContent = String(__myRelations.followers.length);
+        el.style.cursor = "pointer";
+        el.onclick = function() { openRelationsListModal("followed"); };
+      } else if (lbl === "Following" && __myRelations.following) {
+        el.children[0].textContent = String(__myRelations.following.length);
+        el.style.cursor = "pointer";
+        el.onclick = function() { openRelationsListModal("following"); };
+      } else if (lbl === "Friends" && __myRelations.friends) {
+        el.children[0].textContent = String(__myRelations.friends.length);
+        el.style.cursor = "pointer";
+        el.onclick = function() { openRelationsListModal("friends"); };
+      }
+    }
+  });
+}, 800);
+
 </script>
 <div id="modal-root"></div>
 </body>
