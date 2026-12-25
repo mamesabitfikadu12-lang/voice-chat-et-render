@@ -3134,7 +3134,7 @@ setInterval(function() {
 
 
 // === V38.0 ROOM SEAT LAYOUT (10/15/30), SEAT LOCK/MANAGE & ROOM THEMES ===
-var __roomSeatCount = 15;
+var __roomSeatCount = 30;
 var __lockedSeats = {};
 var __roomThemeClass = "room-theme-buna";
 
@@ -3143,7 +3143,8 @@ function openSeatLayoutModal() {
     `<div style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
       <div style="font-size:11.5px;color:#475569;margin-bottom:4px;">Choose how many mic seats appear in your live room:</div>
       <button onclick="setRoomSeatMode(10)" class="btn">👑 10 Seats (VIP Lounge — Large Seats)</button>
-      <button onclick="setRoomSeatMode(15)" class="btn-teal">🎙️ 15 Seats (Standard Party — Balanced)</button>
+      <button onclick="setRoomSeatMode(15)" class="btn-teal">🎙️ 15 Seats (Standard Party)</button>
+      <button onclick="setRoomSeatMode(20)" class="btn" style="background:#0284c7;">🔥 20 Seats (Super Party)</button>
       <button onclick="setRoomSeatMode(30)" class="btn-sub">🏟️ 30 Seats (Mega Festival Room)</button>
     </div>`
   );
