@@ -4691,6 +4691,83 @@ setInterval(function() {
   });
 }, 800);
 
+
+// === V56.0 INSTANT PERSISTENT FOLLOW / FOLLOWING / FRIENDS / UNFOLLOW (ZERO DELAY) ===
+(function() {
+  if (typeof user !== "undefined" && user && user.uid) {
+    var savedRel = localStorage.getItem("vc_relations_" + user.uid);
+    if (savedRel) {
+      try {
+        var parsed = JSON.parse(savedRel);
+        if (parsed && Array.isArray(parsed.following)) __myRelations = parsed;
+      } catch (e) {}
+    }
+  }
+})();
+
+executeFollowActionV51 = function(targetUid, targetName, action) {
+  if (!user || !user.uid) return;
+  var t = String(targetUid);
+  if (!__myRelations || !Array.isArray(__myRelations.following)) {
+    __myRelations = { following: [], followers: [], friends: [] };
+  }
+  if (action === "unfollow") {
+    __myRelations.following = __myRelations.following.filter(function(x) { return String(x) !== t; });
+    __myRelations.friends = __myRelations.friends.filter(function(x) { return String(x) !== t; });
+  } else {
+    if (__myRelations.following.indexOf(t) === -1) __myRelations.following.push(t);
+    if (__myRelations.followers.indexOf(t) !== -1 && __myRelations.friends.indexOf(t) === -1) {
+      __myRelations.friends.push(t);
+    }
+  }
+  localStorage.setItem("vc_relations_" + user.uid, JSON.stringify(__myRelations));
+  render();
+  openPublicUserCard(t, targetName);
+
+  fetch("/api/user/follow", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uid: user.uid, targetUid: t, action: action })
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    if (d && d.ok) {
+      // Merge server + local so never lost
+      var srvFollowing = Array.isArray(d.following) ? d.following : [];
+      var srvFollowers = Array.isArray(d.followers) ? d.followers : [];
+      if (action === "follow" && srvFollowing.indexOf(t) === -1) srvFollowing.push(t);
+      if (action === "unfollow") srvFollowing = srvFollowing.filter(function(x) { return String(x) !== t; });
+      var mergedFriends = srvFollowing.filter(function(fid) { return srvFollowers.indexOf(fid) !== -1; });
+      __myRelations = { following: srvFollowing, followers: srvFollowers, friends: mergedFriends };
+      localStorage.setItem("vc_relations_" + user.uid, JSON.stringify(__myRelations));
+      render();
+    }
+  }).catch(function(){});
+};
+
+// Also ensure refreshMyRelations merges localStorage instead of overwriting with empty array
+refreshMyRelations = function() {
+  if (!user || !user.uid) return;
+  var savedRel = localStorage.getItem("vc_relations_" + user.uid);
+  if (savedRel) {
+    try {
+      var p = JSON.parse(savedRel);
+      if (p && Array.isArray(p.following) && p.following.length > (__myRelations.following || []).length) {
+        __myRelations = p;
+      }
+    } catch (e) {}
+  }
+  fetch("/api/user/relations/" + encodeURIComponent(user.uid))
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d && d.ok) {
+        var fIng = Array.from(new Set((__myRelations.following || []).concat(d.following || [])));
+        var fErs = Array.from(new Set((__myRelations.followers || []).concat(d.followers || [])));
+        var fRds = fIng.filter(function(fid) { return fErs.indexOf(fid) !== -1; });
+        __myRelations = { following: fIng, followers: fErs, friends: fRds };
+        localStorage.setItem("vc_relations_" + user.uid, JSON.stringify(__myRelations));
+      }
+    }).catch(function(){});
+};
+
 </script>
 <div id="modal-root"></div>
 </body>
