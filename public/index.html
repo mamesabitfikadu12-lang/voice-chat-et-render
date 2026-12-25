@@ -215,6 +215,49 @@ body {
 
 .room-fs .av-frame-ring, .room-fs .av-frame-badge { display: none !important; }
 .room-fs [onclick*='Seat'] { pointer-events: auto !important; cursor: pointer !important; }
+
+/* === V57.0 PARTYYOU-STYLE 3D WINGED & IMPERIAL AVATAR FRAMES === */
+@keyframes wingShimmer {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(250,204,21,0.85)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 14px rgba(249,115,22,1)); transform: scale(1.04); }
+}
+.frm-py-goldwing .av-frame-ring {
+  inset: -8px;
+  border: 3.5px solid #facc15;
+  box-shadow: 0 0 18px #f59e0b, inset 0 0 10px #fef08a;
+  animation: wingShimmer 2s infinite ease-in-out;
+}
+.frm-py-firephoenix .av-frame-ring {
+  inset: -8px;
+  border: 3.5px solid #f97316;
+  box-shadow: 0 0 20px #ef4444, inset 0 0 10px #fde047;
+  animation: wingShimmer 1.8s infinite ease-in-out;
+}
+.frm-py-sapphire .av-frame-ring {
+  inset: -8px;
+  border: 3.5px solid #38bdf8;
+  box-shadow: 0 0 20px #2563eb, inset 0 0 10px #bae6fd;
+  animation: wingShimmer 2.2s infinite ease-in-out;
+}
+.frm-py-rosecrown .av-frame-ring {
+  inset: -8px;
+  border: 3.5px solid #f43f5e;
+  box-shadow: 0 0 18px #ec4899, inset 0 0 10px #fbcfe8;
+  animation: wingShimmer 2s infinite ease-in-out;
+}
+.frm-py-emerald .av-frame-ring {
+  inset: -8px;
+  border: 3.5px solid #10b981;
+  box-shadow: 0 0 18px #059669, inset 0 0 10px #a7f3d0;
+  animation: wingShimmer 2s infinite ease-in-out;
+}
+.frm-py-sovereign .av-frame-ring {
+  inset: -9px;
+  border: 4px double #fde047;
+  box-shadow: 0 0 24px #eab308, 0 0 12px #a855f7;
+  animation: wingShimmer 1.6s infinite ease-in-out;
+}
+
 </style>
 </head>
 <body>
@@ -4332,6 +4375,45 @@ ensureSeamlessRxPlayer = function(ctx, targetRate) {
   __origRxPlayer(ctx, targetRate);
 };
 
+
+
+// === V57.0 REAL COINS BRIDGE LISTENER & PARTYYOU LUXURY 3D FRAMES STORE ===
+window.addEventListener("message", function(ev) {
+  if (!ev || !ev.data || ev.data.type !== "VC_GAME_COIN_DELTA") return;
+  if (!user) return;
+  var delta = Number(ev.data.delta || 0);
+  if (!delta || isNaN(delta)) return;
+  user.coins = Math.max(0, (user.coins || 0) + delta);
+  if (delta < 0) {
+    fetch("/api/coins/spend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, amount: Math.abs(delta) }) }).catch(function(){});
+  } else {
+    fetch("/api/user/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(user) }).catch(function(){});
+  }
+  // Update modal header live coin counter
+  document.querySelectorAll("#modal-root div, #modal-root span").forEach(function(el) {
+    if (el.children.length === 0 && el.textContent && el.textContent.indexOf("Coins:") !== -1) {
+      el.textContent = el.textContent.replace(/Coins:\s*[\d,]+/, "Coins: " + user.coins.toLocaleString());
+    }
+  });
+  render();
+});
+
+// Add PartyYou-inspired 3D Winged & Imperial Frames to HALLA_AVATAR_FRAMES store
+if (typeof HALLA_AVATAR_FRAMES !== "undefined" && Array.isArray(HALLA_AVATAR_FRAMES)) {
+  var partyYouFrames = [
+    { id: "frm-py-goldwing", name: "Golden Seraph Wings", emblem: "🪽👑🪽", price: 6000, cls: "frm-py-goldwing", tag: "VIP 1" },
+    { id: "frm-py-firephoenix", name: "Inferno Dragon Crest", emblem: "🐉🔥👑", price: 10000, cls: "frm-py-firephoenix", tag: "VIP 2" },
+    { id: "frm-py-sapphire", name: "Sapphire Valkyrie", emblem: "💠🪽💎", price: 12000, cls: "frm-py-sapphire", tag: "SVIP" },
+    { id: "frm-py-rosecrown", name: "Empress Rose Heart", emblem: "🌹💖👑", price: 5000, cls: "frm-py-rosecrown", tag: "CHARM" },
+    { id: "frm-py-emerald", name: "Emerald Sovereign", emblem: "🦁💚👑", price: 8000, cls: "frm-py-emerald", tag: "ELITE" },
+    { id: "frm-py-sovereign", name: "Supreme Mythic Emperor", emblem: "👑⚡🏆", price: 20000, cls: "frm-py-sovereign", tag: "LEGEND" }
+  ];
+  partyYouFrames.forEach(function(pf) {
+    if (!HALLA_AVATAR_FRAMES.some(function(x) { return x.id === pf.id; })) {
+      HALLA_AVATAR_FRAMES.push(pf);
+    }
+  });
+}
 
 </script>
 <div id="modal-root"></div>

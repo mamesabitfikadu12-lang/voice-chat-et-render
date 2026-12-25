@@ -83,7 +83,7 @@
                                 <div class="absolute top-0 left-0 w-full h-1/2 bg-white/10 pointer-events-none"></div>
                                 <div class="flex flex-col items-center justify-center leading-none">
                                     <span class="text-[#f3e5ab] text-[10px] cinzel font-bold tracking-[0.2em] opacity-80 mb-0.5">BALANCE</span>
-                                    <span id="balance-display" class="text-[#f3e5ab] cinzel text-xl font-black drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] tracking-wider">100 EUR</span>
+                                    <span id="balance-display" class="text-[#f3e5ab] cinzel text-xl font-black drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] tracking-wider">100 Coins</span>
                                 </div>
                                 <div class="absolute left-3 text-[#f3e5ab] text-[8px] opacity-60">★</div>
                                 <div class="absolute right-3 text-[#f3e5ab] text-[8px] opacity-60">★</div>
@@ -183,7 +183,7 @@
                         <div class="bg-[#1b5e20] border-[4px] border-[#d4af37] px-8 py-5 rounded-2xl shadow-[0_30px_60px_rgba(0,0,0,1)] flex flex-col items-center justify-center min-w-[340px] gpu-accelerated overflow-hidden relative">
                             <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-[-20deg] animate-shimmer" style="animation: shimmer 1.5s linear infinite;"></div>
                             <span class="text-[#f3e5ab] cinzel font-bold text-xs tracking-[0.3em] uppercase opacity-70 mb-1">Victory</span>
-                            <span id="win-amount" class="text-[#f3e5ab] cinzel font-black text-2xl tracking-widest whitespace-nowrap drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)] uppercase">+0 EUR</span>
+                            <span id="win-amount" class="text-[#f3e5ab] cinzel font-black text-2xl tracking-widest whitespace-nowrap drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)] uppercase">+0 Coins</span>
                         </div>
                     </div>
                 </div>
@@ -277,7 +277,7 @@
                 <div class="w-full flex flex-col gap-6 text-[#f3e5ab] cinzel">
                     <div><h3 class="text-sm font-bold border-b border-[#d4af37]/30 pb-1 uppercase tracking-wider">How to Play</h3><p class="text-[11px] leading-relaxed opacity-90">Select your prediction by tapping a <span class="text-white font-bold">Color</span> or a specific <span class="text-white font-bold">Suit</span>. Set your bet amount and press the center Play button.</p></div>
                     <div><h3 class="text-sm font-bold border-b border-[#d4af37]/30 pb-1 uppercase tracking-wider">Payouts</h3><div class="grid grid-cols-2 gap-3"><div class="bg-black/30 p-3 rounded-lg border border-[#d4af37]/40 flex flex-col items-center"><span class="text-[10px] opacity-70">COLOR</span><span class="text-xl font-black text-white">x2</span></div><div class="bg-black/30 p-3 rounded-lg border border-[#d4af37]/40 flex flex-col items-center"><span class="text-[10px] opacity-70">SUIT</span><span class="text-xl font-black text-white">x4</span></div></div></div>
-                    <div><h3 class="text-sm font-bold border-b border-[#d4af37]/30 pb-1 uppercase tracking-wider">Limits</h3><p class="text-[11px] leading-relaxed opacity-90 text-center italic">Min Bet: 1 EUR | Max Bet: 30 EUR</p></div>
+                    <div><h3 class="text-sm font-bold border-b border-[#d4af37]/30 pb-1 uppercase tracking-wider">Limits</h3><p class="text-[11px] leading-relaxed opacity-90 text-center italic">Min Bet: 1 Coins | Max Bet: 30 Coins</p></div>
                     <div class="mt-2 text-center"><p class="text-xs font-black tracking-tighter text-[#d4af37]">MAY LADY LUCK SMILE UPON YOU!</p></div>
                 </div>
                 <button id="rules-understood" class="mt-8 w-full h-12 bg-gradient-to-b from-[#d4af37] to-[#b8860b] border-[3px] border-[#f3e5ab] rounded-xl text-[#4d0f0f] font-black tracking-widest cinzel shadow-xl active:scale-95">UNDERSTOOD</button>
@@ -298,13 +298,13 @@
                 <div class="w-full flex flex-col gap-4">
                     <p class="text-[#f3e5ab] cinzel text-center text-xs opacity-80 mb-2 italic">Need more coins for your high stakes?</p>
                     <div class="grid grid-cols-2 gap-4">
-                        <button class="refill-option h-16 bg-gradient-to-b from-[#f3e5ab] to-[#d4af37] border-[2px] border-[#5a1e1e] rounded-xl flex flex-col items-center justify-center shadow-lg active:scale-95 transition-all" data-amount="50"><span class="text-[#5a1e1e] cinzel font-black text-lg">50</span><span class="text-[#5a1e1e] cinzel text-[8px] font-bold tracking-widest opacity-70">EUR</span></button>
-                        <button class="refill-option h-16 bg-gradient-to-b from-[#f3e5ab] to-[#d4af37] border-[2px] border-[#5a1e1e] rounded-xl flex flex-col items-center justify-center shadow-lg active:scale-95 transition-all" data-amount="100"><span class="text-[#5a1e1e] cinzel font-black text-lg">100</span><span class="text-[#5a1e1e] cinzel text-[8px] font-bold tracking-widest opacity-70">EUR</span></button>
-                        <button class="refill-option h-16 bg-gradient-to-b from-[#f3e5ab] to-[#d4af37] border-[2px] border-[#5a1e1e] rounded-xl flex flex-col items-center justify-center shadow-lg active:scale-95 transition-all" data-amount="250"><span class="text-[#5a1e1e] cinzel font-black text-lg">250</span><span class="text-[#5a1e1e] cinzel text-[8px] font-bold tracking-widest opacity-70">EUR</span></button>
-                        <button class="refill-option h-16 bg-gradient-to-b from-[#f3e5ab] to-[#d4af37] border-[2px] border-[#5a1e1e] rounded-xl flex flex-col items-center justify-center shadow-lg active:scale-95 transition-all" data-amount="500"><span class="text-[#5a1e1e] cinzel font-black text-lg">500</span><span class="text-[#5a1e1e] cinzel text-[8px] font-bold tracking-widest opacity-70">EUR</span></button>
+                        <button class="refill-option h-16 bg-gradient-to-b from-[#f3e5ab] to-[#d4af37] border-[2px] border-[#5a1e1e] rounded-xl flex flex-col items-center justify-center shadow-lg active:scale-95 transition-all" data-amount="50"><span class="text-[#5a1e1e] cinzel font-black text-lg">50</span><span class="text-[#5a1e1e] cinzel text-[8px] font-bold tracking-widest opacity-70">Coins</span></button>
+                        <button class="refill-option h-16 bg-gradient-to-b from-[#f3e5ab] to-[#d4af37] border-[2px] border-[#5a1e1e] rounded-xl flex flex-col items-center justify-center shadow-lg active:scale-95 transition-all" data-amount="100"><span class="text-[#5a1e1e] cinzel font-black text-lg">100</span><span class="text-[#5a1e1e] cinzel text-[8px] font-bold tracking-widest opacity-70">Coins</span></button>
+                        <button class="refill-option h-16 bg-gradient-to-b from-[#f3e5ab] to-[#d4af37] border-[2px] border-[#5a1e1e] rounded-xl flex flex-col items-center justify-center shadow-lg active:scale-95 transition-all" data-amount="250"><span class="text-[#5a1e1e] cinzel font-black text-lg">250</span><span class="text-[#5a1e1e] cinzel text-[8px] font-bold tracking-widest opacity-70">Coins</span></button>
+                        <button class="refill-option h-16 bg-gradient-to-b from-[#f3e5ab] to-[#d4af37] border-[2px] border-[#5a1e1e] rounded-xl flex flex-col items-center justify-center shadow-lg active:scale-95 transition-all" data-amount="500"><span class="text-[#5a1e1e] cinzel font-black text-lg">500</span><span class="text-[#5a1e1e] cinzel text-[8px] font-bold tracking-widest opacity-70">Coins</span></button>
                     </div>
                     <div class="mt-4 flex items-center justify-center gap-2 text-[#d4af37]"><div class="h-[1px] flex-1 bg-[#d4af37]/30"></div><span class="text-[10px] cinzel font-bold">OR</span><div class="h-[1px] flex-1 bg-[#d4af37]/30"></div></div>
-                    <button id="refill-1000" class="w-full h-14 bg-gradient-to-b from-[#449e3c] to-[#1b5e20] border-[3px] border-[#d4af37] rounded-xl flex items-center justify-center shadow-xl active:scale-95 group overflow-hidden"><div class="absolute top-0 left-0 w-full h-1/2 bg-white/10"></div><span class="text-[#f3e5ab] cinzel font-black tracking-widest drop-shadow-md">CLAIM 1000 EUR</span></button>
+                    <button id="refill-1000" class="w-full h-14 bg-gradient-to-b from-[#449e3c] to-[#1b5e20] border-[3px] border-[#d4af37] rounded-xl flex items-center justify-center shadow-xl active:scale-95 group overflow-hidden"><div class="absolute top-0 left-0 w-full h-1/2 bg-white/10"></div><span class="text-[#f3e5ab] cinzel font-black tracking-widest drop-shadow-md">CLAIM 1000 Coins</span></button>
                 </div>
                 <div class="mt-6 text-center"><p class="text-[9px] cinzel font-bold text-[#d4af37]/60 tracking-widest uppercase">Fortune favors the bold</p></div>
             </div>
@@ -332,14 +332,62 @@
     while ((n = walker.nextNode())) {
       var v = n.nodeValue;
       if (!v) continue;
-      if (v.includes("🪙 1,000") || v.includes("🪙 1000") || v.includes("1000.00 EUR") || v.includes("1,000.00")) {
-        n.nodeValue = v.replace(/\🪙 1,?000(\.00)?|1,?000\.00\s*EUR/gi, coins.toLocaleString() + " Coins");
-      } else if (v.includes("$") || v.includes("EUR")) {
-        n.nodeValue = v.replace(/\$/g, "").replace(/EUR/gi, "Coins");
+      if (v.includes("🪙 1,000") || v.includes("🪙 1000") || v.includes("1000.00 Coins") || v.includes("1,000.00")) {
+        n.nodeValue = v.replace(/\🪙 1,?000(\.00)?|1,?000\.00\s*Coins/gi, coins.toLocaleString() + " Coins");
+      } else if (v.includes("$") || v.includes("Coins")) {
+        n.nodeValue = v.replace(/\$/g, "").replace(/Coins/gi, "Coins");
       }
     }
   }
   setInterval(function(){ if (document.body) cleanCurrency(document.body); }, 350);
+})();
+</script>
+
+
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var realCoins = Number(params.get("coins") || 0);
+  if (window.parent && window.parent.user && typeof window.parent.user.coins === "number") {
+    realCoins = window.parent.user.coins;
+  }
+  // Override common game balance storage keys with real app user.coins
+  ["balance","coins","credit","credits","money","cash","bankroll","playerBalance","userBalance"].forEach(function(k) {
+    try { localStorage.setItem(k, String(realCoins)); } catch(e) {}
+  });
+
+  var lastKnown = realCoins;
+  setInterval(function() {
+    // Replace EUR / USD / $ text in DOM with Coins & hide free fake refill buttons
+    document.querySelectorAll("*").forEach(function(el) {
+      if (el.children.length === 0 && el.textContent) {
+        var t = el.textContent;
+        if (/\b(EUR|USD)\b/.test(t) || /\$\s*\d/.test(t)) {
+          el.textContent = t.replace(/\b(EUR|USD)\b/g, "Coins").replace(/\$\s*(\d[\d,\.]*)/g, "🪙 $1");
+        }
+        if (t.indexOf("QUICK REFILL") !== -1 || t.indexOf("RESET BALANCE") !== -1) {
+          if (el.parentElement) el.parentElement.style.display = "none";
+        }
+      }
+    });
+
+    // Sync any balance delta back to parent app user.coins in real time
+    ["balance","coins","credit","credits","money","cash","bankroll","playerBalance","userBalance"].forEach(function(k) {
+      try {
+        var v = localStorage.getItem(k);
+        if (v !== null && !isNaN(Number(v))) {
+          var num = Number(v);
+          if (num !== lastKnown && Math.abs(num - lastKnown) < 50000000) {
+            var delta = num - lastKnown;
+            lastKnown = num;
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: "VC_GAME_COIN_DELTA", delta: delta, newBal: num }, "*");
+            }
+          }
+        }
+      } catch(e) {}
+    });
+  }, 500);
 })();
 </script>
 

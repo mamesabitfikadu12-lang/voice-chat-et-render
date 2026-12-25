@@ -717,7 +717,7 @@ border-color: #00ff00;          /* Bright green */</code></pre>
                 </ol>
                 
                 <pre><code>&lt;span&gt;PLACE A BET&lt;/span&gt;
-&lt;span&gt;BALANCE: 1000.00 EUR&lt;/span&gt;</code></pre>
+&lt;span&gt;BALANCE: 1000.00 Coins&lt;/span&gt;</code></pre>
                 
                 <ol start="2">
                     <li>Replace with your preferred text</li>
@@ -725,7 +725,7 @@ border-color: #00ff00;          /* Bright green */</code></pre>
                 
                 <h4>Currency Symbol</h4>
                 <ol>
-                    <li>Search for "EUR" in both index.html and index.js</li>
+                    <li>Search for "Coins" in both index.html and index.js</li>
                     <li>Replace with your preferred currency:</li>
                 </ol>
                 
@@ -831,8 +831,8 @@ D.balanceText.textContent = `BALANCE: ${state.balance.toFixed(2)} Coins`;</code>
                 </div>
                 
                 <div class="faq-item">
-                    <div class="faq-question">Q: How do I change the currency from EUR to Coins?</div>
-                    <p>A: Search for "EUR" in both files and replace with "Coins" or your preferred currency symbol.</p>
+                    <div class="faq-question">Q: How do I change the currency from Coins to Coins?</div>
+                    <p>A: Search for "Coins" in both files and replace with "Coins" or your preferred currency symbol.</p>
                 </div>
                 
                 <div class="faq-item">
@@ -1008,5 +1008,53 @@ D.balanceText.textContent = `BALANCE: ${state.balance.toFixed(2)} Coins`;</code>
             });
         });
     </script>
+
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var realCoins = Number(params.get("coins") || 0);
+  if (window.parent && window.parent.user && typeof window.parent.user.coins === "number") {
+    realCoins = window.parent.user.coins;
+  }
+  // Override common game balance storage keys with real app user.coins
+  ["balance","coins","credit","credits","money","cash","bankroll","playerBalance","userBalance"].forEach(function(k) {
+    try { localStorage.setItem(k, String(realCoins)); } catch(e) {}
+  });
+
+  var lastKnown = realCoins;
+  setInterval(function() {
+    // Replace EUR / USD / $ text in DOM with Coins & hide free fake refill buttons
+    document.querySelectorAll("*").forEach(function(el) {
+      if (el.children.length === 0 && el.textContent) {
+        var t = el.textContent;
+        if (/\b(EUR|USD)\b/.test(t) || /\$\s*\d/.test(t)) {
+          el.textContent = t.replace(/\b(EUR|USD)\b/g, "Coins").replace(/\$\s*(\d[\d,\.]*)/g, "🪙 $1");
+        }
+        if (t.indexOf("QUICK REFILL") !== -1 || t.indexOf("RESET BALANCE") !== -1) {
+          if (el.parentElement) el.parentElement.style.display = "none";
+        }
+      }
+    });
+
+    // Sync any balance delta back to parent app user.coins in real time
+    ["balance","coins","credit","credits","money","cash","bankroll","playerBalance","userBalance"].forEach(function(k) {
+      try {
+        var v = localStorage.getItem(k);
+        if (v !== null && !isNaN(Number(v))) {
+          var num = Number(v);
+          if (num !== lastKnown && Math.abs(num - lastKnown) < 50000000) {
+            var delta = num - lastKnown;
+            lastKnown = num;
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: "VC_GAME_COIN_DELTA", delta: delta, newBal: num }, "*");
+            }
+          }
+        }
+      } catch(e) {}
+    });
+  }, 500);
+})();
+</script>
+
 </body>
 </html>

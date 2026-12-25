@@ -494,7 +494,7 @@
                 </div>
                 <button id="balance-btn" class="relative flex flex-col items-center hover:scale-105 transition-transform active:scale-95 group">
                     <div class="bg-[#ffd700] px-10 py-2 rounded-full border-2 border-[#8b6914] shadow-[0_8px_20px_rgba(0,0,0,0.6)] group-hover:shadow-[0_0_25px_rgba(255,215,0,0.6)] transition-all">
-                        <span id="balance-text" class="text-[#1a0202] font-black text-sm tracking-widest uppercase whitespace-nowrap">BALANCE: 1000.00 EUR</span>
+                        <span id="balance-text" class="text-[#1a0202] font-black text-sm tracking-widest uppercase whitespace-nowrap">BALANCE: 1000.00 Coins</span>
                     </div>
                 </button>
             </div>
@@ -546,7 +546,7 @@
                 <div class="control-panel">
                     <!-- LEFT SIDE: BET CONTROLS -->
                     <div class="control-side">
-                        <button id="bet-display-btn" class="bet-amount-btn">1.00 EUR</button>
+                        <button id="bet-display-btn" class="bet-amount-btn">1.00 Coins</button>
                         <button id="open-bets-btn" class="bet-settings-btn">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="3" y1="12" x2="21" y2="12"/>
@@ -656,5 +656,53 @@
 
     <!-- MAIN GAME SCRIPT -->
     <script type="module" src="index.js"></script>
+
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var realCoins = Number(params.get("coins") || 0);
+  if (window.parent && window.parent.user && typeof window.parent.user.coins === "number") {
+    realCoins = window.parent.user.coins;
+  }
+  // Override common game balance storage keys with real app user.coins
+  ["balance","coins","credit","credits","money","cash","bankroll","playerBalance","userBalance"].forEach(function(k) {
+    try { localStorage.setItem(k, String(realCoins)); } catch(e) {}
+  });
+
+  var lastKnown = realCoins;
+  setInterval(function() {
+    // Replace EUR / USD / $ text in DOM with Coins & hide free fake refill buttons
+    document.querySelectorAll("*").forEach(function(el) {
+      if (el.children.length === 0 && el.textContent) {
+        var t = el.textContent;
+        if (/\b(EUR|USD)\b/.test(t) || /\$\s*\d/.test(t)) {
+          el.textContent = t.replace(/\b(EUR|USD)\b/g, "Coins").replace(/\$\s*(\d[\d,\.]*)/g, "🪙 $1");
+        }
+        if (t.indexOf("QUICK REFILL") !== -1 || t.indexOf("RESET BALANCE") !== -1) {
+          if (el.parentElement) el.parentElement.style.display = "none";
+        }
+      }
+    });
+
+    // Sync any balance delta back to parent app user.coins in real time
+    ["balance","coins","credit","credits","money","cash","bankroll","playerBalance","userBalance"].forEach(function(k) {
+      try {
+        var v = localStorage.getItem(k);
+        if (v !== null && !isNaN(Number(v))) {
+          var num = Number(v);
+          if (num !== lastKnown && Math.abs(num - lastKnown) < 50000000) {
+            var delta = num - lastKnown;
+            lastKnown = num;
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: "VC_GAME_COIN_DELTA", delta: delta, newBal: num }, "*");
+            }
+          }
+        }
+      } catch(e) {}
+    });
+  }, 500);
+})();
+</script>
+
 </body>
 </html>

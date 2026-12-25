@@ -51,14 +51,62 @@
     while ((n = walker.nextNode())) {
       var v = n.nodeValue;
       if (!v) continue;
-      if (v.includes("🪙 1,000") || v.includes("🪙 1000") || v.includes("1000.00 EUR") || v.includes("1,000.00")) {
-        n.nodeValue = v.replace(/\🪙 1,?000(\.00)?|1,?000\.00\s*EUR/gi, coins.toLocaleString() + " Coins");
-      } else if (v.includes("$") || v.includes("EUR")) {
-        n.nodeValue = v.replace(/\$/g, "").replace(/EUR/gi, "Coins");
+      if (v.includes("🪙 1,000") || v.includes("🪙 1000") || v.includes("1000.00 Coins") || v.includes("1,000.00")) {
+        n.nodeValue = v.replace(/\🪙 1,?000(\.00)?|1,?000\.00\s*Coins/gi, coins.toLocaleString() + " Coins");
+      } else if (v.includes("$") || v.includes("Coins")) {
+        n.nodeValue = v.replace(/\$/g, "").replace(/Coins/gi, "Coins");
       }
     }
   }
   setInterval(function(){ if (document.body) cleanCurrency(document.body); }, 350);
+})();
+</script>
+
+
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var realCoins = Number(params.get("coins") || 0);
+  if (window.parent && window.parent.user && typeof window.parent.user.coins === "number") {
+    realCoins = window.parent.user.coins;
+  }
+  // Override common game balance storage keys with real app user.coins
+  ["balance","coins","credit","credits","money","cash","bankroll","playerBalance","userBalance"].forEach(function(k) {
+    try { localStorage.setItem(k, String(realCoins)); } catch(e) {}
+  });
+
+  var lastKnown = realCoins;
+  setInterval(function() {
+    // Replace EUR / USD / $ text in DOM with Coins & hide free fake refill buttons
+    document.querySelectorAll("*").forEach(function(el) {
+      if (el.children.length === 0 && el.textContent) {
+        var t = el.textContent;
+        if (/\b(EUR|USD)\b/.test(t) || /\$\s*\d/.test(t)) {
+          el.textContent = t.replace(/\b(EUR|USD)\b/g, "Coins").replace(/\$\s*(\d[\d,\.]*)/g, "🪙 $1");
+        }
+        if (t.indexOf("QUICK REFILL") !== -1 || t.indexOf("RESET BALANCE") !== -1) {
+          if (el.parentElement) el.parentElement.style.display = "none";
+        }
+      }
+    });
+
+    // Sync any balance delta back to parent app user.coins in real time
+    ["balance","coins","credit","credits","money","cash","bankroll","playerBalance","userBalance"].forEach(function(k) {
+      try {
+        var v = localStorage.getItem(k);
+        if (v !== null && !isNaN(Number(v))) {
+          var num = Number(v);
+          if (num !== lastKnown && Math.abs(num - lastKnown) < 50000000) {
+            var delta = num - lastKnown;
+            lastKnown = num;
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: "VC_GAME_COIN_DELTA", delta: delta, newBal: num }, "*");
+            }
+          }
+        }
+      } catch(e) {}
+    });
+  }, 500);
 })();
 </script>
 

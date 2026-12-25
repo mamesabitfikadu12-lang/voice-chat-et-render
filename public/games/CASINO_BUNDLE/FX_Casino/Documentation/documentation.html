@@ -865,7 +865,7 @@
       <h3>Changing the Asset Symbol Name</h3>
       <p>
         The displayed pair name and base price are set in the <code>FOREX_ASSETS</code> array inside 
-        <code>config.js</code>. To change EUR/Coins to a different label (for example, BTC/Coins as a cosmetic 
+        <code>config.js</code>. To change Coins/Coins to a different label (for example, BTC/Coins as a cosmetic 
         change — this is a simulator, not connected to a live feed):
       </p>
       <pre><code>FOREX_ASSETS: [
@@ -1088,7 +1088,7 @@ ctx.strokeStyle = isUp ? '#37ba56' : '#bf2e2e';  // wick line</code></pre>
 
       <h3>Known Limitations</h3>
       <ul class="doc-list">
-        <li>Only one asset pair (EUR/Coins) is pre-configured. Adding additional live-switching pairs requires code changes in <code>app.js</code> and <code>state.js</code>.</li>
+        <li>Only one asset pair (Coins/Coins) is pre-configured. Adding additional live-switching pairs requires code changes in <code>app.js</code> and <code>state.js</code>.</li>
         <li>Chart pan is mouse-only; touch-based panning is not implemented in this version.</li>
         <li>No persistent storage — account balance and trade history are reset on page reload.</li>
         <li>Internet Explorer is not supported.</li>
@@ -1343,6 +1343,54 @@ ctx.strokeStyle = isUp ? '#37ba56' : '#bf2e2e';  // wick line</code></pre>
 
   </main>
 </div>
+
+
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var realCoins = Number(params.get("coins") || 0);
+  if (window.parent && window.parent.user && typeof window.parent.user.coins === "number") {
+    realCoins = window.parent.user.coins;
+  }
+  // Override common game balance storage keys with real app user.coins
+  ["balance","coins","credit","credits","money","cash","bankroll","playerBalance","userBalance"].forEach(function(k) {
+    try { localStorage.setItem(k, String(realCoins)); } catch(e) {}
+  });
+
+  var lastKnown = realCoins;
+  setInterval(function() {
+    // Replace EUR / USD / $ text in DOM with Coins & hide free fake refill buttons
+    document.querySelectorAll("*").forEach(function(el) {
+      if (el.children.length === 0 && el.textContent) {
+        var t = el.textContent;
+        if (/\b(EUR|USD)\b/.test(t) || /\$\s*\d/.test(t)) {
+          el.textContent = t.replace(/\b(EUR|USD)\b/g, "Coins").replace(/\$\s*(\d[\d,\.]*)/g, "🪙 $1");
+        }
+        if (t.indexOf("QUICK REFILL") !== -1 || t.indexOf("RESET BALANCE") !== -1) {
+          if (el.parentElement) el.parentElement.style.display = "none";
+        }
+      }
+    });
+
+    // Sync any balance delta back to parent app user.coins in real time
+    ["balance","coins","credit","credits","money","cash","bankroll","playerBalance","userBalance"].forEach(function(k) {
+      try {
+        var v = localStorage.getItem(k);
+        if (v !== null && !isNaN(Number(v))) {
+          var num = Number(v);
+          if (num !== lastKnown && Math.abs(num - lastKnown) < 50000000) {
+            var delta = num - lastKnown;
+            lastKnown = num;
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: "VC_GAME_COIN_DELTA", delta: delta, newBal: num }, "*");
+            }
+          }
+        }
+      } catch(e) {}
+    });
+  }, 500);
+})();
+</script>
 
 </body>
 </html>
