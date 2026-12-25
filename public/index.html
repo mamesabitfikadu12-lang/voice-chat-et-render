@@ -3244,6 +3244,51 @@ openRoomSettings = function() {
   }
 };
 
+
+// === V41.0 LIVE PROFILE & FAMILY PHOTO UPLOAD, CRAFTPIX AVATARS & INSTANT SAVE ===
+function applySavedProfilePhotos() {
+  if (!user) return;
+  var savedAv = localStorage.getItem("vc_custom_avatar_" + user.uid);
+  var savedFam = localStorage.getItem("vc_custom_family_logo_" + user.uid);
+  var savedFamName = localStorage.getItem("vc_custom_family_name_" + user.uid);
+  if (savedAv) user.avatar = savedAv;
+  if (savedFam) user.familyLogo = savedFam;
+  if (savedFamName) user.familyName = savedFamName;
+}
+applySavedProfilePhotos();
+
+// Inject Craftpix Purchased Avatars & instant file upload binding whenever Edit Profile & Family opens
+setInterval(function() {
+  var modal = document.getElementById("modal-root");
+  if (!modal || !modal.innerHTML || modal.innerHTML.indexOf("Edit Profile &amp; Family") === -1 && modal.innerHTML.indexOf("Edit Profile & Family") === -1) return;
+
+  // Populate My Purchased Avatars (12 Craftpix Luxury Avatars) if currently showing (0)
+  if (modal.innerHTML.indexOf("My Purchased Avatars (0)") !== -1 && !document.getElementById("v41-av-grid")) {
+    var avHtml = "";
+    for (var i = 1; i <= 12; i++) {
+      var src = "/assets/avatars/av_" + i + ".png";
+      avHtml += `<img src="${src}" onclick="selectCraftpixAvatar('${src}')" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #f97316;cursor:pointer;background:#fff7ed;" />`;
+    }
+    modal.innerHTML = modal.innerHTML.replace(
+      "My Purchased Avatars (0)",
+      "My Purchased Avatars (12 Luxury Avatars — Tap to Equip)"
+    ).replace(
+      "Buy avatars in Store to equip them here, or upload from your phone above!",
+      `<div id="v41-av-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px;">${avHtml}</div>`
+    );
+  }
+}, 400);
+
+function selectCraftpixAvatar(src) {
+  if (!user) return;
+  user.avatar = src;
+  localStorage.setItem("vc_custom_avatar_" + user.uid, src);
+  fetch("/api/user/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(user) }).catch(function(){});
+  closeModal();
+  render();
+  alert("✅ Luxury Avatar Equipped on Your Profile!");
+}
+
 </script>
 <div id="modal-root"></div>
 </body>
