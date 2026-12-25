@@ -2405,11 +2405,10 @@ function triggerRedEnvelopeRain(amount) {
   }, 600);
 }
 
-// Add Leaderboard floating trophy button on Home & Red Envelope inside Room Tools
-var __v30Render = render;
-render = function() {
-  __v30Render();
-  if (!activeRoomId && !document.getElementById("v30-trophy-fab")) {
+
+// Safe non-wrapping Trophy FAB initializer
+setTimeout(function() {
+  if (!document.getElementById("v30-trophy-fab")) {
     var fab = document.createElement("div");
     fab.id = "v30-trophy-fab";
     fab.innerHTML = "🏆";
@@ -2417,11 +2416,8 @@ render = function() {
     fab.onclick = openGlobalLeaderboard;
     fab.style.cssText = "position:fixed;right:14px;bottom:185px;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(234,88,12,0.45);z-index:900;cursor:pointer;border:2px solid #fde047;";
     document.body.appendChild(fab);
-  } else if (activeRoomId) {
-    var oldFab = document.getElementById("v30-trophy-fab");
-    if (oldFab) oldFab.remove();
   }
-};
+}, 800);
 
 </script>
 <div id="modal-root"></div>
