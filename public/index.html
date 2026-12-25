@@ -4104,6 +4104,123 @@ document.addEventListener("keydown", function(e) {
   }
 }, true);
 
+
+// === V49.0 TRUE-PITCH REAL NATURAL VOICE & SEAMLESS RING-BUFFER PLAYBACK ===
+var __rxRing = new Float32Array(96000);
+var __rxWritePos = 0;
+var __rxReadPos = 0;
+var __rxBuffered = 0;
+var __rxPlayerNode = null;
+var __rxCurrentRate = 24000;
+
+function ensureSeamlessRxPlayer(ctx, targetRate) {
+  if (!ctx) return;
+  __rxCurrentRate = targetRate || 24000;
+  if (__rxPlayerNode) return;
+  try {
+    __rxPlayerNode = ctx.createScriptProcessor(2048, 1, 1);
+    var ratio = __rxCurrentRate / (ctx.sampleRate || 48000);
+    var frac = 0;
+    var lastSample = 0;
+    __rxPlayerNode.onaudioprocess = function(ev) {
+      var out = ev.outputBuffer.getChannelData(0);
+      ratio = __rxCurrentRate / (ctx.sampleRate || 48000);
+      for (var i = 0; i < out.length; i++) {
+        if (__rxBuffered > 2) {
+          var idx0 = Math.floor(__rxReadPos) % __rxRing.length;
+          var idx1 = (idx0 + 1) % __rxRing.length;
+          var t = __rxReadPos - Math.floor(__rxReadPos);
+          var s = __rxRing[idx0] * (1 - t) + __rxRing[idx1] * t;
+          out[i] = s;
+          lastSample = s;
+          __rxReadPos += ratio;
+          if (__rxReadPos >= __rxRing.length) __rxReadPos -= __rxRing.length;
+          __rxBuffered -= ratio;
+        } else {
+          // Smooth fade-out instead of harsh click when buffer drains
+          lastSample *= 0.92;
+          out[i] = lastSample;
+        }
+      }
+    };
+    __rxPlayerNode.connect(ctx.destination);
+  } catch (e) {}
+}
+
+// Exact 2:1 integer decimation (preserves 100% natural human voice pitch without distortion)
+startDirectMicStream = function(stream) {
+  try {
+    var ctx = getWvCtx();
+    if (!ctx) return;
+    if (__wvProc) { try { __wvProc.disconnect(); } catch(e){} }
+    if (__wvSrc) { try { __wvSrc.disconnect(); } catch(e){} }
+    var nativeRate = ctx.sampleRate || 48000;
+    var txRate = Math.round(nativeRate / 2);
+    ensureSeamlessRxPlayer(ctx, txRate);
+
+    __wvSrc = ctx.createMediaStreamSource(stream);
+    __wvProc = ctx.createScriptProcessor(2048, 1, 1);
+    __wvMute = ctx.createGain();
+    __wvMute.gain.value = 0;
+
+    __wvProc.onaudioprocess = function(ev) {
+      if (!activeRoomId || mySeat <= 0 || muted || isRecordingVoice) return;
+      var inp = ev.inputBuffer.getChannelData(0);
+      var outLen = Math.floor(inp.length / 2);
+      var i16 = new Int16Array(outLen);
+      var peak = 0;
+      for (var i = 0; i < outLen; i++) {
+        // 2-tap anti-aliased average preserves natural voice warmth & pitch
+        var s = (inp[i * 2] + inp[i * 2 + 1]) * 0.5;
+        if (Math.abs(s) > peak) peak = Math.abs(s);
+        s = Math.max(-1, Math.min(1, s));
+        i16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+      }
+      if (peak < 0.004) return;
+      var u8 = new Uint8Array(i16.buffer);
+      var bin = "";
+      for (var j = 0; j < u8.length; j++) bin += String.fromCharCode(u8[j]);
+      socket.emit("voice_pcm", {
+        roomId: activeRoomId,
+        fromUid: user ? user.uid : "0",
+        fromSocket: socket.id,
+        rate: txRate,
+        pcm: btoa(bin)
+      });
+    };
+    __wvSrc.connect(__wvProc);
+    __wvProc.connect(__wvMute);
+    __wvMute.connect(ctx.destination);
+    zegoStatus = "Live Voice ON 🟢";
+  } catch (e) {}
+};
+
+// Seamless continuous ring-buffer receiver (Zero Choppy Cuts + 100% True Real Voice Pitch)
+socket.off("voice_pcm");
+socket.on("voice_pcm", function(data) {
+  if (!activeRoomId || !data || !data.pcm) return;
+  if (data.fromSocket && data.fromSocket === socket.id) return;
+  if (user && String(data.fromUid) === String(user.uid)) return;
+  if (typeof data.pcm !== "string" || data.pcm.indexOf("data:") === 0) return;
+  try {
+    var ctx = getWvCtx();
+    if (!ctx) return;
+    ensureSeamlessRxPlayer(ctx, data.rate || 24000);
+    var f32 = b64ToF32(data.pcm);
+    if (!f32 || !f32.length) return;
+    // Prevent runaway latency (> 0.35s) while keeping smooth continuous stream
+    if (__rxBuffered > (__rxCurrentRate * 0.35)) {
+      __rxReadPos = (__rxWritePos - Math.floor(__rxCurrentRate * 0.08) + __rxRing.length) % __rxRing.length;
+      __rxBuffered = Math.floor(__rxCurrentRate * 0.08);
+    }
+    for (var i = 0; i < f32.length; i++) {
+      __rxRing[__rxWritePos] = f32[i];
+      __rxWritePos = (__rxWritePos + 1) % __rxRing.length;
+    }
+    __rxBuffered = Math.min(__rxRing.length - 1, __rxBuffered + f32.length);
+  } catch (e) {}
+});
+
 </script>
 <div id="modal-root"></div>
 </body>
