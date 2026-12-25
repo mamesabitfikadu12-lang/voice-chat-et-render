@@ -1888,6 +1888,7 @@ function openRoomSettings() {
   openModal("🎛️ Room Tools & Settings",
     `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 0;">
       <button onclick="closeModal();openRoomChest()" class="btn-sub">🎁 Lucky Chest</button>
+      <button onclick="closeModal();openRoomSoundboard()" class="btn-sub">🎛️ Sound FX</button>
       <button onclick="closeModal();triggerRedEnvelopeRain(1000)" class="btn" style="background:#dc2626;">🧧 Red Envelope (1k)</button>
       <button onclick="closeModal();openGameCenter()" class="btn-sub">🎮 Mini Games (16)</button>
       <button onclick="closeModal();openGiftPicker()" class="btn-sub">💝 Send Gift</button>
@@ -2737,6 +2738,10 @@ function renderPromoBannerHtml() {
       <div style="font-size:36px;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.25));">${b.icon}</div>
     </div>
     <div class="promo-dots">${dots}</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+    <button onclick="openCpSoulmateModal()" style="background:linear-gradient(90deg,#db2777,#f43f5e);color:#fff;border:none;border-radius:12px;padding:9px;font-size:11.5px;font-weight:900;cursor:pointer;box-shadow:0 4px 10px rgba(219,39,119,0.25);">💘 CP & Bestie Bond</button>
+    <button onclick="openDailyStreakModal()" style="background:linear-gradient(90deg,#059669,#10b981);color:#fff;border:none;border-radius:12px;padding:9px;font-size:11.5px;font-weight:900;cursor:pointer;box-shadow:0 4px 10px rgba(16,185,129,0.25);">📅 7-Day Streak Bonus</button>
   </div>`;
 }
 
@@ -2863,6 +2868,122 @@ function enhanceMomentAndMessageUI() {
 }
 
 setInterval(enhanceMomentAndMessageUI, 500);
+
+
+// === V35.0 HYBRID SUPER-APP UPGRADE: CP SOULMATE, SOUND FX, 7-DAY STREAK & ETHIOPIAN HERITAGE ===
+
+// 1. Live Room Soundboard FX (Yalla / Discord Style Audio Reactions)
+function playRoomSoundFx(label, freq1, freq2) {
+  try {
+    var ctx = getWvCtx();
+    if (ctx) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(freq1, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(freq2, ctx.currentTime + 0.35);
+      g.gain.setValueAtTime(0.18, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.42);
+    }
+  } catch (e) {}
+  if (activeRoomId) {
+    socket.emit("room_chat", {
+      roomId: activeRoomId, uid: user.uid, name: user.name,
+      text: "🔊 [SOUND FX] " + label
+    });
+  }
+}
+
+function openRoomSoundboard() {
+  openModal("🎛️ Live Room Soundboard FX",
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0;">
+      <button onclick="playRoomSoundFx('👏 Big Applause!', 440, 880)" class="btn">👏 Applause</button>
+      <button onclick="playRoomSoundFx('😂 Haha Laugh!', 520, 320)" class="btn-teal">😂 Laugh FX</button>
+      <button onclick="playRoomSoundFx('🥁 Drumroll!', 180, 360)" class="btn" style="background:#7c3aed;">🥁 Drumroll</button>
+      <button onclick="playRoomSoundFx('🔥 Hype Airhorn!', 660, 740)" class="btn" style="background:#ea580c;">🔥 Airhorn</button>
+      <button onclick="playRoomSoundFx('☕ Buna Qalaa Blessing!', 392, 587)" class="btn" style="background:#92400e;">☕ Buna Blessing</button>
+      <button onclick="playRoomSoundFx('🦁 Abyssinian Lion Roar!', 140, 95)" class="btn" style="background:#b45309;">🦁 Lion Roar</button>
+    </div>`
+  );
+}
+
+// 2. SoulChill-Style CP & Bestie Soulmate Modal
+function openCpSoulmateModal() {
+  var partner = localStorage.getItem("vc_cp_partner") || "Not Linked Yet";
+  openModal("💘 CP & Bestie Soulmate System",
+    `<div style="background:linear-gradient(135deg,#be185d,#ec4899,#f43f5e);color:#fff;border-radius:14px;padding:14px;text-align:center;margin-bottom:10px;">
+      <div style="font-size:32px;">💑💍</div>
+      <div style="font-size:15px;font-weight:900;">CP & Bestie Bond</div>
+      <div style="font-size:11px;opacity:0.92;margin-top:2px;">Current Partner: <b>${partner}</b></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div style="border:1.5px solid #fbcfe8;border-radius:12px;padding:10px;text-align:center;">
+        <div style="font-size:26px;">💍</div><b>Silver CP Ring</b><div style="font-size:11px;color:#db2777;font-weight:800;">2,000 Coins</div>
+        <button onclick="bindCpPartner('Silver CP Ring', 2000)" class="btn" style="margin-top:6px;padding:6px;background:#db2777;">Propose</button>
+      </div>
+      <div style="border:1.5px solid #fde68a;border-radius:12px;padding:10px;text-align:center;">
+        <div style="font-size:26px;">👑</div><b>Royal Diamond CP</b><div style="font-size:11px;color:#d97706;font-weight:800;">5,000 Coins</div>
+        <button onclick="bindCpPartner('Royal Diamond CP', 5000)" class="btn" style="margin-top:6px;padding:6px;background:#f59e0b;">Propose</button>
+      </div>
+    </div>`
+  );
+}
+
+function bindCpPartner(ringName, cost) {
+  var pName = prompt("Enter your CP / Bestie Partner Name or ID:");
+  if (!pName) return;
+  if ((user.coins || 0) < cost) { alert("Insufficient Coins!"); return; }
+  user.coins -= cost;
+  localStorage.setItem("vc_cp_partner", pName + " (" + ringName + ")");
+  closeModal(); render();
+  alert("💘 Congratulations! You and " + pName + " are now linked with " + ringName + "!");
+}
+
+// 3. 7-Day Daily Streak Bonus Modal
+function openDailyStreakModal() {
+  var day = Number(localStorage.getItem("vc_streak_day") || "1");
+  var rewards = [200, 300, 500, 700, 1000, 1200, 2000];
+  var cards = rewards.map(function(r, idx) {
+    var d = idx + 1;
+    var done = d < day;
+    var cur = d === day;
+    return `<div style="background:${cur?'linear-gradient(135deg,#f97316,#f59e0b)':(done?'#dcfce7':'#f8fafc')};color:${cur?'#fff':'#0f172a'};border:1px solid ${cur?'#ea580c':'#e2e8f0'};border-radius:10px;padding:8px 4px;text-align:center;">
+      <div style="font-size:10px;font-weight:800;">Day ${d}</div>
+      <div style="font-size:16px;margin:2px 0;">${done?'✅':'🪙'}</div>
+      <div style="font-size:10px;font-weight:900;">+${r}</div>
+    </div>`;
+  }).join("");
+
+  openModal("📅 7-Day Login Streak Rewards",
+    `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;">${cards}</div>
+    <button onclick="claimDailyStreak()" class="btn" style="width:100%;">🎁 Claim Today's Streak Reward</button>`
+  );
+}
+
+function claimDailyStreak() {
+  var today = new Date().toISOString().slice(0, 10);
+  if (localStorage.getItem("vc_streak_date") === today) {
+    alert("✅ You already claimed today's streak! Come back tomorrow.");
+    return;
+  }
+  var day = Number(localStorage.getItem("vc_streak_day") || "1");
+  var rewards = [200, 300, 500, 700, 1000, 1200, 2000];
+  var gain = rewards[(day - 1) % 7];
+  user.coins = (user.coins || 0) + gain;
+  localStorage.setItem("vc_streak_date", today);
+  localStorage.setItem("vc_streak_day", String((day % 7) + 1));
+  closeModal(); render();
+  alert("🎉 Day " + day + " Streak Claimed: +" + gain + " Coins!");
+}
+
+// 4. Add Ethiopian Heritage Entry Rides to Backpack Catalog
+if (typeof HALLA_BACKPACK_CATALOG !== "undefined" && HALLA_BACKPACK_CATALOG["Entry"]) {
+  HALLA_BACKPACK_CATALOG["Entry"].unshift(
+    { name: "🦁 Abyssinian Golden Lion", icon: "🦁👑", price: 9000, days: 30 },
+    { name: "☕ Jimma Buna Royal Ceremony", icon: "☕✨", price: 3500, days: 30 }
+  );
+}
 
 </script>
 <div id="modal-root"></div>
