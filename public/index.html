@@ -4417,6 +4417,33 @@ if (typeof HALLA_AVATAR_FRAMES !== "undefined" && Array.isArray(HALLA_AVATAR_FRA
 }
 
 
+
+// === V59.0 SHOW USER PROFILE AVATAR INSIDE OCCUPIED ROOM SEATS (CLEAN FIT) ===
+setInterval(function() {
+  var rfs = document.querySelector(".room-fs");
+  if (!rfs || !user) return;
+  var myAv = user.avatar || localStorage.getItem("vc_custom_avatar_" + user.uid);
+  if (!myAv) return;
+
+  rfs.querySelectorAll("div").forEach(function(cell) {
+    // Match the seat cell that belongs to the current user (e.g. "Admin" or user.name)
+    var lbls = Array.from(cell.querySelectorAll("div, span")).filter(function(el) {
+      return el.children.length === 0 && el.textContent && el.textContent.trim() === String(user.name || "Admin").trim();
+    });
+    if (lbls.length > 0 && cell.children.length >= 2) {
+      var circle = cell.children[0];
+      if (circle && circle.getBoundingClientRect().width >= 30 && circle.getBoundingClientRect().width <= 68) {
+        if (!circle.querySelector("img.v59-seat-av")) {
+          circle.innerHTML = '<img class="v59-seat-av" src="' + myAv + '" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;" />';
+        } else {
+          var im = circle.querySelector("img.v59-seat-av");
+          if (im.src !== myAv) im.src = myAv;
+        }
+      }
+    }
+  });
+}, 450);
+
 </script>
 <div id="modal-root"></div>
 </body>
