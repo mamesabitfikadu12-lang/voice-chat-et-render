@@ -1865,8 +1865,8 @@ openModal = function(title, bodyHtml) {
       } else {
         user.role = "user";
         if ((user.coins || 0) > 50000000) {
-          user.coins = 10000;
-          localStorage.setItem("vc_coins_" + user.uid, "10000");
+          user.coins = 5000;
+          localStorage.setItem("vc_coins_" + user.uid, "5000");
         }
       }
     }
@@ -1957,7 +1957,7 @@ socket.on("voice_pcm", function(data) {
     if (!Array.isArray(user.tasks)) user.tasks = [];
     if (typeof user.vip !== "number") user.vip = 0;
     if (typeof user.level !== "number") user.level = 1;
-    if (typeof user.coins !== "number") user.coins = 10000;
+    if (typeof user.coins !== "number") user.coins = 5000;
     if (typeof user.points !== "number") user.points = 0;
   }
 })();
@@ -2600,6 +2600,26 @@ function unlockOrBuyBadge(name, cost) {
 function openBackpackModal() { openBackpack('Frame'); }
 function openBadgesModal() { openBadgeModal(); }
 function openBadges() { openBadgeModal(); }
+
+
+// === V32.0 5,000 COINS WELCOME GIFT POPUP FOR NEW USERS ===
+setTimeout(function() {
+  if (typeof user !== "undefined" && user && String(user.uid) !== "1005167") {
+    var wKey = "vc_welcome_claimed_" + user.uid;
+    if (!localStorage.getItem(wKey)) {
+      localStorage.setItem(wKey, "1");
+      openModal("🎁 Welcome to Voice Chat ET!",
+        `<div style="text-align:center;padding:12px 6px;">
+          <div style="font-size:48px;margin-bottom:6px;">🎉🪙</div>
+          <div style="font-size:16px;font-weight:900;color:#0f172a;">Welcome Gift Unlocked!</div>
+          <p style="font-size:12px;color:#475569;margin:6px 0 12px;">You received <b>5,000 Free Welcome Coins</b> to send gifts in Live Voice Rooms and play Lucky Island games!</p>
+          <div style="background:linear-gradient(90deg,#f97316,#f59e0b);color:#fff;font-size:18px;font-weight:900;padding:10px;border-radius:12px;margin-bottom:12px;">+5,000 COINS</div>
+          <button onclick="closeModal()" class="btn" style="width:100%;">🚀 Start Exploring</button>
+        </div>`
+      );
+    }
+  }
+}, 1500);
 
 </script>
 <div id="modal-root"></div>
