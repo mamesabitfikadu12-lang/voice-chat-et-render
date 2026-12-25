@@ -4464,6 +4464,100 @@ openPublicUserCard = function(targetUid, targetName) {
   );
 };
 
+
+// === V52.0 TASK CENTRE MILESTONES (GOLD BANNERS/CROWN COINS/BUTTERFLIES) & EVENTS DAILY WHEEL BONUS ===
+const V52_DAILY_WHEEL_URL = "/games/daily-wheel-bonus/readme/index.html";
+
+function openTaskModal() {
+  openModal("📋 Task Centre & VIP Milestones",
+    `<div style="max-height:72vh;overflow-y:auto;padding-right:2px;">
+      <div style="background:linear-gradient(135deg,#9a3412,#ea580c,#f59e0b);color:#fff;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:10px;">
+        <img src="/assets/vip_graphics/gold_banners/item_1.png" onerror="this.style.display='none'" style="width:46px;height:46px;border-radius:10px;object-fit:cover;border:1.5px solid #fde047;" />
+        <div>
+          <div style="font-size:13px;font-weight:900;">Daily Tasks & Achievement Criteria</div>
+          <div style="font-size:10.5px;opacity:0.92;">Complete tasks below to earn Crown Coins & Gold Banners!</div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="background:#fff7ed;border:1px solid #fed7aa;padding:10px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <img src="/assets/vip_graphics/crown_coins/item_1.png" onerror="this.style.display='none'" style="width:34px;height:34px;border-radius:8px;object-fit:cover;" />
+            <div><b style="font-size:12px;">1. Daily Check-In & Mic Warmup</b><div style="font-size:10.5px;color:#9a3412;">Stay on mic 5 mins • +300 Crown Coins</div></div>
+          </div>
+          <button onclick="claimV52Task('t1', 300)" class="btn" style="padding:6px 11px;font-size:11px;">Claim</button>
+        </div>
+
+        <div style="background:#fff7ed;border:1px solid #fed7aa;padding:10px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <img src="/assets/vip_graphics/butterflies/item_1.png" onerror="this.style.display='none'" style="width:34px;height:34px;border-radius:8px;object-fit:cover;" />
+            <div><b style="font-size:12px;">2. Send a Gift in Live Voice Room</b><div style="font-size:10.5px;color:#9a3412;">Support any host • +500 Crown Coins</div></div>
+          </div>
+          <button onclick="claimV52Task('t2', 500)" class="btn-teal" style="padding:6px 11px;font-size:11px;">Claim</button>
+        </div>
+
+        <div style="background:#fff7ed;border:1px solid #fed7aa;padding:10px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <img src="/assets/vip_graphics/gold_banners/item_2.png" onerror="this.style.display='none'" style="width:34px;height:34px;border-radius:8px;object-fit:cover;" />
+            <div><b style="font-size:12px;">3. Invite 1 Friend to Voice Chat ET</b><div style="font-size:10.5px;color:#9a3412;">Share Play Store link • +1,000 Crown Coins</div></div>
+          </div>
+          <button onclick="claimV52Task('t3', 1000)" class="btn" style="padding:6px 11px;font-size:11px;background:#d97706;">Claim</button>
+        </div>
+
+        <div style="background:#fff7ed;border:1px solid #fed7aa;padding:10px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <img src="/assets/vip_graphics/crown_coins/item_2.png" onerror="this.style.display='none'" style="width:34px;height:34px;border-radius:8px;object-fit:cover;" />
+            <div><b style="font-size:12px;">4. Win 1 Spin on Daily Wheel Bonus</b><div style="font-size:10.5px;color:#9a3412;">Play Events Bonus Game • +800 Crown Coins</div></div>
+          </div>
+          <button onclick="claimV52Task('t4', 800)" class="btn-teal" style="padding:6px 11px;font-size:11px;">Claim</button>
+        </div>
+      </div>
+    </div>`
+  );
+}
+
+function claimV52Task(tid, reward) {
+  var key = "vc_task_" + tid + "_" + new Date().toISOString().slice(0, 10);
+  if (localStorage.getItem(key)) { alert("✅ Already claimed today!"); return; }
+  localStorage.setItem(key, "1");
+  user.coins = (user.coins || 0) + reward;
+  closeModal(); render();
+  alert("🎉 Task Completed! +" + reward + " Crown Coins added!");
+}
+
+function launchEventsDailyWheelBonus() {
+  if (V52_DAILY_WHEEL_URL) {
+    launchPurchasedGame("🎡 Daily Wheel Bonus Game", V52_DAILY_WHEEL_URL);
+  } else {
+    openDailyWheelBonus();
+  }
+}
+
+// Inject Daily Wheel Bonus Game card right under Events section on Home/Room tab
+setInterval(function() {
+  if (typeof activeRoomId !== "undefined" && activeRoomId) return;
+  if (document.getElementById("v52-events-bonus-card")) return;
+  var headings = Array.from(document.querySelectorAll("div, b, span, h3")).filter(function(el) {
+    return el.children.length === 0 && el.textContent && el.textContent.trim() === "Events";
+  });
+  if (headings.length) {
+    var evHead = headings[0];
+    evHead.insertAdjacentHTML("afterend",
+      `<div id="v52-events-bonus-card" onclick="launchEventsDailyWheelBonus()" style="background:linear-gradient(135deg,#78350f 0%,#ea580c 55%,#f59e0b 100%);color:#fff;border-radius:16px;padding:12px 14px;margin:8px 0 12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border:1.5px solid #fde047;box-shadow:0 6px 16px rgba(234,88,12,0.25);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="font-size:32px;">🎡</div>
+          <div>
+            <span style="background:#fde047;color:#78350f;font-size:9px;font-weight:900;padding:2px 7px;border-radius:99px;">EVENTS • BONUS GAME</span>
+            <div style="font-size:14px;font-weight:900;margin-top:3px;">Daily Wheel Bonus Game</div>
+            <div style="font-size:10.5px;opacity:0.92;">Spin & Win Crown Coins & Gold Banners!</div>
+          </div>
+        </div>
+        <button style="background:#fff;color:#ea580c;border:none;border-radius:99px;padding:7px 14px;font-size:11.5px;font-weight:900;cursor:pointer;">Play</button>
+      </div>`
+    );
+  }
+}, 600);
+
 </script>
 <div id="modal-root"></div>
 </body>
