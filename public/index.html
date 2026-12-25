@@ -259,53 +259,6 @@ body {
 }
 
 
-/* === V58.0 PARTYYOU-STYLE 3D GOLDEN ROOM SEATS & SUPREME OWNER HALO === */
-@keyframes imperialHaloSpin {
-  0% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(180deg) scale(1.06); }
-  100% { transform: rotate(360deg) scale(1); }
-}
-.supreme-owner-ring {
-  position: relative !important;
-  box-shadow: 0 0 22px #facc15, 0 0 36px #f97316, inset 0 0 12px #fef08a !important;
-  border: 3.5px solid #fde047 !important;
-}
-.supreme-owner-ring::before {
-  content: "🪽👑🪽";
-  position: absolute;
-  top: -15px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 16px;
-  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.8));
-  z-index: 10;
-  pointer-events: none;
-}
-.supreme-owner-ring::after {
-  content: "⚡EMPEROR⚡";
-  position: absolute;
-  bottom: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, #b45309, #f59e0b, #fde047);
-  color: #1e1b4b;
-  font-size: 7.5px;
-  font-weight: 900;
-  padding: 1px 6px;
-  border-radius: 99px;
-  border: 1px solid #fff;
-  white-space: nowrap;
-  z-index: 10;
-  pointer-events: none;
-}
-/* PartyYou-style luxury golden seat circles inside Room */
-.room-fs [onclick*="Seat"] > div:first-child,
-.room-fs .seat-circle {
-  border: 2px solid rgba(250, 204, 21, 0.72) !important;
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.35), inset 0 0 8px rgba(253, 224, 71, 0.25) !important;
-  background: radial-gradient(circle, rgba(251,191,36,0.18) 0%, rgba(15,23,42,0.75) 100%) !important;
-}
-
 </style>
 </head>
 <body>
@@ -4463,41 +4416,6 @@ if (typeof HALLA_AVATAR_FRAMES !== "undefined" && Array.isArray(HALLA_AVATAR_FRA
   });
 }
 
-
-// === V58.0 AUTO-EQUIP SUPREME MYTHIC EMPEROR FRAME FOR OWNER (1005167) & PARTYYOU ROOM SEATS ===
-(function() {
-  if (typeof user !== "undefined" && user && (String(user.uid) === "1005167" || user.role === "owner")) {
-    __activeFrame = "frm-py-sovereign";
-    localStorage.setItem("vc_active_frame", "frm-py-sovereign");
-    if (Array.isArray(__ownedFrames) && __ownedFrames.indexOf("frm-py-sovereign") === -1) {
-      __ownedFrames.push("frm-py-sovereign");
-      localStorage.setItem("vc_owned_frames", JSON.stringify(__ownedFrames));
-    }
-  }
-})();
-
-setInterval(function() {
-  if (!user || (String(user.uid) !== "1005167" && user.role !== "owner")) return;
-  // Apply Supreme Mythic Emperor 3D Halo on Owner's Me avatar & Room seat automatically
-  document.querySelectorAll("div").forEach(function(el) {
-    var st = (el.getAttribute && el.getAttribute("style")) || "";
-    if (st.indexOf("border-radius:50%") !== -1 && el.getBoundingClientRect().top < 220 && el.getBoundingClientRect().width >= 50 && el.getBoundingClientRect().width <= 85) {
-      el.classList.add("supreme-owner-ring");
-    }
-  });
-  // Also highlight Owner's occupied seat in Room with Supreme Emperor 3D Halo
-  var rfs = document.querySelector(".room-fs");
-  if (rfs) {
-    rfs.querySelectorAll("div").forEach(function(cell) {
-      if (cell.textContent && (cell.textContent.indexOf("Admin") !== -1 || cell.textContent.indexOf(user.name) !== -1)) {
-        var circle = cell.querySelector("div");
-        if (circle && circle.getBoundingClientRect().width >= 34 && circle.getBoundingClientRect().width <= 70) {
-          circle.classList.add("supreme-owner-ring");
-        }
-      }
-    });
-  }
-}, 600);
 
 </script>
 <div id="modal-root"></div>
