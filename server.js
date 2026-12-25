@@ -249,6 +249,23 @@ io.on("connection", (socket) => {
   });
 });
 
+
+// === V48.0 INSTANT ROOM CHAT & HD VOICE RELAY ===
+io.on("connection", (socket) => {
+  socket.on("room_chat", (data) => {
+    if (!data || !data.roomId || !data.text) return;
+    const msg = {
+      roomId: String(data.roomId),
+      uid: String(data.uid || ""),
+      name: String(data.name || "User"),
+      text: String(data.text).slice(0, 300),
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    };
+    io.to(msg.roomId).emit("room_chat", msg);
+    io.emit("room_chat_global", msg);
+  });
+});
+
 function saveDB() {
   try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); scheduleCloudBackup(); } catch (e) {}
 }

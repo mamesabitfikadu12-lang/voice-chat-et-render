@@ -4007,6 +4007,103 @@ setInterval(function() {
   }
 }, 500);
 
+
+// === V48.0 24KHZ HD CRYSTAL-CLEAR VOICE DSP & INSTANT ROOM CHAT ===
+var __hdComp = null;
+
+function getHdCompressor(ctx) {
+  if (!__hdComp && ctx && ctx.createDynamicsCompressor) {
+    __hdComp = ctx.createDynamicsCompressor();
+    __hdComp.threshold.setValueAtTime(-24, ctx.currentTime);
+    __hdComp.knee.setValueAtTime(30, ctx.currentTime);
+    __hdComp.ratio.setValueAtTime(6, ctx.currentTime);
+    __hdComp.attack.setValueAtTime(0.003, ctx.currentTime);
+    __hdComp.release.setValueAtTime(0.2, ctx.currentTime);
+    __hdComp.connect(ctx.destination);
+  }
+  return __hdComp || (ctx ? ctx.destination : null);
+}
+
+// Anti-aliased 24kHz HD encoder (eliminates robotic/hissing distortion)
+f32ToB64 = function(buf, inRate) {
+  var targetRate = 24000;
+  var ratio = Math.max(1, (inRate || 48000) / targetRate);
+  var outLen = Math.floor(buf.length / ratio);
+  var i16 = new Int16Array(outLen);
+  var peak = 0;
+  for (var i = 0; i < outLen; i++) {
+    var start = Math.floor(i * ratio);
+    var end = Math.min(buf.length, Math.floor((i + 1) * ratio));
+    var sum = 0, count = 0;
+    for (var k = start; k < end; k++) { sum += buf[k]; count++; }
+    var s = count > 0 ? (sum / count) : buf[start];
+    // Noise gate: cut background hiss below 0.008
+    if (Math.abs(s) < 0.008) s = 0;
+    s = Math.max(-1, Math.min(1, s * 1.25));
+    if (Math.abs(s) > peak) peak = Math.abs(s);
+    i16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+  }
+  if (peak < 0.01) return "";
+  var u8 = new Uint8Array(i16.buffer);
+  var bin = "";
+  for (var j = 0; j < u8.length; j++) bin += String.fromCharCode(u8[j]);
+  return btoa(bin);
+};
+
+// Override voice_pcm playback at 24kHz HD with DynamicsCompressor & strict zero self-echo
+socket.off("voice_pcm");
+socket.on("voice_pcm", function(data) {
+  if (!activeRoomId || !data || !data.pcm) return;
+  if (data.fromSocket && data.fromSocket === socket.id) return;
+  if (user && String(data.fromUid) === String(user.uid)) return;
+  if (typeof data.pcm !== "string" || data.pcm.indexOf("data:") === 0) return;
+  try {
+    var ctx = getWvCtx();
+    if (!ctx) return;
+    var f32 = b64ToF32(data.pcm);
+    if (!f32 || !f32.length) return;
+    var buf = ctx.createBuffer(1, f32.length, 24000);
+    buf.getChannelData(0).set(f32);
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(getHdCompressor(ctx));
+    var now = ctx.currentTime;
+    if (__wvNextTime < now || __wvNextTime - now > 0.35) __wvNextTime = now + 0.025;
+    src.start(__wvNextTime);
+    __wvNextTime += buf.duration;
+  } catch (e) {}
+});
+
+// Ensure Room Chat ("Say Hello..." -> Send) works 100% reliably
+function sendRoomChatClean() {
+  var inp = document.querySelector('.room-fs input[placeholder*="Say Hello"], .room-fs input[type="text"]');
+  if (!inp) return;
+  var txt = inp.value.trim();
+  if (!txt || !activeRoomId) return;
+  inp.value = "";
+  socket.emit("room_chat", {
+    roomId: activeRoomId,
+    uid: user ? user.uid : "0",
+    name: user ? user.name : "User",
+    text: txt
+  });
+}
+
+document.addEventListener("click", function(e) {
+  var b = e.target;
+  if (b && b.tagName === "BUTTON" && b.closest && b.closest(".room-fs") && b.textContent.trim() === "Send") {
+    e.preventDefault();
+    sendRoomChatClean();
+  }
+}, true);
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Enter" && e.target && e.target.closest && e.target.closest(".room-fs")) {
+    e.preventDefault();
+    sendRoomChatClean();
+  }
+}, true);
+
 </script>
 <div id="modal-root"></div>
 </body>
