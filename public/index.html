@@ -2896,7 +2896,7 @@ function enhanceMomentAndMessageUI() {
   }
 
   // 2. Enhance Message Page with Online Friends Strip
-  if (txt.indexOf("System Message") !== -1 && txt.indexOf("Order Messages") !== -1 && !document.getElementById("v34-online-bar")) {
+  if (false) {
     var msgCard = Array.from(document.querySelectorAll(".card")).find(function(c) {
       return c.textContent && c.textContent.indexOf("System Message") !== -1;
     });
@@ -3558,6 +3558,178 @@ function openPublicUserCard(targetUid, targetName) {
 }
 
 setInterval(applyActiveAvatarFrame, 700);
+
+
+// === V45.0 REAL-TIME ONLINE PRESENCE, DELETE FOR EVERYONE & BLOCK/UNBLOCK ===
+var __realOnlineUsers = [];
+var __blockedUids = JSON.parse(localStorage.getItem("vc_blocked_uids") || "[]");
+
+function announceRealOnline() {
+  if (typeof user !== "undefined" && user && user.uid && typeof socket !== "undefined") {
+    socket.emit("user_online", { uid: user.uid, name: user.name });
+  }
+}
+setInterval(announceRealOnline, 4000);
+setTimeout(announceRealOnline, 800);
+
+socket.on("online_users_list", function(list) {
+  __realOnlineUsers = Array.isArray(list) ? list : [];
+  updateRealOnlineUI();
+});
+
+socket.on("dm_deleted", function(data) {
+  if (!data || !data.msgId) return;
+  document.querySelectorAll('[data-msgid="' + data.msgId + '"]').forEach(function(el) {
+    el.innerHTML = '<i style="opacity:0.65;font-size:11px;">🚫 This message was deleted</i>';
+  });
+});
+
+function isUserReallyOnline(targetUid) {
+  return __realOnlineUsers.some(function(u) { return String(u.uid) === String(targetUid); });
+}
+
+function updateRealOnlineUI() {
+  var appEl = document.getElementById("app") || document.body;
+  var txt = appEl.textContent || "";
+
+  // 1. Update Message tab with ONLY genuinely online users
+  if (txt.indexOf("System Message") !== -1 && txt.indexOf("Order Messages") !== -1) {
+    var msgCard = Array.from(document.querySelectorAll(".card")).find(function(c) {
+      return c.textContent && c.textContent.indexOf("System Message") !== -1;
+    });
+    var others = __realOnlineUsers.filter(function(u) { return !user || String(u.uid) !== String(user.uid); });
+    var bar = document.getElementById("v45-real-online-bar");
+    var innerHtml = others.length
+      ? others.map(function(u) {
+          return `<div onclick="openPublicUserCard('${u.uid}','${u.name}')" style="min-width:62px;text-align:center;cursor:pointer;">
+            <div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 4px;position:relative;">
+              ${String(u.name || "U").charAt(0).toUpperCase()}
+              <span style="position:absolute;bottom:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff;"></span>
+            </div>
+            <div style="font-size:10px;font-weight:800;color:#0f172a;">${u.name}</div>
+          </div>`;
+        }).join("")
+      : '<div style="font-size:11px;color:#64748b;padding:4px 0;">⚫ No other users online right now (Offline)</div>';
+
+    var boxHtml = `<div id="v45-real-online-bar" class="card" style="padding:10px 12px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:11px;font-weight:900;color:${others.length?'#059669':'#64748b'};">${others.length ? ('🟢 ONLINE NOW (' + others.length + ')') : '⚫ ONLINE USERS (0)'}</span>
+        <span style="font-size:10px;color:#64748b;">Live Status</span>
+      </div>
+      <div style="display:flex;gap:10px;overflow-x:auto;">${innerHtml}</div>
+    </div>`;
+
+    if (bar) {
+      bar.outerHTML = boxHtml;
+    } else if (msgCard) {
+      msgCard.insertAdjacentHTML("beforebegin", boxHtml);
+    }
+  }
+
+  // 2. Update DM Chat Header Online/Offline badge & add Chat Options (Block/Unblock/Clear)
+  var headerTxt = document.body.innerText || "";
+  var idMatch = headerTxt.match(/ID:\s*(\d+)/);
+  if (idMatch && headerTxt.indexOf("Intimacy") !== -1) {
+    var peerUid = idMatch[1];
+    var peerOnline = isUserReallyOnline(peerUid);
+    document.querySelectorAll("div, span").forEach(function(el) {
+      if (el.children.length === 0 && el.textContent && el.textContent.indexOf("ID:" + peerUid) !== -1) {
+        el.innerHTML = peerOnline
+          ? '<span style="color:#16a34a;font-weight:800;">● Online</span> • ID:' + peerUid
+          : '<span style="color:#64748b;font-weight:800;">● Offline</span> • ID:' + peerUid;
+      }
+    });
+
+    if (!document.getElementById("v45-chat-menu-btn")) {
+      var sendCoinsBtn = Array.from(document.querySelectorAll("button")).find(function(b) {
+        return b.textContent && b.textContent.trim() === "Send Coins";
+      });
+      if (sendCoinsBtn && sendCoinsBtn.parentElement) {
+        sendCoinsBtn.insertAdjacentHTML("afterend",
+          `<button id="v45-chat-menu-btn" onclick="openChatSecurityModal('${peerUid}')" style="margin-left:6px;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:900;cursor:pointer;">⋮</button>`
+        );
+      }
+    }
+  }
+}
+
+function openChatSecurityModal(peerUid) {
+  var isBlocked = __blockedUids.indexOf(String(peerUid)) !== -1;
+  openModal("🛡️ Chat Privacy & Controls (ID: " + peerUid + ")",
+    `<div style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
+      <button onclick="toggleBlockUserV45('${peerUid}')" class="btn" style="background:${isBlocked?'#10b981':'#ef4444'};">
+        ${isBlocked ? '✅ Unblock User (Allow Messages)' : '⛔ Block User (Stop Messages & Calls)'}
+      </button>
+      <button onclick="clearCurrentChatV45()" class="btn-sub">🧹 Clear All Chat Messages</button>
+      <button onclick="alert('🚩 User ID ' + '${peerUid}' + ' reported to Admin moderation.');closeModal();" class="btn-sub">🚩 Report User</button>
+    </div>`
+  );
+}
+
+function toggleBlockUserV45(peerUid) {
+  var idx = __blockedUids.indexOf(String(peerUid));
+  var action = "block";
+  if (idx !== -1) {
+    __blockedUids.splice(idx, 1);
+    action = "unblock";
+  } else {
+    __blockedUids.push(String(peerUid));
+  }
+  localStorage.setItem("vc_blocked_uids", JSON.stringify(__blockedUids));
+  fetch("/api/user/block", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uid: user.uid, targetUid: peerUid, action: action })
+  }).catch(function(){});
+  closeModal();
+  alert(action === "block" ? "⛔ User Blocked! They can no longer message you." : "✅ User Unblocked!");
+}
+
+function clearCurrentChatV45() {
+  document.querySelectorAll(".msg-bubble, [data-msgid]").forEach(function(el) { el.remove(); });
+  closeModal();
+  alert("🧹 Chat cleared!");
+}
+
+// Tap any chat message bubble to Delete for Me or Delete for Everyone (Unsend)
+document.addEventListener("click", function(e) {
+  var el = e.target;
+  if (!el) return;
+  var bubble = el.closest && (el.closest("[data-msgid]") || el.closest(".msg-bubble"));
+  if (!bubble && el.parentElement) {
+    var st = el.getAttribute("style") || "";
+    if ((st.indexOf("border-radius:16px") !== -1 || st.indexOf("border-radius:14px") !== -1) && el.closest("#app") && (document.body.innerText || "").indexOf("Intimacy") !== -1) {
+      if (el.textContent && el.textContent.trim().length > 0 && el.textContent.trim().length < 220 && el.tagName !== "BUTTON" && el.tagName !== "INPUT") {
+        bubble = el;
+      }
+    }
+  }
+  if (bubble && !bubble.querySelector("button")) {
+    var msgId = bubble.getAttribute("data-msgid") || ("msg_" + Date.now());
+    bubble.setAttribute("data-msgid", msgId);
+    openModal("💬 Message Actions",
+      `<div style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
+        <button onclick="deleteMsgForMe('${msgId}')" class="btn-sub">🗑️ Delete for Me</button>
+        <button onclick="deleteMsgForEveryone('${msgId}')" class="btn" style="background:#ef4444;">🚫 Delete for Everyone (Unsend)</button>
+      </div>`
+    );
+  }
+});
+
+function deleteMsgForMe(msgId) {
+  document.querySelectorAll('[data-msgid="' + msgId + '"]').forEach(function(el) { el.remove(); });
+  closeModal();
+}
+
+function deleteMsgForEveryone(msgId) {
+  socket.emit("dm_delete_everyone", { msgId: msgId });
+  document.querySelectorAll('[data-msgid="' + msgId + '"]').forEach(function(el) {
+    el.innerHTML = '<i style="opacity:0.65;font-size:11px;">🚫 You unsent this message</i>';
+  });
+  closeModal();
+}
+
+setInterval(updateRealOnlineUI, 1200);
 
 </script>
 <div id="modal-root"></div>

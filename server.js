@@ -158,6 +158,63 @@ app.post("/api/admin/economy", (req, res) => {
   res.json({ ok: true, economy: db.economy });
 });
 
+
+// === V45.0 REAL-TIME ONLINE USERS, DM DELETE FOR EVERYONE & BLOCK/UNBLOCK ===
+const onlineUsersMap = new Map();
+if (!db.blocks) db.blocks = {};
+
+io.on("connection", (socket) => {
+  socket.on("user_online", (data) => {
+    if (data && data.uid) {
+      socket.vcUid = String(data.uid);
+      onlineUsersMap.set(String(data.uid), {
+        uid: String(data.uid),
+        name: data.name || ("User_" + String(data.uid).slice(-4)),
+        socketId: socket.id,
+        online: true
+      });
+      io.emit("online_users_list", Array.from(onlineUsersMap.values()));
+    }
+  });
+
+  socket.on("dm_delete_everyone", (data) => {
+    if (!data || !data.msgId) return;
+    if (db.dms) {
+      Object.keys(db.dms).forEach((k) => {
+        if (Array.isArray(db.dms[k])) {
+          db.dms[k] = db.dms[k].filter((m) => String(m.id) !== String(data.msgId));
+        }
+      });
+      saveDB();
+    }
+    io.emit("dm_deleted", { msgId: data.msgId });
+  });
+
+  socket.on("disconnect", () => {
+    if (socket.vcUid) {
+      onlineUsersMap.delete(socket.vcUid);
+      io.emit("online_users_list", Array.from(onlineUsersMap.values()));
+    }
+  });
+});
+
+app.get("/api/online-users", (req, res) => {
+  res.json({ ok: true, users: Array.from(onlineUsersMap.values()) });
+});
+
+app.post("/api/user/block", (req, res) => {
+  const { uid, targetUid, action } = req.body || {};
+  if (!uid || !targetUid) return res.json({ ok: false });
+  if (!db.blocks[uid]) db.blocks[uid] = [];
+  if (action === "unblock") {
+    db.blocks[uid] = db.blocks[uid].filter((x) => String(x) !== String(targetUid));
+  } else if (!db.blocks[uid].includes(String(targetUid))) {
+    db.blocks[uid].push(String(targetUid));
+  }
+  saveDB();
+  res.json({ ok: true, blocked: db.blocks[uid] });
+});
+
 function saveDB() {
   try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); scheduleCloudBackup(); } catch (e) {}
 }
