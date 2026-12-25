@@ -280,6 +280,41 @@ io.on("connection", (socket) => {
   });
 });
 
+
+// === V51.0 REAL PERSISTENT FOLLOW, FRIENDS & UNFOLLOW SYSTEM ===
+if (!db.follows) db.follows = {}; // { uid: [targetUid1, targetUid2] }
+
+app.get("/api/user/relations/:uid", (req, res) => {
+  const u = String(req.params.uid || "");
+  if (!db.follows) db.follows = {};
+  const following = Array.isArray(db.follows[u]) ? db.follows[u] : [];
+  const followers = Object.keys(db.follows).filter((k) => Array.isArray(db.follows[k]) && db.follows[k].includes(u));
+  const friends = following.filter((fid) => followers.includes(fid));
+  res.json({ ok: true, following, followers, friends });
+});
+
+app.post("/api/user/follow", (req, res) => {
+  const { uid, targetUid, action } = req.body || {};
+  const u = String(uid || "");
+  const t = String(targetUid || "");
+  if (!u || !t || u === t) return res.json({ ok: false });
+  if (!db.follows) db.follows = {};
+  if (!Array.isArray(db.follows[u])) db.follows[u] = [];
+
+  if (action === "unfollow") {
+    db.follows[u] = db.follows[u].filter((x) => x !== t);
+  } else if (!db.follows[u].includes(t)) {
+    db.follows[u].push(t);
+  }
+  saveDB();
+  const following = db.follows[u];
+  const followers = Object.keys(db.follows).filter((k) => Array.isArray(db.follows[k]) && db.follows[k].includes(u));
+  const friends = following.filter((fid) => followers.includes(fid));
+  const targetFollowsMe = Array.isArray(db.follows[t]) && db.follows[t].includes(u);
+  const status = !following.includes(t) ? "none" : (targetFollowsMe ? "friends" : "following");
+  res.json({ ok: true, status, following, followers, friends });
+});
+
 function saveDB() {
   try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); scheduleCloudBackup(); } catch (e) {}
 }

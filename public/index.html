@@ -4332,6 +4332,138 @@ ensureSeamlessRxPlayer = function(ctx, targetRate) {
   __origRxPlayer(ctx, targetRate);
 };
 
+
+// === V51.0 REAL FOLLOW / FOLLOWING / FRIENDS / UNFOLLOW & CENTER MESSAGE BUTTON ===
+var __myRelations = { following: [], followers: [], friends: [] };
+
+function refreshMyRelations() {
+  if (!user || !user.uid) return;
+  fetch("/api/user/relations/" + encodeURIComponent(user.uid))
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d && d.ok) {
+        __myRelations = {
+          following: d.following || [],
+          followers: d.followers || [],
+          friends: d.friends || []
+        };
+        if (typeof user.following !== "undefined") user.following = __myRelations.following.length;
+        if (typeof user.followers !== "undefined") user.followers = __myRelations.followers.length;
+        if (typeof user.friends !== "undefined") user.friends = __myRelations.friends.length;
+      }
+    }).catch(function(){});
+}
+setTimeout(refreshMyRelations, 1000);
+setInterval(refreshMyRelations, 8000);
+
+function getRelationStatusWith(targetUid) {
+  var t = String(targetUid);
+  if (__myRelations.friends.indexOf(t) !== -1) return "friends";
+  if (__myRelations.following.indexOf(t) !== -1) return "following";
+  return "none";
+}
+
+function handleFollowToggleV51(targetUid, targetName) {
+  var t = String(targetUid);
+  var cur = getRelationStatusWith(t);
+  if (cur === "following" || cur === "friends") {
+    openModal("Unfollow " + (targetName || t) + "?",
+      `<div style="text-align:center;padding:10px;">
+        <p style="font-size:13px;color:#334155;margin-bottom:14px;">Are you sure you want to unfollow <b>${targetName || t}</b>?</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button onclick="closeModal();openPublicUserCard('${t}','${targetName}')" class="btn-sub">Cancel</button>
+          <button onclick="executeFollowActionV51('${t}','${targetName}','unfollow')" class="btn" style="background:#ef4444;">Unfollow</button>
+        </div>
+      </div>`
+    );
+  } else {
+    executeFollowActionV51(t, targetName, "follow");
+  }
+}
+
+function executeFollowActionV51(targetUid, targetName, action) {
+  fetch("/api/user/follow", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uid: user.uid, targetUid: targetUid, action: action })
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    if (d && d.ok) {
+      __myRelations = {
+        following: d.following || [],
+        followers: d.followers || [],
+        friends: d.friends || []
+      };
+      render();
+      openPublicUserCard(targetUid, targetName);
+    }
+  }).catch(function(){});
+}
+
+function launchDmChatV51(targetUid, targetName) {
+  var t = String(targetUid);
+  closeModal();
+  if (typeof openChat === "function") { openChat(t, targetName); return; }
+  if (typeof openDm === "function") { openDm(t, targetName); return; }
+  if (typeof activeChatUid !== "undefined") { activeChatUid = t; render(); return; }
+  // Fallback: switch to Message tab and open chat with targetUid
+  if (typeof tab !== "undefined") { tab = "msg"; render(); }
+  setTimeout(function() {
+    var newChatBtn = Array.from(document.querySelectorAll("button")).find(function(b) {
+      return b.textContent && b.textContent.indexOf("New Chat") !== -1;
+    });
+    if (newChatBtn) newChatBtn.click();
+    setTimeout(function() {
+      var inp = document.querySelector('#modal-root input');
+      if (inp) inp.value = t;
+    }, 150);
+  }, 150);
+}
+
+// Override openPublicUserCard so Follow / Following / Friends / Unfollow + Center 💬 Message always render cleanly
+openPublicUserCard = function(targetUid, targetName) {
+  var fObj = (typeof HALLA_AVATAR_FRAMES !== "undefined" && HALLA_AVATAR_FRAMES.find(function(x) { return x.id === __activeFrame; })) || { cls: "frm-lion-laurel", emblem: "🦁👑" };
+  var rel = getRelationStatusWith(targetUid);
+  var followLabel = rel === "friends" ? "🤝 Friends" : (rel === "following" ? "✓ Following" : "+ Follow");
+  var followBg = rel === "friends" ? "#059669" : (rel === "following" ? "#475569" : "#f97316");
+  var onlineNow = (typeof isUserReallyOnline === "function" && isUserReallyOnline(targetUid));
+
+  openModal("🪪 Profile Showcase",
+    `<div style="border-radius:16px;overflow:hidden;background:#fff;">
+      <div style="height:105px;background:linear-gradient(135deg,#9a3412 0%,#ea580c 50%,#f59e0b 100%);display:flex;align-items:center;justify-content:center;color:#fde047;font-weight:900;font-size:14px;letter-spacing:0.8px;">
+        🛡️ MAME FAMILY • COIN SELLER & VIP
+      </div>
+      <div style="padding:0 14px 14px;margin-top:-34px;position:relative;">
+        <div class="av-frame-wrap ${fObj.cls}" style="width:68px;height:68px;background:#fff;border-radius:50%;">
+          <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#f97316,#facc15);color:#fff;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;">
+            ${String(targetName || "U").charAt(0).toUpperCase()}
+          </div>
+          <div class="av-frame-ring"></div>
+          <div class="av-frame-badge">${fObj.emblem}</div>
+        </div>
+        <div style="font-size:17px;font-weight:900;color:#0f172a;margin-top:8px;">
+          ${targetName || "Voice Star"} <span style="font-size:11px;color:${onlineNow?'#10b981':'#64748b'};">● ${onlineNow?'Online':'Offline'}</span>
+        </div>
+        <div style="font-size:11px;color:#64748b;margin:3px 0 10px;">ID: ${targetUid} &nbsp;🇪🇹&nbsp; <span style="background:#0284c7;color:#fff;padding:1px 7px;border-radius:99px;font-size:9.5px;font-weight:800;">AGENCY</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:9px 10px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;font-weight:800;color:#475569;">🎙️ Host Level</span>
+            <b style="font-size:14px;color:#6366f1;">8</b>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:9px 10px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;font-weight:800;color:#475569;">💎 Wealth Level</span>
+            <b style="font-size:14px;color:#0ea5e9;">50</b>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;">
+          <button onclick="handleFollowToggleV51('${targetUid}','${targetName}')" style="background:${followBg};color:#fff;border:none;border-radius:12px;padding:10px 4px;font-size:11.5px;font-weight:900;cursor:pointer;">${followLabel}</button>
+          <button onclick="launchDmChatV51('${targetUid}','${targetName}')" class="btn-teal" style="padding:10px 4px;font-size:11.5px;border-radius:12px;">💬 Message</button>
+          <button onclick="closeModal();if(typeof openGiftPicker==='function')openGiftPicker();" class="btn" style="padding:10px 4px;font-size:11.5px;border-radius:12px;">🎁 Gift</button>
+        </div>
+      </div>
+    </div>`
+  );
+};
+
 </script>
 <div id="modal-root"></div>
 </body>
