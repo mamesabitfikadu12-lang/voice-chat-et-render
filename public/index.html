@@ -4221,6 +4221,117 @@ socket.on("voice_pcm", function(data) {
   } catch (e) {}
 });
 
+
+// === V50.0 INSTANT ROOM SEAT SYNC + NATIVE WEBRTC OPUS TRUE-PITCH VOICE ===
+var __rtcPeers = {};
+var __rtcRemoteAudios = {};
+
+function createVoicePeer(peerSocketId, isInitiator) {
+  if (!peerSocketId || peerSocketId === socket.id) return null;
+  if (__rtcPeers[peerSocketId]) return __rtcPeers[peerSocketId];
+  var pc = new RTCPeerConnection({
+    iceServers: [
+      { urls: "stun:google.com" },
+      { urls: "stun:google.com" }
+    ]
+  });
+  __rtcPeers[peerSocketId] = pc;
+
+  if (typeof localMicStream !== "undefined" && localMicStream) {
+    localMicStream.getTracks().forEach(function(tr) { pc.addTrack(tr, localMicStream); });
+  }
+
+  pc.onicecandidate = function(ev) {
+    if (ev.candidate && activeRoomId) {
+      socket.emit("webrtc_voice_sig", {
+        roomId: activeRoomId,
+        fromSocket: socket.id,
+        toSocket: peerSocketId,
+        candidate: ev.candidate
+      });
+    }
+  };
+
+  pc.ontrack = function(ev) {
+    if (!ev.streams || !ev.streams[0]) return;
+    var aud = __rtcRemoteAudios[peerSocketId];
+    if (!aud) {
+      aud = document.createElement("audio");
+      aud.autoplay = true;
+      aud.playsInline = true;
+      aud.style.display = "none";
+      document.body.appendChild(aud);
+      __rtcRemoteAudios[peerSocketId] = aud;
+    }
+    aud.srcObject = ev.streams[0];
+    aud.play().catch(function(){});
+    // Mute PCM fallback when Native WebRTC Opus is connected so there is zero double audio
+    window.__webrtcConnected = true;
+  };
+
+  if (isInitiator) {
+    pc.createOffer().then(function(offer) {
+      return pc.setLocalDescription(offer);
+    }).then(function() {
+      socket.emit("webrtc_voice_sig", {
+        roomId: activeRoomId,
+        fromSocket: socket.id,
+        toSocket: peerSocketId,
+        sdp: pc.localDescription
+      });
+    }).catch(function(){});
+  }
+  return pc;
+}
+
+socket.on("webrtc_voice_sig", function(data) {
+  if (!data || !activeRoomId || String(data.roomId) !== String(activeRoomId)) return;
+  if (data.fromSocket === socket.id) return;
+  if (data.toSocket && data.toSocket !== socket.id) return;
+
+  if (data.hello) {
+    createVoicePeer(data.fromSocket, true);
+    return;
+  }
+
+  var pc = createVoicePeer(data.fromSocket, false);
+  if (!pc) return;
+
+  if (data.sdp) {
+    pc.setRemoteDescription(new RTCSessionDescription(data.sdp)).then(function() {
+      if (data.sdp.type === "offer") {
+        return pc.createAnswer().then(function(ans) {
+          return pc.setLocalDescription(ans);
+        }).then(function() {
+          socket.emit("webrtc_voice_sig", {
+            roomId: activeRoomId,
+            fromSocket: socket.id,
+            toSocket: data.fromSocket,
+            sdp: pc.localDescription
+          });
+        });
+      }
+    }).catch(function(){});
+  } else if (data.candidate) {
+    pc.addIceCandidate(new RTCIceCandidate(data.candidate)).catch(function(){});
+  }
+});
+
+// Announce presence for WebRTC Opus connection & refresh seats every 2.5s
+setInterval(function() {
+  if (typeof activeRoomId !== "undefined" && activeRoomId && typeof socket !== "undefined") {
+    socket.emit("webrtc_voice_sig", { roomId: activeRoomId, fromSocket: socket.id, hello: true });
+    socket.emit("get_rooms");
+  }
+}, 2500);
+
+// Skip PCM fallback if WebRTC Native Opus is active (prevents pitch distortion)
+var __origRxPlayer = ensureSeamlessRxPlayer;
+ensureSeamlessRxPlayer = function(ctx, targetRate) {
+  if (window.__webrtcConnected) return;
+  __origRxPlayer(ctx, targetRate);
+};
+
 </script>
 <div id="modal-root"></div>
 </body>

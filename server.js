@@ -266,6 +266,20 @@ io.on("connection", (socket) => {
   });
 });
 
+
+// === V50.0 INSTANT ROOM SEAT VISIBILITY & WEBRTC SIGNAL RELAY ===
+io.on("connection", (socket) => {
+  socket.on("seat_action", (data) => {
+    if (!data || !data.roomId) return;
+    io.emit("room_seat_broadcast", data);
+  });
+  socket.on("webrtc_voice_sig", (data) => {
+    if (!data || !data.roomId) return;
+    socket.to(String(data.roomId)).emit("webrtc_voice_sig", data);
+    socket.broadcast.emit("webrtc_voice_sig", data);
+  });
+});
+
 function saveDB() {
   try { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); scheduleCloudBackup(); } catch (e) {}
 }
