@@ -2985,6 +2985,95 @@ if (typeof HALLA_BACKPACK_CATALOG !== "undefined" && HALLA_BACKPACK_CATALOG["Ent
   );
 }
 
+
+// === V36.0 AFRICAN HERITAGE SEARCH, CULTURAL GIFTS & TRIBE DISCOVERY ===
+const AFRICAN_SEARCH_TAGS = [
+  { tag: "☕ Jimma Buna", desc: "Ethiopian Coffee Ceremony & Chill Chat", room: "MAME VIP Party" },
+  { tag: "🌳 Odaa Heritage", desc: "Oromo Culture, Geerarsa & Wisdom", room: "Diaspora Friends" },
+  { tag: "🦁 Abyssinian Lion", desc: "Royal Pride & Live PK Battles", room: "ABDI ROOM" },
+  { tag: "🥁 Afro-Beats & Music", desc: "Live African Music, DJ & Singing", room: "MAME VIP Party" },
+  { tag: "🌍 Pan-African Diaspora", desc: "East, West & Global African Connect", room: "Diaspora Friends" },
+  { tag: "⚽ African Football", desc: "AFCON & World Cup 2026 Live Talk", room: "ABDI ROOM" }
+];
+
+function openAfricanSearchModal(initialQuery) {
+  var q = String(initialQuery || "").trim().toLowerCase();
+  var filtered = AFRICAN_SEARCH_TAGS.filter(function(item) {
+    return !q || item.tag.toLowerCase().indexOf(q) !== -1 || item.desc.toLowerCase().indexOf(q) !== -1;
+  });
+
+  var chipsHtml = AFRICAN_SEARCH_TAGS.map(function(t) {
+    return `<button onclick="openAfricanSearchModal('${t.tag.replace(/^[^a-zA-Z]+/, '').trim()}')" style="background:#fff7ed;color:#9a3412;border:1px solid #fdba74;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;">${t.tag}</button>`;
+  }).join("");
+
+  var resHtml = filtered.map(function(r) {
+    return `<div style="background:#fff;border:1.5px solid #fed7aa;border-radius:14px;padding:11px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:13px;font-weight:900;color:#7c2d12;">${r.tag}</div>
+        <div style="font-size:11px;color:#475569;margin-top:2px;">${r.desc}</div>
+        <div style="font-size:10px;color:#ea580c;font-weight:800;margin-top:2px;">🎙️ Live Room: ${r.room}</div>
+      </div>
+      <button onclick="closeModal();if(typeof joinRoomById==='function')joinRoomById('room_101');" class="btn" style="padding:6px 12px;font-size:11px;">Join</button>
+    </div>`;
+  }).join("");
+
+  openModal("🌍 African Cultural Search & Discovery",
+    `<div style="background:linear-gradient(135deg,#78350f,#b45309,#15803d);color:#fff;border-radius:14px;padding:12px;margin-bottom:10px;">
+      <div style="font-size:10px;font-weight:800;letter-spacing:0.5px;color:#fde047;">AFRICAN PRIDE & HERITAGE</div>
+      <div style="font-size:14px;font-weight:900;">Explore Rooms, Music & Culture</div>
+      <input id="afro-search-inp" value="${initialQuery || ''}" oninput="filterAfroSearch(this.value)" placeholder="Search Jimma Buna, Odaa, Afro-Beats, Lion..." style="width:100%;margin-top:8px;padding:8px 12px;border-radius:99px;border:none;font-size:12px;color:#0f172a;" />
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${chipsHtml}</div>
+    <div id="afro-search-results" style="max-height:46vh;overflow-y:auto;">${resHtml}</div>`
+  );
+}
+
+function filterAfroSearch(val) {
+  var q = String(val || "").trim().toLowerCase();
+  var box = document.getElementById("afro-search-results");
+  if (!box) return;
+  var filtered = AFRICAN_SEARCH_TAGS.filter(function(item) {
+    return !q || item.tag.toLowerCase().indexOf(q) !== -1 || item.desc.toLowerCase().indexOf(q) !== -1;
+  });
+  box.innerHTML = filtered.length ? filtered.map(function(r) {
+    return `<div style="background:#fff;border:1.5px solid #fed7aa;border-radius:14px;padding:11px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:13px;font-weight:900;color:#7c2d12;">${r.tag}</div>
+        <div style="font-size:11px;color:#475569;margin-top:2px;">${r.desc}</div>
+        <div style="font-size:10px;color:#ea580c;font-weight:800;margin-top:2px;">🎙️ Live Room: ${r.room}</div>
+      </div>
+      <button onclick="closeModal();if(typeof joinRoomById==='function')joinRoomById('room_101');" class="btn" style="padding:6px 12px;font-size:11px;">Join</button>
+    </div>`;
+  }).join("") : '<div style="text-align:center;padding:14px;font-size:12px;color:#64748b;">No cultural rooms matched — try Jimma, Odaa, Lion, or Afro-Beats!</div>';
+}
+
+// Add more African Cultural Items to Backpack Store
+if (typeof HALLA_BACKPACK_CATALOG !== "undefined") {
+  if (HALLA_BACKPACK_CATALOG["Frame"]) {
+    HALLA_BACKPACK_CATALOG["Frame"].unshift(
+      { name: "🌳 Odaa Golden Heritage", icon: "🌳👑", price: 3500, days: 30 },
+      { name: "🌍 Pan-African Royal Crown", icon: "🌍💎", price: 4500, days: 30 }
+    );
+  }
+  if (HALLA_BACKPACK_CATALOG["Theme"]) {
+    HALLA_BACKPACK_CATALOG["Theme"].unshift(
+      { name: "🌅 Serengeti Sunset Savanna", icon: "🌅🦁", price: 5500, days: 30 },
+      { name: "☕ Jimma Highland Coffee House", icon: "☕🌿", price: 4500, days: 30 }
+    );
+  }
+}
+
+// Intercept Search input/icon clicks on Home so users immediately see African Cultural Search
+document.addEventListener("click", function(e) {
+  var el = e.target;
+  if (!el) return;
+  var ph = (el.getAttribute && el.getAttribute("placeholder")) || "";
+  if (ph.toLowerCase().indexOf("search") !== -1 || (el.textContent && el.textContent.trim() === "🔍")) {
+    e.preventDefault();
+    openAfricanSearchModal("");
+  }
+}, true);
+
 </script>
 <div id="modal-root"></div>
 </body>
