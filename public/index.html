@@ -35,7 +35,7 @@
   .gift-box-roar { text-align: center; color: #fff; animation: giftRoar 3.5s ease-in-out forwards; }
   @keyframes catWalk { 0%, 100% { transform: translateX(-12px) rotate(-4deg); } 50% { transform: translateX(12px) rotate(4deg); } }
   .mascot-walk { display: inline-block; font-size: 36px; animation: catWalk 1.2s infinite ease-in-out; }
-  .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.82); z-index: 99999 !important; display: flex; align-items: center; justify-content: center; padding: 12px; }
+  .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 99999 !important; display: flex; align-items: center; justify-content: center; padding: 12px; }
   .mbox { background: #fff; color: #0f172a; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; border-radius: 20px; padding: 16px; }
   .acc-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 10px; margin-bottom: 8px; font-size: 12px; }
   .code-pill { background: #fff; border: 1px dashed #fb923c; padding: 3px 7px; border-radius: 6px; font-family: monospace; font-weight: 800; color: #c2410c; user-select: all; }
@@ -2340,7 +2340,7 @@ function openAdminAccountingModal() {
     var ec = (d && d.economy) ? d.economy : {
       ownerCutPct: 30, agencyCutPct: 10, hostSharePct: 60,
       coinBuyEtbPer10k: 200, coinBuyUsdtPer10k: 1.5,
-      pointCashoutEtbPer10k: 110, pointCashoutUsdtPer10k: 0.82, vaultCoins: 48756
+      pointCashoutEtbPer10k: 110, pointCashoutUsdtPer10k: 0.72, vaultCoins: 48756
     };
     var logs = (d && Array.isArray(d.ledger)) ? d.ledger : [];
     var netMarginPct = Math.round(((ec.coinBuyEtbPer10k - ec.pointCashoutEtbPer10k) / Math.max(1, ec.coinBuyEtbPer10k)) * 100);
@@ -2395,7 +2395,7 @@ function saveAdminEconomy() {
     coinBuyEtbPer10k: Number(document.getElementById("ec-buy-etb").value || 200),
     coinBuyUsdtPer10k: Number(document.getElementById("ec-buy-usdt").value || 1.5),
     pointCashoutEtbPer10k: Number(document.getElementById("ec-sell-etb").value || 110),
-    pointCashoutUsdtPer10k: Number(document.getElementById("ec-sell-usdt").value || 0.82)
+    pointCashoutUsdtPer10k: Number(document.getElementById("ec-sell-usdt").value || 0.72)
   };
   fetch("/api/admin/economy", {
     method: "POST",
@@ -3276,12 +3276,12 @@ function handleProfileFilePick(input, isFamily) {
     var imgObj = new Image();
     imgObj.onload = function() {
       var canvas = document.createElement("canvas");
-      var size = 220;
+      var size = 140;
       canvas.width = size;
       canvas.height = size;
       var ctx = canvas.getContext("2d");
       ctx.drawImage(imgObj, 0, 0, size, size);
-      var dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+      var dataUrl = canvas.toDataURL("image/jpeg", 0.72);
       if (isFamily) {
         __pendingFamilyPhoto = dataUrl;
         var fPrev = document.getElementById("v42-fam-prev");
