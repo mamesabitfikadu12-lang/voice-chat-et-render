@@ -154,6 +154,27 @@ body {
   animation: pulseLive 1.4s infinite ease-in-out;
 }
 
+
+/* === V38.0 HALLA-STYLE ROOM SEATS, SPEAKING HALO & THEMES === */
+@keyframes seatSpeakPulse {
+  0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75); }
+  70% { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+}
+.seat-speaking {
+  animation: seatSpeakPulse 1.2s infinite !important;
+  border-color: #fde047 !important;
+}
+.room-theme-buna {
+  background: radial-gradient(circle at top, #451a03 0%, #1c1917 60%, #090d16 100%) !important;
+}
+.room-theme-royal {
+  background: radial-gradient(circle at top, #3b0764 0%, #1e1b4b 60%, #0f172a 100%) !important;
+}
+.room-theme-neon {
+  background: radial-gradient(circle at top, #064e3b 0%, #0f172a 65%, #020617 100%) !important;
+}
+
 </style>
 </head>
 <body>
@@ -1887,6 +1908,8 @@ function openRoomChest() {
 function openRoomSettings() {
   openModal("🎛️ Room Tools & Settings",
     `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 0;">
+      <button onclick="closeModal();openSeatLayoutModal()" class="btn-sub">🪑 Seat Layout</button>
+      <button onclick="closeModal();openRoomThemeModal()" class="btn-sub">🎨 Room Theme</button>
       <button onclick="closeModal();openRoomChest()" class="btn-sub">🎁 Lucky Chest</button>
       <button onclick="closeModal();openRoomSoundboard()" class="btn-sub">🎛️ Sound FX</button>
       <button onclick="closeModal();triggerRedEnvelopeRain(1000)" class="btn" style="background:#dc2626;">🧧 Red Envelope (1k)</button>
@@ -3108,6 +3131,74 @@ setInterval(function() {
     );
   }
 }, 500);
+
+
+// === V38.0 ROOM SEAT LAYOUT (10/15/30), SEAT LOCK/MANAGE & ROOM THEMES ===
+var __roomSeatCount = 15;
+var __lockedSeats = {};
+var __roomThemeClass = "room-theme-buna";
+
+function openSeatLayoutModal() {
+  openModal("🪑 Room Seat Layout & Controls",
+    `<div style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
+      <div style="font-size:11.5px;color:#475569;margin-bottom:4px;">Choose how many mic seats appear in your live room:</div>
+      <button onclick="setRoomSeatMode(10)" class="btn">👑 10 Seats (VIP Lounge — Large Seats)</button>
+      <button onclick="setRoomSeatMode(15)" class="btn-teal">🎙️ 15 Seats (Standard Party — Balanced)</button>
+      <button onclick="setRoomSeatMode(30)" class="btn-sub">🏟️ 30 Seats (Mega Festival Room)</button>
+    </div>`
+  );
+}
+
+function setRoomSeatMode(cnt) {
+  __roomSeatCount = cnt;
+  closeModal();
+  applyRoomSeatDisplay();
+  alert("✅ Room Seat Layout set to " + cnt + " Seats!");
+}
+
+function openRoomThemeModal() {
+  openModal("🎨 Live Room Background Theme",
+    `<div style="display:flex;flex-direction:column;gap:8px;padding:6px 0;">
+      <button onclick="setRoomTheme('room-theme-buna','☕ Jimma Buna Royal Lounge')" class="btn" style="background:#92400e;">☕ Jimma Buna Royal Lounge</button>
+      <button onclick="setRoomTheme('room-theme-royal','👑 Imperial Purple & Gold Palace')" class="btn" style="background:#6d28d9;">👑 Imperial Purple & Gold Palace</button>
+      <button onclick="setRoomTheme('room-theme-neon','🌿 Odaa Emerald Forest')" class="btn-teal">🌿 Odaa Emerald Forest</button>
+    </div>`
+  );
+}
+
+function setRoomTheme(cls, label) {
+  __roomThemeClass = cls;
+  var rfs = document.querySelector(".room-fs");
+  if (rfs) {
+    rfs.classList.remove("room-theme-buna", "room-theme-royal", "room-theme-neon");
+    rfs.classList.add(cls);
+  }
+  closeModal();
+  alert("🎨 Theme applied: " + label);
+}
+
+function applyRoomSeatDisplay() {
+  var rfs = document.querySelector(".room-fs");
+  if (!rfs) return;
+  if (__roomThemeClass && !rfs.classList.contains(__roomThemeClass)) {
+    rfs.classList.add(__roomThemeClass);
+  }
+  // Hide seats beyond __roomSeatCount cleanly so 10-seat or 15-seat mode looks spacious
+  var seatLabels = rfs.querySelectorAll("div, span");
+  seatLabels.forEach(function(el) {
+    var t = (el.textContent || "").trim();
+    var m = t.match(/^Seat\s+(\d+)$/);
+    if (m) {
+      var num = Number(m[1]);
+      var cell = el.parentElement;
+      if (cell) {
+        cell.style.display = (num <= __roomSeatCount) ? "" : "none";
+      }
+    }
+  });
+}
+
+setInterval(applyRoomSeatDisplay, 400);
 
 </script>
 <div id="modal-root"></div>
