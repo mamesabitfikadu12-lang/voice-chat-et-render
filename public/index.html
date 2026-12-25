@@ -4570,6 +4570,60 @@ setInterval(function() {
   if (!isEventsActive) card.remove();
 }, 400);
 
+
+// === V54.0 SHOW IMPORTED GOLD BANNERS, CROWN COINS & GOLD BUTTERFLIES IN BACKPACK/STORE ===
+const V54_VIP_GRAPHICS_ITEMS = [
+  { name: "Royal Gold Banner #1", type: "Gold Banner", img: "/assets/vip_graphics/gold_banners/item_1.jpg", price: 2500, days: 30 },
+  { name: "VIP Crown Coin #1", type: "Crown Coin", img: "/assets/vip_graphics/crown_coins/item_1.jpg", price: 3000, days: 30 },
+  { name: "Golden Butterfly #1", type: "Gold Butterfly", img: "/assets/vip_graphics/butterflies/item_1.jpg", price: 3500, days: 30 }
+];
+
+// Add "VIP Graphics" tab to Backpack/Store & render real <img> previews for Gold Banners, Crown Coins & Butterflies
+var __origOpenBackpack = openBackpack;
+openBackpack = function(tab) {
+  if (tab === "VIP Graphics" || (!tab && __bpTab === "VIP Graphics")) {
+    __bpTab = "VIP Graphics";
+    var tabs = ["VIP Graphics", "Frame", "Entry", "Special ID", "Theme", "Room Card", "Room Frame"];
+    var tabBar = tabs.map(function(t) {
+      var active = (__bpTab === t);
+      return `<button onclick="openBackpack('${t}')" style="background:${active?'#f97316':'#fff7ed'};color:${active?'#fff':'#9a3412'};border:1px solid ${active?'#f97316':'#fed7aa'};border-radius:99px;padding:5px 11px;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer;">${t}</button>`;
+    }).join("");
+
+    var cards = V54_VIP_GRAPHICS_ITEMS.map(function(it) {
+      var owned = __bpOwned[it.name];
+      var btnHtml = owned
+        ? `<button onclick="toggleBpEquip('${it.name}')" style="width:100%;background:${owned.equipped?'#10b981':'#f97316'};color:#fff;border:none;border-radius:8px;padding:6px;font-size:11px;font-weight:800;cursor:pointer;">${owned.equipped?'✓ Equipped':'Equip'}</button>`
+        : `<button onclick="buyBpItem('${it.name}',${it.price},${it.days})" style="width:100%;background:linear-gradient(90deg,#f97316,#f59e0b);color:#fff;border:none;border-radius:8px;padding:6px;font-size:11px;font-weight:800;cursor:pointer;">🪙 ${it.price.toLocaleString()} (${it.days}d)</button>`;
+
+      return `<div style="background:#fff;border:1.5px solid ${owned?'#fb923c':'#e2e8f0'};border-radius:14px;padding:10px 8px;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,0.05);">
+        <div style="width:74px;height:74px;margin:0 auto 6px;border-radius:14px;background:#fff7ed;border:1.5px solid #fdba74;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+          <img src="${it.img}" style="width:100%;height:100%;object-fit:contain;" />
+        </div>
+        <div style="font-size:11px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.name}</div>
+        <div style="font-size:9.5px;font-weight:800;color:#ea580c;margin:2px 0 6px;">${it.type}</div>
+        ${btnHtml}
+      </div>`;
+    }).join("");
+
+    openModal("🎒 Store & VIP Assets (Gold Banners, Coins & Butterflies)",
+      `<div style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;padding:10px 12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:10px;opacity:0.9;font-weight:700;">MY COINS WALLET</div>
+          <div style="font-size:14px;font-weight:900;">🪙 ${(user.coins||0).toLocaleString()}</div>
+        </div>
+        <span style="background:rgba(255,255,255,0.22);padding:4px 10px;border-radius:99px;font-size:10px;font-weight:900;">${V54_VIP_GRAPHICS_ITEMS.length} VIP Assets</span>
+      </div>
+      <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;">${tabBar}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:52vh;overflow-y:auto;padding-bottom:4px;">${cards}</div>`
+    );
+    return;
+  }
+  __origOpenBackpack(tab);
+};
+
+// Also wire Store icon on Me page directly to openBackpack('VIP Graphics') so all imported assets appear immediately!
+function openStoreModal() { openBackpack('VIP Graphics'); }
+
 </script>
 <div id="modal-root"></div>
 </body>
