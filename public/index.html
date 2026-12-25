@@ -2419,6 +2419,183 @@ setTimeout(function() {
   }
 }, 800);
 
+
+// === V31.0 HALLA-STYLE BACKPACK (6 TABS + COINS PURCHASE) & BADGE WALL (8 SLOTS + 20 MEDALS) ===
+var __bpTab = "Frame";
+var __bpOwned = {
+  "Dragon-Kirin Gold Car": { days: 30, equipped: true },
+  "VIP2 Royal Frame": { days: 15, equipped: true }
+};
+
+const HALLA_BACKPACK_CATALOG = {
+  "Frame": [
+    { name: "Charm Monthly IV", icon: "🪽👑", price: 3000, days: 30 },
+    { name: "2th Anniversary", icon: "🎀🏆", price: 5000, days: 30 },
+    { name: "Charm Weekly IV", icon: "🌸💫", price: 1500, days: 7 },
+    { name: "Charm Daily II", icon: "🔥💎", price: 2000, days: 7 },
+    { name: "VIP2 Royal Frame", icon: "👑✨", price: 4000, days: 30 },
+    { name: "Angel Wing Halo", icon: "👼💜", price: 3500, days: 30 }
+  ],
+  "Entry": [
+    { name: "Captain Meow", icon: "🐱🏴‍☠️", price: 4500, days: 30 },
+    { name: "VIP Car", icon: "🏎️💨", price: 8000, days: 30 },
+    { name: "Myth Steed", icon: "🦄✨", price: 12000, days: 30 },
+    { name: "Dragon-Kirin Gold Car", icon: "🐉🏎️", price: 15000, days: 30 }
+  ],
+  "Special ID": [
+    { name: "ID: 888888", icon: "🆔🔥", price: 25000, days: 30 },
+    { name: "ID: 100100", icon: "🆔👑", price: 20000, days: 30 },
+    { name: "ID: 777777", icon: "🆔💎", price: 30000, days: 30 }
+  ],
+  "Theme": [
+    { name: "Royal Gold Palace", icon: "🏰✨", price: 6000, days: 30 },
+    { name: "Neon Cyber Party", icon: "🌃🎶", price: 5000, days: 30 }
+  ],
+  "Room Card": [
+    { name: "Super PK Arena Card", icon: "⚔️🃏", price: 2500, days: 7 },
+    { name: "Hot Top-1 Boost Card", icon: "🚀🔥", price: 4000, days: 7 }
+  ],
+  "Room Frame": [
+    { name: "Golden Dragon Seat", icon: "🐲🪑", price: 4500, days: 30 },
+    { name: "Diamond Starlight Ring", icon: "💠🎤", price: 3500, days: 30 }
+  ]
+};
+
+function openBackpack(tab) {
+  if (tab) __bpTab = tab;
+  var tabs = ["Frame", "Entry", "Special ID", "Theme", "Room Card", "Room Frame"];
+  var tabBar = tabs.map(function(t) {
+    var active = (__bpTab === t);
+    return `<button onclick="openBackpack('${t}')" style="background:${active?'#f97316':'#fff7ed'};color:${active?'#fff':'#9a3412'};border:1px solid ${active?'#f97316':'#fed7aa'};border-radius:99px;padding:5px 11px;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer;">${t}</button>`;
+  }).join("");
+
+  var list = HALLA_BACKPACK_CATALOG[__bpTab] || [];
+  var cards = list.map(function(it) {
+    var owned = __bpOwned[it.name];
+    var btnHtml = owned
+      ? `<button onclick="toggleBpEquip('${it.name}')" style="width:100%;background:${owned.equipped?'#10b981':'#f97316'};color:#fff;border:none;border-radius:8px;padding:6px;font-size:11px;font-weight:800;cursor:pointer;">${owned.equipped?'✓ Equipped':'Equip'}</button>`
+      : `<button onclick="buyBpItem('${it.name}',${it.price},${it.days})" style="width:100%;background:linear-gradient(90deg,#f97316,#f59e0b);color:#fff;border:none;border-radius:8px;padding:6px;font-size:11px;font-weight:800;cursor:pointer;">🪙 ${it.price.toLocaleString()} (${it.days}d)</button>`;
+
+    return `<div style="background:#fff;border:1.5px solid ${owned?'#fb923c':'#e2e8f0'};border-radius:14px;padding:10px 8px;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,0.05);">
+      <div style="width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:radial-gradient(circle,#fff7ed,#ffedd5);border:2px solid #fdba74;display:flex;align-items:center;justify-content:center;font-size:28px;">${it.icon}</div>
+      <div style="font-size:11.5px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.name}</div>
+      <div style="font-size:10px;font-weight:800;color:${owned?'#10b981':'#ea580c'};margin:2px 0 6px;">${owned ? ('Active • ' + owned.days + 'd left') : 'Available to Buy'}</div>
+      ${btnHtml}
+    </div>`;
+  }).join("");
+
+  openModal("🎒 Backpack • Store & Inventory",
+    `<div style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;padding:10px 12px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:10px;opacity:0.9;font-weight:700;">MY COINS WALLET</div>
+        <div style="font-size:14px;font-weight:900;">🪙 ${(user.coins||0).toLocaleString()}</div>
+      </div>
+      <button onclick="openBackpack('Frame')" style="background:#fff;color:#ea580c;border:none;border-radius:99px;padding:5px 12px;font-size:11px;font-weight:900;cursor:pointer;">🏪 Store</button>
+    </div>
+    <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;">${tabBar}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:52vh;overflow-y:auto;padding-bottom:4px;">${cards}</div>`
+  );
+}
+
+function buyBpItem(name, price, days) {
+  if ((user.coins || 0) < price) { alert("Insufficient Coins! Tap Recharge first."); return; }
+  user.coins -= price;
+  __bpOwned[name] = { days: days, equipped: true };
+  fetch("/api/coins/spend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, amount: price }) }).catch(function(){});
+  render();
+  openBackpack(__bpTab);
+  alert("✅ Purchased & Equipped: " + name + " (" + days + " Days)!");
+}
+
+function toggleBpEquip(name) {
+  if (__bpOwned[name]) {
+    __bpOwned[name].equipped = !__bpOwned[name].equipped;
+    openBackpack(__bpTab);
+  }
+}
+
+// === HALLA-STYLE BADGE WALL (8-SLOT SHOWCASE + 20 ACHIEVEMENT MEDALS) ===
+var __unlockedBadges = ["Platform Founder", "Star Host", "Gold Agent", "PK Conqueror", "G-VIP", "Big User"];
+
+const HALLA_ACHIEVEMENT_BADGES = [
+  { name: "Platform Founder", icon: "👑", cost: 0 },
+  { name: "Star Host", icon: "🎙️", cost: 0 },
+  { name: "Bronze Agent", icon: "🥉", cost: 1000 },
+  { name: "Silver Agent", icon: "🥈", cost: 2500 },
+  { name: "Gold Agent", icon: "🥇", cost: 0 },
+  { name: "1st Anniv.", icon: "🎂", cost: 3000 },
+  { name: "Anniv. Gallery", icon: "🏛️", cost: 3500 },
+  { name: "Anniv. Agency", icon: "🏢", cost: 4000 },
+  { name: "Big User", icon: "💎", cost: 0 },
+  { name: "PK Conqueror", icon: "⚔️", cost: 0 },
+  { name: "CP Love", icon: "💞", cost: 2000 },
+  { name: "Rising Star", icon: "🌟", cost: 1500 },
+  { name: "Active Host", icon: "🔥", cost: 1500 },
+  { name: "G-VIP", icon: "🎰", cost: 0 },
+  { name: "Royal Gallop", icon: "🐎", cost: 5000 },
+  { name: "WorldCup 2026", icon: "⚽", cost: 5000 },
+  { name: "Silver Alliance", icon: "🛡️", cost: 4000 },
+  { name: "Gold Alliance", icon: "⚜️", cost: 8000 },
+  { name: "Dia Alliance", icon: "💠", cost: 12000 },
+  { name: "Top 1 League", icon: "🏆", cost: 15000 }
+];
+
+function openBadgeModal() {
+  var slots = [];
+  for (var i = 0; i < 8; i++) {
+    var bName = __unlockedBadges[i];
+    var bObj = HALLA_ACHIEVEMENT_BADGES.find(function(x) { return x.name === bName; });
+    slots.push(bObj
+      ? `<div style="aspect-ratio:1;background:linear-gradient(135deg,#7c2d12,#ea580c);border:1.5px solid #fbbf24;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;">
+          <div style="font-size:20px;">${bObj.icon}</div>
+          <div style="font-size:8px;font-weight:800;color:#fef08a;text-align:center;line-height:1.1;">${bObj.name}</div>
+        </div>`
+      : `<div style="aspect-ratio:1;background:rgba(255,255,255,0.06);border:1px dashed rgba(251,191,36,0.35);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#9a3412;font-size:14px;">+</div>`
+    );
+  }
+
+  var medalGrid = HALLA_ACHIEVEMENT_BADGES.map(function(m) {
+    var owned = __unlockedBadges.indexOf(m.name) !== -1;
+    return `<div onclick="unlockOrBuyBadge('${m.name}',${m.cost})" style="background:${owned?'linear-gradient(135deg,#431407,#7c2d12)':'#1c1917'};border:1.5px solid ${owned?'#f59e0b':'#44403c'};border-radius:12px;padding:10px 4px;text-align:center;cursor:pointer;">
+      <div style="width:46px;height:46px;margin:0 auto 5px;border-radius:50%;background:${owned?'radial-gradient(circle,#fef08a,#f59e0b)':'#292524'};display:flex;align-items:center;justify-content:center;font-size:22px;filter:${owned?'none':'grayscale(100%) opacity(0.65)'};">${m.icon}</div>
+      <div style="font-size:10px;font-weight:900;color:${owned?'#fde047':'#d6d3d1'};">${m.name}</div>
+      <div style="font-size:9px;margin-top:3px;font-weight:800;color:${owned?'#4ade80':'#fb923c'};">${owned ? '✓ Collected' : ('🪙 ' + m.cost.toLocaleString())}</div>
+    </div>`;
+  }).join("");
+
+  openModal("🏅 Badge Wall",
+    `<div style="background:linear-gradient(180deg,#1e1b4b 0%,#431407 100%);color:#fff;border-radius:16px;padding:12px;max-height:74vh;overflow-y:auto;">
+      <div style="text-align:center;margin-bottom:10px;">
+        <div style="width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ea580c);border:2px solid #fde047;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 6px;">🛡️</div>
+        <div style="font-size:14px;font-weight:900;">${user ? user.name : 'MohammedsabitF'}</div>
+        <div style="font-size:11px;color:#fcd34d;margin-top:2px;">Total Badge Collected <b>${__unlockedBadges.length}</b> / ${HALLA_ACHIEVEMENT_BADGES.length}</div>
+      </div>
+
+      <div style="background:rgba(0,0,0,0.35);border:1px solid rgba(251,191,36,0.35);border-radius:14px;padding:10px;margin-bottom:12px;">
+        <div style="text-align:center;font-size:11px;font-weight:900;color:#fbbf24;letter-spacing:1px;margin-bottom:8px;">MY BADGES (8 SHOWCASE SLOTS)</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">${slots.join("")}</div>
+      </div>
+
+      <div style="text-align:center;font-size:11px;font-weight:900;color:#fbbf24;letter-spacing:1px;margin-bottom:8px;">🌾 ACHIEVEMENT BADGES (TAP TO UNLOCK) 🌾</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">${medalGrid}</div>
+    </div>`
+  );
+}
+
+function unlockOrBuyBadge(name, cost) {
+  if (__unlockedBadges.indexOf(name) !== -1) {
+    alert("🏅 Badge '" + name + "' is already displayed on your Badge Wall!");
+    return;
+  }
+  if ((user.coins || 0) < cost) { alert("Insufficient Coins to unlock this badge!"); return; }
+  user.coins -= cost;
+  __unlockedBadges.push(name);
+  fetch("/api/coins/spend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, amount: cost }) }).catch(function(){});
+  render();
+  openBadgeModal();
+  alert("🎉 Unlocked Badge: " + name + "!");
+}
+
 </script>
 <div id="modal-root"></div>
 </body>
