@@ -1825,6 +1825,7 @@ function openRoomSettings() {
   openModal("🎛️ Room Tools & Settings",
     `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 0;">
       <button onclick="closeModal();openRoomChest()" class="btn-sub">🎁 Lucky Chest</button>
+      <button onclick="closeModal();triggerRedEnvelopeRain(1000)" class="btn" style="background:#dc2626;">🧧 Red Envelope (1k)</button>
       <button onclick="closeModal();openGameCenter()" class="btn-sub">🎮 Mini Games (16)</button>
       <button onclick="closeModal();openGiftPicker()" class="btn-sub">💝 Send Gift</button>
       <button onclick="closeModal();startRoomPk()" class="btn-sub">⚔️ Start PK Battle</button>
@@ -2333,6 +2334,94 @@ function openPointsDetailsModal() {
     </div>`
   );
 }
+
+
+// === V30.0 GROWTH ENGINE: GLOBAL LEADERBOARD, RED ENVELOPE RAIN & PUBLIC PROFILE CARD ===
+function openGlobalLeaderboard() {
+  var sampleTop = [
+    { rank: 1, name: user ? user.name : "mamesabitfikadu12", uid: user ? user.uid : "1005167", score: (user ? user.coins : 594000000), badge: "👑 #1 KING" },
+    { rank: 2, name: "Muhi@Mk", uid: "4910283", score: 12450000, badge: "🥈 #2 DUKE" },
+    { rank: 3, name: "Selam Star", uid: "7382910", score: 8920000, badge: "🥉 #3 BARON" },
+    { rank: 4, name: "Bereket VIP", uid: "6192834", score: 4510000, badge: "💎 ELITE" },
+    { rank: 5, name: "Hana Voice", uid: "9283741", score: 2840000, badge: "🔥 STAR" }
+  ];
+
+  var listHtml = sampleTop.map(function(u) {
+    var medal = u.rank === 1 ? "🥇" : (u.rank === 2 ? "🥈" : (u.rank === 3 ? "🥉" : "#" + u.rank));
+    return `<div onclick="openPublicUserCard('${u.uid}','${u.name}')" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;cursor:pointer;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="font-size:20px;font-weight:900;width:28px;text-align:center;">${medal}</div>
+        <div>
+          <div style="font-size:12.5px;font-weight:900;color:#0f172a;">${u.name}</div>
+          <div style="font-size:10px;color:#64748b;">ID: ${u.uid} • <span style="color:#d97706;font-weight:800;">${u.badge}</span></div>
+        </div>
+      </div>
+      <div style="text-align:right;font-size:11.5px;font-weight:900;color:#ea580c;">🪙 ${Number(u.score).toLocaleString()}</div>
+    </div>`;
+  }).join("");
+
+  openModal("🏆 Global Wealth & Star Leaderboard",
+    `<div style="background:linear-gradient(135deg,#78350f,#f59e0b);color:#fff;border-radius:14px;padding:12px;margin-bottom:10px;text-align:center;">
+      <div style="font-size:11px;font-weight:800;opacity:0.9;">SEASON CHAMPIONSHIP</div>
+      <div style="font-size:15px;font-weight:900;">Top Gifters & Voice Stars</div>
+    </div>
+    <div style="max-height:56vh;overflow-y:auto;">${listHtml}</div>`
+  );
+}
+
+function openPublicUserCard(targetUid, targetName) {
+  openModal("🪪 User Profile Card",
+    `<div style="text-align:center;padding:10px 4px;">
+      <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#f97316,#ec4899);color:#fff;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;border:3px solid #fde047;">
+        ${String(targetName || "U").charAt(0).toUpperCase()}
+      </div>
+      <div style="font-size:16px;font-weight:900;color:#0f172a;">${targetName || "Voice User"}</div>
+      <div style="font-size:11px;color:#64748b;margin:4px 0 10px;">ID: ${targetUid} &nbsp;|&nbsp; <span style="color:#7c3aed;font-weight:800;">💎 VIP Member</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;">
+        <button onclick="alert('✅ Followed ${targetName}!');closeModal();" class="btn">➕ Follow</button>
+        <button onclick="closeModal();if(typeof openGiftPicker==='function')openGiftPicker();" class="btn-teal">🎁 Gift</button>
+        <button onclick="alert('💬 Opened chat with ${targetName}');closeModal();" class="btn-sub">✉️ Chat</button>
+      </div>
+    </div>`
+  );
+}
+
+function triggerRedEnvelopeRain(amount) {
+  if ((user.coins || 0) < amount) { alert("Insufficient Coins!"); return; }
+  user.coins -= amount;
+  fetch("/api/coins/spend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, amount: amount }) }).catch(function(){});
+  var reward = Math.floor(amount * 0.4 + Math.random() * (amount * 0.5));
+  if (activeRoomId) {
+    socket.emit("room_chat", {
+      roomId: activeRoomId, uid: user.uid, name: user.name,
+      text: "🧧 RED ENVELOPE RAIN (" + amount.toLocaleString() + " Coins)! Everyone grab your lucky share!"
+    });
+  }
+  closeModal();
+  setTimeout(function() {
+    user.coins += reward;
+    render();
+    alert("🧧 You grabbed +" + reward.toLocaleString() + " Coins from the Red Envelope Rain!");
+  }, 600);
+}
+
+// Add Leaderboard floating trophy button on Home & Red Envelope inside Room Tools
+var __v30Render = render;
+render = function() {
+  __v30Render();
+  if (!activeRoomId && !document.getElementById("v30-trophy-fab")) {
+    var fab = document.createElement("div");
+    fab.id = "v30-trophy-fab";
+    fab.innerHTML = "🏆";
+    fab.title = "Global Leaderboard";
+    fab.onclick = openGlobalLeaderboard;
+    fab.style.cssText = "position:fixed;right:14px;bottom:125px;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(234,88,12,0.45);z-index:900;cursor:pointer;border:2px solid #fde047;";
+    document.body.appendChild(fab);
+  } else if (activeRoomId) {
+    var oldFab = document.getElementById("v30-trophy-fab");
+    if (oldFab) oldFab.remove();
+  }
+};
 
 </script>
 <div id="modal-root"></div>
