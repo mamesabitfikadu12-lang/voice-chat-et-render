@@ -175,6 +175,43 @@ body {
   background: radial-gradient(circle at top, #064e3b 0%, #0f172a 65%, #020617 100%) !important;
 }
 
+
+/* === V44.0 HALLA-STYLE LUXURY AVATAR FRAMES & GLOWING RINGS === */
+@keyframes frameSpinGlow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.av-frame-wrap {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.av-frame-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+}
+.av-frame-badge {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 4;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+}
+.frm-free-gold .av-frame-ring { border: 3px solid #f59e0b; box-shadow: 0 0 10px #fbbf24; }
+.frm-free-odaa .av-frame-ring { border: 3px dashed #16a34a; box-shadow: 0 0 10px #22c55e; }
+.frm-lion-laurel .av-frame-ring { border: 3.5px solid #facc15; box-shadow: 0 0 16px #f59e0b, inset 0 0 8px #fde047; }
+.frm-royal-crown .av-frame-ring { border: 3.5px solid #a855f7; box-shadow: 0 0 16px #c084fc; }
+.frm-diamond-wing .av-frame-ring { border: 3.5px solid #38bdf8; box-shadow: 0 0 18px #0ea5e9; }
+.frm-phoenix-fire .av-frame-ring { border: 3.5px solid #ef4444; box-shadow: 0 0 16px #f97316; }
+
 </style>
 </head>
 <body>
@@ -3342,6 +3379,7 @@ function openEditProfileModal() {
       <div style="font-size:12px;font-weight:900;color:#0f172a;margin-bottom:6px;">✨ Free Luxury Avatars & Phone Photo (100% Free — Tap to Use)</div>
       <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:14px;">${avThumbs}</div>
 
+      <button onclick="closeModal();openAvatarFramesModal()" class="btn-teal" style="width:100%;margin-bottom:8px;border-radius:99px;">👑 Choose Avatar Frame (Free & VIP)</button>
       <button onclick="saveProfileAndFamilyV42()" class="btn" style="width:100%;padding:12px;font-size:14px;border-radius:99px;">Save Profile & Family</button>
     </div>`
   );
@@ -3395,6 +3433,131 @@ var __v43Interval = setInterval(function() {
     }
   });
 }, 500);
+
+
+// === V44.0 HALLA-STYLE AVATAR FRAMES (FREE + PURCHASED) & PROFILE COVER ===
+const HALLA_AVATAR_FRAMES = [
+  { id: "frm-free-gold", name: "Starter Gold Ring", emblem: "🌟", price: 0, cls: "frm-free-gold", tag: "FREE" },
+  { id: "frm-free-odaa", name: "Odaa & Ethiopia Wreath", emblem: "🌳🇪🇹", price: 0, cls: "frm-free-odaa", tag: "FREE" },
+  { id: "frm-lion-laurel", name: "Lion Laurel Crown", emblem: "🦁👑", price: 3000, cls: "frm-lion-laurel", tag: "VIP" },
+  { id: "frm-royal-crown", name: "Royal Imperial Frame", emblem: "👑💎", price: 5000, cls: "frm-royal-crown", tag: "ROYAL" },
+  { id: "frm-diamond-wing", name: "Diamond Angel Halo", emblem: "🪽💠", price: 8000, cls: "frm-diamond-wing", tag: "MYTHIC" },
+  { id: "frm-phoenix-fire", name: "Phoenix Flame Ring", emblem: "🔥🦅", price: 4000, cls: "frm-phoenix-fire", tag: "HOT" }
+];
+
+var __ownedFrames = JSON.parse(localStorage.getItem("vc_owned_frames") || '["frm-free-gold","frm-free-odaa"]');
+var __activeFrame = localStorage.getItem("vc_active_frame") || "frm-lion-laurel";
+
+function openAvatarFramesModal() {
+  var cards = HALLA_AVATAR_FRAMES.map(function(f) {
+    var owned = (f.price === 0 || __ownedFrames.indexOf(f.id) !== -1);
+    var equipped = (__activeFrame === f.id);
+    var btn = equipped
+      ? `<button style="width:100%;background:#10b981;color:#fff;border:none;border-radius:8px;padding:6px;font-size:11px;font-weight:900;">✓ Equipped</button>`
+      : (owned
+        ? `<button onclick="equipAvatarFrame('${f.id}')" style="width:100%;background:#f97316;color:#fff;border:none;border-radius:8px;padding:6px;font-size:11px;font-weight:900;cursor:pointer;">Equip Frame</button>`
+        : `<button onclick="buyAndEquipFrame('${f.id}',${f.price},'${f.name}')" style="width:100%;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#fff;border:none;border-radius:8px;padding:6px;font-size:11px;font-weight:900;cursor:pointer;">🪙 ${f.price.toLocaleString()}</button>`);
+
+    return `<div style="background:#fff;border:1.5px solid ${equipped?'#f59e0b':'#e2e8f0'};border-radius:14px;padding:10px 8px;text-align:center;">
+      <div class="av-frame-wrap ${f.cls}" style="width:54px;height:54px;margin:4px auto 10px;">
+        <div style="width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#f97316,#facc15);display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;font-weight:900;">M</div>
+        <div class="av-frame-ring"></div>
+        <div class="av-frame-badge">${f.emblem}</div>
+      </div>
+      <div style="font-size:11px;font-weight:900;color:#0f172a;">${f.name}</div>
+      <div style="font-size:9.5px;font-weight:800;color:${f.price===0?'#16a34a':'#d97706'};margin:2px 0 6px;">${f.price===0?'Free Forever':f.tag}</div>
+      ${btn}
+    </div>`;
+  }).join("");
+
+  openModal("👑 Profile Avatar Frames (Free & VIP)",
+    `<div style="background:linear-gradient(135deg,#78350f,#ea580c,#f59e0b);color:#fff;padding:10px 12px;border-radius:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:10px;opacity:0.9;">ACTIVE PROFILE FRAME</div>
+        <div style="font-size:13px;font-weight:900;">✨ Wear Free or VIP Frames on Profile</div>
+      </div>
+      <span style="font-size:12px;font-weight:900;">🪙 ${(user.coins||0).toLocaleString()}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:56vh;overflow-y:auto;">${cards}</div>`
+  );
+}
+
+function equipAvatarFrame(id) {
+  __activeFrame = id;
+  localStorage.setItem("vc_active_frame", id);
+  applyActiveAvatarFrame();
+  openAvatarFramesModal();
+}
+
+function buyAndEquipFrame(id, price, name) {
+  if ((user.coins || 0) < price) { alert("Insufficient Coins!"); return; }
+  user.coins -= price;
+  if (__ownedFrames.indexOf(id) === -1) __ownedFrames.push(id);
+  localStorage.setItem("vc_owned_frames", JSON.stringify(__ownedFrames));
+  __activeFrame = id;
+  localStorage.setItem("vc_active_frame", id);
+  fetch("/api/coins/spend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: user.uid, amount: price }) }).catch(function(){});
+  render();
+  applyActiveAvatarFrame();
+  openAvatarFramesModal();
+  alert("👑 Equipped " + name + " on your Profile!");
+}
+
+function applyActiveAvatarFrame() {
+  var fObj = HALLA_AVATAR_FRAMES.find(function(x) { return x.id === __activeFrame; }) || HALLA_AVATAR_FRAMES[0];
+  document.querySelectorAll("div").forEach(function(el) {
+    var st = (el.getAttribute && el.getAttribute("style")) || "";
+    if (st.indexOf("border-radius:50%") !== -1 && el.getBoundingClientRect().top < 220 && el.getBoundingClientRect().width >= 50 && el.getBoundingClientRect().width <= 85) {
+      el.classList.add("av-frame-wrap");
+      HALLA_AVATAR_FRAMES.forEach(function(x) { el.classList.remove(x.cls); });
+      el.classList.add(fObj.cls);
+      if (!el.querySelector(".av-frame-ring")) {
+        el.insertAdjacentHTML("beforeend", '<div class="av-frame-ring"></div><div class="av-frame-badge">' + fObj.emblem + '</div>');
+      } else {
+        el.querySelector(".av-frame-badge").textContent = fObj.emblem;
+      }
+    }
+  });
+}
+
+// Upgrade Public User Card to Hala-Style Cover + Avatar Frame + Host/Wealth Level Cards
+function openPublicUserCard(targetUid, targetName) {
+  var fObj = HALLA_AVATAR_FRAMES.find(function(x) { return x.id === __activeFrame; }) || HALLA_AVATAR_FRAMES[2];
+  openModal("🪪 Profile Showcase",
+    `<div style="border-radius:16px;overflow:hidden;background:#fff;">
+      <div style="height:110px;background:linear-gradient(135deg,#9a3412 0%,#ea580c 50%,#f59e0b 100%);position:relative;display:flex;align-items:center;justify-content:center;color:#fde047;font-weight:900;font-size:15px;letter-spacing:1px;">
+        🛡️ MAME FAMILY • COIN SELLER & VIP
+      </div>
+      <div style="padding:0 14px 14px;margin-top:-34px;position:relative;">
+        <div class="av-frame-wrap ${fObj.cls}" style="width:68px;height:68px;background:#fff;border-radius:50%;">
+          <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#f97316,#facc15);color:#fff;font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center;">
+            ${String(targetName || "U").charAt(0).toUpperCase()}
+          </div>
+          <div class="av-frame-ring"></div>
+          <div class="av-frame-badge">${fObj.emblem}</div>
+        </div>
+        <div style="font-size:17px;font-weight:900;color:#0f172a;margin-top:8px;">${targetName || "Voice Star"} <span style="font-size:11px;color:#10b981;">● Online</span></div>
+        <div style="font-size:11px;color:#64748b;margin:3px 0 10px;">ID: ${targetUid} &nbsp;🇪🇹&nbsp; <span style="background:#0284c7;color:#fff;padding:1px 7px;border-radius:99px;font-size:9.5px;font-weight:800;">AGENCY</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;font-weight:800;color:#475569;">🎙️ Host Level</span>
+            <b style="font-size:14px;color:#6366f1;">8</b>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;font-weight:800;color:#475569;">💎 Wealth Level</span>
+            <b style="font-size:14px;color:#0ea5e9;">50</b>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button onclick="alert('✅ Followed ${targetName}!');closeModal();" class="btn-teal" style="padding:10px;">+ Follow</button>
+          <button onclick="closeModal();if(typeof openGiftPicker==='function')openGiftPicker();" class="btn" style="padding:10px;">🎁 Send Gift</button>
+        </div>
+      </div>
+    </div>`
+  );
+}
+
+setInterval(applyActiveAvatarFrame, 700);
 
 </script>
 <div id="modal-root"></div>
