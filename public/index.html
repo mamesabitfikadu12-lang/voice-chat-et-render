@@ -4466,7 +4466,7 @@ openPublicUserCard = function(targetUid, targetName) {
 
 
 // === V52.0 TASK CENTRE MILESTONES (GOLD BANNERS/CROWN COINS/BUTTERFLIES) & EVENTS DAILY WHEEL BONUS ===
-const V52_DAILY_WHEEL_URL = "/games/daily-wheel-bonus/readme/index.html";
+const V52_DAILY_WHEEL_URL = "";
 
 function openTaskModal() {
   openModal("📋 Task Centre & VIP Milestones",
@@ -4537,12 +4537,13 @@ function launchEventsDailyWheelBonus() {
 setInterval(function() {
   if (typeof activeRoomId !== "undefined" && activeRoomId) return;
   if (document.getElementById("v52-events-bonus-card")) return;
-  var headings = Array.from(document.querySelectorAll("div, b, span, h3")).filter(function(el) {
+  var evTab = Array.from(document.querySelectorAll("div, button, span")).find(function(el) {
     return el.children.length === 0 && el.textContent && el.textContent.trim() === "Events";
   });
-  if (headings.length) {
-    var evHead = headings[0];
-    evHead.insertAdjacentHTML("afterend",
+  var tabRow = evTab ? evTab.parentElement : null;
+  var isEventsActive = evTab && (evTab.className.indexOf("active") !== -1 || (evTab.getAttribute("style")||"").indexOf("#f97316") !== -1 || (evTab.getAttribute("style")||"").indexOf("font-weight:900") !== -1);
+  if (tabRow && isEventsActive) {
+    tabRow.insertAdjacentHTML("afterend",
       `<div id="v52-events-bonus-card" onclick="launchEventsDailyWheelBonus()" style="background:linear-gradient(135deg,#78350f 0%,#ea580c 55%,#f59e0b 100%);color:#fff;border-radius:16px;padding:12px 14px;margin:8px 0 12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border:1.5px solid #fde047;box-shadow:0 6px 16px rgba(234,88,12,0.25);">
         <div style="display:flex;align-items:center;gap:10px;">
           <div style="font-size:32px;">🎡</div>
@@ -4557,6 +4558,17 @@ setInterval(function() {
     );
   }
 }, 600);
+
+
+setInterval(function() {
+  var card = document.getElementById("v52-events-bonus-card");
+  if (!card) return;
+  var evTab = Array.from(document.querySelectorAll("div, button, span")).find(function(el) {
+    return el.children.length === 0 && el.textContent && el.textContent.trim() === "Events";
+  });
+  var isEventsActive = evTab && (evTab.className.indexOf("active") !== -1 || (evTab.getAttribute("style")||"").indexOf("#f97316") !== -1 || (evTab.getAttribute("style")||"").indexOf("font-weight:900") !== -1);
+  if (!isEventsActive) card.remove();
+}, 400);
 
 </script>
 <div id="modal-root"></div>
