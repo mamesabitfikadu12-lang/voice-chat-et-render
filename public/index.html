@@ -8448,43 +8448,6 @@ function getV171DefaultHost() {
   return { uid: (user && user.uid) ? String(user.uid) : "1005167", name: (user && user.name) ? user.name : "Admin" };
 }
 
-// 1. Tap ONLY an OCCUPIED seat avatar in Room -> Open Real User Profile Sheet
-document.addEventListener("click", function(e) {
-  var rfs = document.querySelector(".room-fs");
-  if (!rfs || !rfs.contains(e.target)) return;
-  if (e.target.closest("#v171-seat-sheet, #modal-root, #v131-halla-float-widgets")) return;
-
-  var el = e.target;
-  while (el && el !== rfs) {
-    var r = el.getBoundingClientRect();
-    var st = (el.getAttribute && el.getAttribute("style")) || "";
-    if ((st.indexOf("border-radius:50%") !== -1 || el.classList.contains("v59-seat-av")) && r.width >= 34 && r.width <= 72) {
-      var wrap = el.parentElement;
-      var txt = (wrap && wrap.textContent) || "";
-      var hasImg = !!(wrap && wrap.querySelector("img"));
-      var isEmptySeat = !hasImg && /^Seat\s*\d+/i.test(txt.replace(/\d+\s*$/, "").trim());
-      if (isEmptySeat) return; // Empty seats remain normal seats so user can sit on them!
-
-      var cleanLabel = txt.replace(/PHOENIX/g, "").replace(/🔥\s*\d+/g, "").replace(/Seat\s*\d+/gi, "").trim();
-      var targetUid = "1005167";
-      var targetName = cleanLabel || "Admin";
-      if (cleanLabel.toLowerCase() === "sabit" || txt.indexOf("2772182") !== -1) {
-        targetUid = "2772182"; targetName = "sabit";
-      } else if (cleanLabel.toLowerCase() === "nazo" || txt.indexOf("2545382") !== -1) {
-        targetUid = "2545382"; targetName = "Nazo";
-      } else if (user && cleanLabel === user.name) {
-        targetUid = String(user.uid); targetName = user.name;
-      }
-
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      openV171SeatProfileSheet(targetUid, targetName);
-      return;
-    }
-    el = el.parentElement;
-  }
-}, true);
-
 async function openV171SeatProfileSheet(targetUid, targetName) {
   var old = document.getElementById("v171-seat-sheet");
   if (old) old.remove();
@@ -8854,16 +8817,17 @@ setInterval(function() {
 }, 350);
 
 
-// === V178.0 ROYAL STICKERS & FRAMES IN STORE AND BACKPACK ===
-var __v178OwnedStickers = JSON.parse(localStorage.getItem("v178_owned_stickers") || "[]");
 
-function buyV178StoreSticker(url, price) {
+// === V184.0 CLEAN SEAT-ONLY PROFILE TRIGGER + UNBLOCKED ROOM BUTTONS + STORE/BACKPACK STICKERS ===
+var __v184OwnedStickers = JSON.parse(localStorage.getItem("v178_owned_stickers") || "[]");
+
+function buyV184StoreSticker(url, price) {
   if (typeof user === "undefined" || !user) return;
   if ((user.coins || 0) < price) { alert("Insufficient Coins!"); return; }
   user.coins -= price;
-  if (__v178OwnedStickers.indexOf(url) === -1) {
-    __v178OwnedStickers.unshift(url);
-    localStorage.setItem("v178_owned_stickers", JSON.stringify(__v178OwnedStickers));
+  if (__v184OwnedStickers.indexOf(url) === -1) {
+    __v184OwnedStickers.unshift(url);
+    localStorage.setItem("v178_owned_stickers", JSON.stringify(__v184OwnedStickers));
   }
   fetch("/api/user/set-coins", {
     method: "POST",
@@ -8871,67 +8835,121 @@ function buyV178StoreSticker(url, price) {
     body: JSON.stringify({ uid: user.uid, coins: user.coins })
   }).catch(function(){});
   if (typeof render === "function") render();
-  alert("✅ Purchased! Saved directly into your Backpack.");
+  alert("✅ Purchased! Saved in your Backpack.");
 }
 
-function equipV178BackpackItem(url) {
+function equipV184BackpackItem(url) {
   if (typeof user !== "undefined" && user) {
     user.avatar = url;
     localStorage.setItem("v175_my_avatar", url);
     if (typeof render === "function") render();
   }
-  alert("👑 Equipped! Now active on your Profile & Room Seat.");
+  alert("👑 Equipped! Active on your Profile & Room Seat.");
 }
 
+// A. Tap ONLY an OCCUPIED seat inside the seat grid (NEVER the bottom Room toolbar!)
+document.addEventListener("click", function(e) {
+  var rfs = document.querySelector(".room-fs");
+  if (!rfs || !rfs.contains(e.target)) return;
+  if (e.target.closest("#v171-seat-sheet, #modal-root, #v131-halla-float-widgets, #v174-sticker-drawer")) return;
+
+  // NEVER intercept bottom toolbar (Mic, Game, Gift, Stickers, Chat) or top header!
+  var clickY = e.clientY || 0;
+  if (clickY > window.innerHeight * 0.78 || clickY < 75) return;
+
+  var el = e.target;
+  while (el && el !== rfs) {
+    var r = el.getBoundingClientRect();
+    var st = (el.getAttribute && el.getAttribute("style")) || "";
+    if ((st.indexOf("border-radius:50%") !== -1 || el.classList.contains("v59-seat-av")) && r.width >= 34 && r.width <= 72) {
+      var wrap = el.parentElement;
+      var txt = (wrap && wrap.textContent) || "";
+      // Ignore bottom bar labels like "Send", "Gift", "Chat"
+      if (/^(Send|Gift|Chat|Mic|Game|PK)$/i.test(txt.trim())) return;
+      var hasImg = !!(wrap && wrap.querySelector("img"));
+      var isEmptySeat = !hasImg && /^Seat\s*\d+/i.test(txt.replace(/\d+\s*$/, "").trim());
+      if (isEmptySeat) return;
+
+      var cleanLabel = txt.replace(/PHOENIX/g, "").replace(/🔥\s*\d+/g, "").replace(/Seat\s*\d+/gi, "").trim();
+      if (!cleanLabel || cleanLabel.length > 24) return;
+
+      var targetUid = "1005167";
+      var targetName = cleanLabel;
+      if (cleanLabel.toLowerCase() === "sabit" || txt.indexOf("2772182") !== -1) {
+        targetUid = "2772182"; targetName = "sabit";
+      } else if (cleanLabel.toLowerCase() === "nazo" || txt.indexOf("2545382") !== -1) {
+        targetUid = "2545382"; targetName = "Nazo";
+      } else if (user && cleanLabel === user.name) {
+        targetUid = String(user.uid); targetName = user.name;
+      }
+
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (typeof openV171SeatProfileSheet === "function") {
+        openV171SeatProfileSheet(targetUid, targetName);
+      }
+      return;
+    }
+    el = el.parentElement;
+  }
+}, false);
+
+// B. Inject ALL 50 Royal Stickers & Avatars directly into VIP Store & Backpack modals
 setInterval(function() {
   var modal = document.getElementById("modal-root");
   if (!modal || !modal.innerHTML) return;
   var mTxt = modal.textContent || "";
   var allList = (typeof V174_GALLERY_STICKERS !== "undefined") ? V174_GALLERY_STICKERS : [];
+  if (!allList.length) return;
 
-  // 1. Inside STORE modal -> Inject "Royal Stickers & Frames" showcase grid
-  if (mTxt.indexOf("Store") !== -1 && mTxt.indexOf("Backpack") === -1 && !document.getElementById("v178-store-stickers")) {
-    var host = modal.querySelector('div[style*="overflow-y"]') || modal.lastElementChild;
-    if (host && allList.length) {
-      var cards = allList.slice(0, 60).map(function(u, i) {
+  // 1. Inside VIP Store modal
+  if (mTxt.indexOf("VIP Store") !== -1 && !document.getElementById("v184-store-grid")) {
+    var lastItem = Array.from(modal.querySelectorAll("div")).find(function(d) {
+      return d.textContent && d.textContent.indexOf("DreamyNest Theme") !== -1 && d.children.length >= 2;
+    });
+    var container = lastItem ? lastItem.parentElement : modal.lastElementChild;
+    if (container) {
+      var cards = allList.map(function(u, i) {
         var price = (i % 4 === 0) ? 500 : ((i % 3 === 0) ? 1000 : 2500);
         return `<div style="background:#0f172a;border:1.5px solid #f59e0b;border-radius:12px;padding:6px;text-align:center;color:#fff;">
           <img src="${u}" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:8px;background:rgba(255,255,255,0.06);" />
           <div style="font-size:9.5px;color:#fde047;font-weight:900;margin:4px 0;">🪙 ${price.toLocaleString()}</div>
-          <button onclick="buyV178StoreSticker('${u}',${price})" style="width:100%;background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:4px 0;font-size:9.5px;font-weight:900;cursor:pointer;">Buy</button>
+          <button onclick="buyV184StoreSticker('${u}',${price})" style="width:100%;background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:4px 0;font-size:9.5px;font-weight:900;cursor:pointer;">Buy</button>
         </div>`;
       }).join("");
 
-      host.insertAdjacentHTML("beforeend",
-        `<div id="v178-store-stickers" style="margin-top:14px;padding-top:10px;border-top:1.5px solid #fed7aa;">
-          <div style="font-size:12.5px;font-weight:900;color:#ea580c;margin-bottom:8px;">🎭 Royal Stickers, Frames & Avatars (${allList.length} Total)</div>
+      container.insertAdjacentHTML("beforeend",
+        `<div id="v184-store-grid" style="margin-top:12px;padding-top:10px;border-top:2px solid #fed7aa;">
+          <div style="font-size:12.5px;font-weight:900;color:#ea580c;margin-bottom:8px;">🎭 Royal Stickers, Frames & Avatars (${allList.length})</div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">${cards}</div>
         </div>`
       );
     }
   }
 
-  // 2. Inside BACKPACK modal -> Show owned + unlocked stickers & avatars with Equip / Send buttons
-  if (mTxt.indexOf("Backpack") !== -1 && !document.getElementById("v178-backpack-stickers")) {
-    var bHost = modal.querySelector('div[style*="overflow-y"]') || modal.lastElementChild;
+  // 2. Inside Backpack modal
+  if (mTxt.indexOf("Backpack") !== -1 && !document.getElementById("v184-backpack-grid")) {
+    var bHost = Array.from(modal.querySelectorAll("div")).find(function(d) {
+      return d.getBoundingClientRect().height > 120 && d.children.length >= 1;
+    }) || modal.lastElementChild;
     if (bHost) {
-      var packList = __v178OwnedStickers.length ? __v178OwnedStickers : allList.slice(0, 36);
+      var packList = __v184OwnedStickers.length ? __v184OwnedStickers : allList;
       var bCards = packList.map(function(u) {
         return `<div style="background:#1e1b4b;border:1.5px solid #fde047;border-radius:12px;padding:6px;text-align:center;color:#fff;">
           <img src="${u}" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:8px;" />
-          <button onclick="equipV178BackpackItem('${u}')" style="width:100%;margin-top:5px;background:#16a34a;color:#fff;border:none;border-radius:99px;padding:4px 0;font-size:9.5px;font-weight:900;cursor:pointer;">Equip</button>
+          <button onclick="equipV184BackpackItem('${u}')" style="width:100%;margin-top:5px;background:#16a34a;color:#fff;border:none;border-radius:99px;padding:4px 0;font-size:9.5px;font-weight:900;cursor:pointer;">Equip</button>
         </div>`;
       }).join("");
 
       bHost.insertAdjacentHTML("beforeend",
-        `<div id="v178-backpack-stickers" style="margin-top:14px;padding-top:10px;border-top:1.5px solid #fde047;">
+        `<div id="v184-backpack-grid" style="margin-top:12px;padding-top:10px;border-top:2px solid #fde047;">
           <div style="font-size:12.5px;font-weight:900;color:#7c3aed;margin-bottom:8px;">🎒 My Royal Stickers & Avatars (${packList.length})</div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">${bCards}</div>
         </div>`
       );
     }
   }
-}, 300);
+}, 250);
 
 </script>
 <div id="modal-root"></div>
