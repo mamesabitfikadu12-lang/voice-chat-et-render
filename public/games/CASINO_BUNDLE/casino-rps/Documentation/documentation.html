@@ -1,0 +1,2531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casino Rock Paper Scissors — Documentation</title>
+<meta name="description" content="Official buyer documentation for Casino Rock Paper Scissors, an HTML5 casino game template.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* ==================================================================
+   CASINO ROCK PAPER SCISSORS — DOCUMENTATION STYLESHEET
+   01 Tokens        02 Base & overflow guards   03 Top bar
+   04 Masthead      05 Layout & contents rail   06 Section cards
+   07 Text          08 Code                     09 Tables
+   10 Callouts      11 FAQ                      12 Footer & utilities
+   13 Responsive    14 Print
+   ================================================================== */
+
+/* 01 TOKENS ------------------------------------------------------ */
+:root{
+  --ink:#0f1522;
+  --ink-2:#3b4757;
+  --mute:#6c7b90;
+  --page:#eaeef4;
+  --surface:#ffffff;
+  --line:#d9e0ea;
+  --line-soft:#edf1f7;
+
+  --gold:#8f6209;
+  --gold-bg:#fdf6e8;
+  --gold-line:#e7d4ac;
+  --cyan:#0a6b98;
+  --cyan-bg:#e9f4fa;
+  --red:#a92018;
+  --red-bg:#fdeceb;
+  --green:#0e7350;
+
+  --code-bg:#101827;
+  --code-bar:#1a2437;
+  --code-ink:#dde5f1;
+
+  --sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;
+
+  --bar-h:54px;
+  --rail-w:242px;
+  --shell:1180px;
+  --r-lg:16px;
+  --r-md:10px;
+  --r-sm:7px;
+}
+
+/* 02 BASE & OVERFLOW GUARDS -------------------------------------- */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  background:var(--page);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.68;
+  overflow-x:clip;
+  -webkit-font-smoothing:antialiased;
+}
+img,svg,pre,table{max-width:100%}
+a{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(10,107,152,.32);overflow-wrap:anywhere}
+a:hover{border-bottom-color:var(--cyan)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;border-radius:5px}
+
+.skip-link{
+  position:absolute;left:-9999px;top:0;z-index:120;
+  background:var(--ink);color:#fff;padding:12px 18px;border-radius:0 0 8px 0;border:0;
+}
+.skip-link:focus{left:0}
+
+/* 03 TOP BAR ------------------------------------------------------ */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  height:var(--bar-h);
+  background:#ffffff;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:saturate(180%) blur(12px);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{
+  max-width:var(--shell);height:100%;margin:0 auto;padding:0 clamp(14px,4vw,28px);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.brand{
+  display:flex;align-items:center;gap:9px;min-width:0;
+  font-weight:800;font-size:.9rem;letter-spacing:-.01em;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.brand-dot{
+  width:9px;height:9px;border-radius:50%;flex:none;
+  background:#f0a92b;box-shadow:0 0 0 3px rgba(240,169,43,.22);
+}
+.brand small{
+  font-family:var(--mono);font-size:.68rem;font-weight:700;color:var(--mute);
+  letter-spacing:.06em;
+}
+.nav-toggle{
+  display:none;align-items:center;gap:8px;flex:none;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;
+  padding:7px 14px;cursor:pointer;
+  font-family:var(--mono);font-size:.7rem;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink);
+}
+.nav-toggle:active{background:var(--line-soft)}
+.nav-toggle .caret{transition:transform .2s ease}
+.nav-toggle[aria-expanded="true"] .caret{transform:rotate(180deg)}
+
+/* 04 MASTHEAD ----------------------------------------------------- */
+.masthead{
+  background:#080d18;
+  background-image:
+    radial-gradient(ellipse at 12% 0%,rgba(56,189,248,.20) 0,transparent 58%),
+    radial-gradient(ellipse at 88% 100%,rgba(245,158,11,.20) 0,transparent 58%);
+  color:#f6f9fc;
+  padding:clamp(34px,7vw,60px) clamp(14px,4vw,28px) clamp(38px,7vw,58px);
+}
+.masthead-inner{
+  max-width:var(--shell);margin:0 auto;
+  display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+  gap:clamp(22px,4vw,46px);align-items:center;
+}
+.eyebrow{
+  display:inline-block;
+  font-family:var(--mono);font-size:.66rem;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;color:#f2b64f;
+  border:1px solid rgba(242,182,79,.34);border-radius:999px;
+  padding:4px 11px;margin-bottom:16px;
+}
+.masthead h1{
+  font-size:clamp(1.75rem,6vw,2.85rem);font-weight:800;
+  line-height:1.1;letter-spacing:-.025em;margin-bottom:14px;
+}
+.masthead .lede{color:#aebdd2;font-size:clamp(.94rem,2.6vw,1.04rem);max-width:54ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:24px;font-family:var(--mono);font-size:.68rem;font-weight:500}
+.meta-row span{border:1px solid rgba(255,255,255,.17);border-radius:999px;padding:5px 11px;color:#c3d0e0}
+
+.spec-card{
+  background:rgba(9,14,26,.66);
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:var(--r-lg);padding:18px 20px;
+  font-family:var(--mono);font-size:.76rem;line-height:1.8;color:#c3d0e0;
+  overflow-x:auto;
+}
+.spec-card .k{color:#7d90ab}
+.spec-card .v{color:#f2b64f}
+.spec-card .s{color:#5fc4f0}
+.spec-card-title{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:#7d90ab;margin-bottom:11px}
+
+/* 05 LAYOUT & CONTENTS RAIL --------------------------------------- */
+.layout{
+  max-width:var(--shell);margin:0 auto;
+  padding:0 clamp(14px,4vw,28px);
+  display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr);
+  gap:40px;align-items:start;
+}
+.rail{position:sticky;top:var(--bar-h);padding:34px 0;max-height:calc(100vh - var(--bar-h));overflow-y:auto}
+.rail-title{
+  font-family:var(--mono);font-size:.64rem;font-weight:700;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--mute);margin:0 0 12px 8px;
+}
+.rail ol{list-style:none;counter-reset:rail}
+.rail li{counter-increment:rail}
+.rail a{
+  display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;align-items:baseline;
+  padding:7px 10px;border-radius:var(--r-md);border:0;
+  font-size:.85rem;font-weight:600;color:var(--ink-2);line-height:1.35;
+}
+.rail a::before{content:counter(rail,decimal-leading-zero);font-family:var(--mono);font-size:.68rem;font-weight:700;color:#9dabbe}
+.rail a:hover{background:#e0e6ef;color:var(--ink)}
+.rail a.is-active{background:var(--gold-bg);color:var(--gold);box-shadow:inset 2px 0 0 var(--gold)}
+.rail a.is-active::before{color:var(--gold)}
+
+.doc{padding:34px 0 70px}
+
+/* 06 SECTION CARDS ------------------------------------------------ */
+.doc-section{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:clamp(20px,4vw,34px);
+  margin-bottom:16px;
+  scroll-margin-top:calc(var(--bar-h) + 14px);
+  box-shadow:0 1px 2px rgba(15,21,34,.04);
+}
+.section-head{
+  display:flex;gap:12px;align-items:center;
+  padding-bottom:16px;margin-bottom:20px;
+  border-bottom:1px solid var(--line-soft);
+}
+.section-num{
+  font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--gold);
+  background:var(--gold-bg);border:1px solid var(--gold-line);
+  border-radius:var(--r-sm);padding:4px 9px;flex:none;
+}
+.doc-section h2{font-size:clamp(1.22rem,4vw,1.6rem);font-weight:800;letter-spacing:-.02em;line-height:1.24}
+
+.doc h3{
+  font-size:clamp(1rem,3vw,1.08rem);font-weight:700;color:var(--ink);
+  margin:30px 0 12px;padding-bottom:7px;
+  border-bottom:2px solid var(--gold-line);
+}
+.doc h3:first-of-type{margin-top:4px}
+.doc h4{font-size:.94rem;font-weight:700;margin:22px 0 8px;color:var(--ink-2)}
+
+/* 07 TEXT --------------------------------------------------------- */
+.doc p{margin-bottom:14px;color:var(--ink-2)}
+.doc p.intro{font-size:clamp(.98rem,2.6vw,1.04rem);color:var(--ink)}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;color:var(--ink-2)}
+.doc li{margin-bottom:8px}
+.doc li::marker{color:var(--gold);font-weight:700}
+.doc strong{color:var(--ink);font-weight:700}
+
+.kbd{
+  display:inline-block;font-family:var(--mono);font-size:.74rem;font-weight:700;
+  background:#f7f9fc;border:1px solid var(--line);border-bottom-width:2px;
+  border-radius:6px;padding:1px 7px;color:var(--ink);white-space:nowrap;
+}
+.doc code:not(pre code){
+  font-family:var(--mono);font-size:.83em;
+  background:#f2f5f9;border:1px solid var(--line-soft);
+  border-radius:5px;padding:1px 5px;color:#1f4671;
+  overflow-wrap:anywhere;
+}
+
+/* 08 CODE --------------------------------------------------------- */
+.code-block{margin:0 0 20px;border-radius:var(--r-md);overflow:hidden;background:var(--code-bg)}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--code-bar);padding:8px 10px 8px 14px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.code-caption{
+  font-family:var(--mono);font-size:.66rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:#8ea1bb;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.copy-btn{
+  flex:none;font-family:var(--mono);font-size:.63rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:#a9bad2;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);
+  border-radius:6px;padding:5px 10px;cursor:pointer;transition:color .18s,background .18s;
+}
+.copy-btn:hover{color:#fff;background:rgba(255,255,255,.15)}
+.copy-btn.is-done{color:#68e0ad;border-color:rgba(104,224,173,.5)}
+.code-block pre{
+  color:var(--code-ink);padding:15px 14px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+  font-family:var(--mono);font-size:.78rem;line-height:1.7;
+}
+.code-block pre code{font-family:inherit;white-space:pre}
+
+/* 09 TABLES ------------------------------------------------------- */
+.table-wrap{
+  margin:0 0 20px;border:1px solid var(--line);border-radius:var(--r-md);
+  overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--surface);
+}
+table{border-collapse:collapse;width:100%;font-size:.87rem}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line-soft);vertical-align:top}
+thead th{
+  background:#f4f7fa;color:var(--ink);font-weight:700;
+  font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;
+  border-bottom:1px solid var(--line);white-space:nowrap;
+}
+tbody tr:last-child td{border-bottom:0}
+td{color:var(--ink-2)}
+td code,th code{font-family:var(--mono);font-size:.85em;color:#1f4671;overflow-wrap:anywhere}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll-hint{display:none;font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:-12px 0 18px 2px}
+
+/* 10 CALLOUTS ----------------------------------------------------- */
+.note{
+  border:1px solid var(--cyan);border-left-width:4px;
+  background:var(--cyan-bg);border-radius:var(--r-sm);
+  padding:14px 16px;margin:0 0 20px;
+}
+.note.warn{border-color:var(--gold-line);border-left-color:var(--gold);background:var(--gold-bg)}
+.note.stop{border-color:#f0c3bf;border-left-color:var(--red);background:var(--red-bg)}
+.note p:last-child{margin-bottom:0}
+.note p{color:var(--ink-2)}
+.note-label{
+  display:block;font-family:var(--mono);font-size:.65rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;color:var(--cyan);
+}
+.note.warn .note-label{color:var(--gold)}
+.note.stop .note-label{color:var(--red)}
+
+.pill-row{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 20px}
+.pill{
+  font-family:var(--mono);font-size:.72rem;font-weight:700;
+  background:#f4f7fa;border:1px solid var(--line);border-radius:999px;
+  padding:5px 12px;color:var(--ink-2);
+}
+.pill.gold{border-color:var(--gold-line);background:var(--gold-bg);color:var(--gold)}
+
+.flow{list-style:none;margin:0 0 20px;padding:0;counter-reset:flow}
+.flow li{
+  counter-increment:flow;position:relative;
+  padding:0 0 18px 34px;border-left:2px solid var(--line);margin-left:10px;
+}
+.flow li:last-child{border-left-color:transparent;padding-bottom:0}
+.flow li::before{
+  content:counter(flow);position:absolute;left:-12px;top:-1px;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--gold);color:var(--gold);
+  font-family:var(--mono);font-size:.68rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.flow strong{display:block;margin-bottom:2px}
+
+/* 11 FAQ ---------------------------------------------------------- */
+.faq{border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);margin-bottom:9px;overflow:hidden}
+.faq[open]{border-color:var(--gold-line);background:#fffdf8}
+.faq summary{
+  cursor:pointer;padding:13px 16px;font-weight:700;font-size:.93rem;color:var(--ink);
+  list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font-family:var(--mono);font-size:1.15rem;font-weight:700;color:var(--gold);flex:none;line-height:1}
+.faq[open] summary::after{content:'3'}
+.faq summary:hover{background:var(--line-soft)}
+.faq[open] summary:hover{background:transparent}
+.faq-body{padding:0 16px 15px}
+.faq-body p{margin:12px 0 0}
+.faq-body ul,.faq-body ol{margin:12px 0 0;padding-left:20px}
+.faq-body .code-block{margin:14px 0 0}
+
+/* 12 FOOTER & UTILITIES ------------------------------------------- */
+.doc-footer{
+  background:#080d18;color:#8ea1bb;
+  padding:34px clamp(14px,4vw,28px);font-size:.85rem;text-align:center;
+}
+.doc-footer p{margin-bottom:5px}
+.doc-footer a{color:#5fc4f0;border-bottom-color:rgba(95,196,240,.4)}
+.doc-footer strong{color:#f6f9fc}
+
+.to-top{
+  position:fixed;right:16px;bottom:16px;z-index:50;
+  width:44px;height:44px;border-radius:50%;
+  background:var(--ink);color:#fff;border:0;cursor:pointer;font-size:1.05rem;line-height:1;
+  box-shadow:0 8px 20px rgba(15,21,34,.3);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;
+}
+.to-top.is-visible{opacity:1;pointer-events:auto}
+.nav-scrim{
+  position:fixed;inset:0;z-index:55;background:rgba(15,21,34,.45);
+  opacity:0;pointer-events:none;transition:opacity .2s ease;
+}
+.nav-scrim.is-open{opacity:1;pointer-events:auto}
+
+/* 13 RESPONSIVE ---------------------------------------------------- */
+@media (max-width:1080px){
+  .nav-toggle{display:flex}
+  .layout{grid-template-columns:minmax(0,1fr);gap:0}
+  .rail{position:static;padding:0;max-height:none;overflow:visible}
+  .rail-title{display:none}
+  .rail-inner{
+    display:none;position:fixed;z-index:70;
+    top:calc(var(--bar-h) + 8px);left:12px;right:12px;
+    max-height:calc(100vh - var(--bar-h) - 22px);overflow-y:auto;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:10px;box-shadow:0 22px 44px rgba(15,21,34,.24);
+  }
+  .rail-inner.is-open{display:block}
+  .rail a{font-size:.9rem;padding:10px 12px}
+  .doc{padding:16px 0 60px}
+}
+
+@media (max-width:820px){
+  .masthead-inner{grid-template-columns:minmax(0,1fr)}
+  .spec-card{font-size:.72rem}
+}
+
+@media (max-width:720px){
+  /* Tables become stacked cards, so nothing scrolls sideways. */
+  .table-wrap{border:0;background:transparent;overflow:visible;border-radius:0}
+  .table-wrap table{display:block}
+  .table-wrap thead{display:none}
+  .table-wrap tbody,
+  .table-wrap tr,
+  .table-wrap td{display:block;width:100%}
+  .table-wrap tr{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--r-md);margin-bottom:10px;padding:4px 0;
+  }
+  .table-wrap tr:last-child{margin-bottom:0}
+  .table-wrap td{border-bottom:1px solid var(--line-soft);padding:10px 14px}
+  .table-wrap tr td:last-child{border-bottom:0}
+  .table-wrap td::before{
+    content:attr(data-label);display:block;
+    font-family:var(--mono);font-size:.62rem;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--mute);
+    margin-bottom:3px;
+  }
+  .table-wrap td:empty{display:none}
+
+  /* One wide reference table stays a contained scroller. */
+  .table-wrap.keep-table{
+    border:1px solid var(--line);border-radius:var(--r-md);
+    background:var(--surface);overflow-x:auto;
+  }
+  .table-wrap.keep-table table{display:table;font-size:.76rem}
+  .table-wrap.keep-table thead{display:table-header-group}
+  .table-wrap.keep-table tbody{display:table-row-group}
+  .table-wrap.keep-table tr{display:table-row;border:0;border-radius:0;margin:0;padding:0;background:transparent}
+  .table-wrap.keep-table td{display:table-cell;width:auto;border-bottom:1px solid var(--line-soft);padding:9px 11px}
+  .table-wrap.keep-table td::before{display:none}
+  .table-wrap.keep-table + .scroll-hint{display:block}
+}
+
+@media (max-width:560px){
+  body{font-size:15px}
+  .brand small{display:none}
+  .doc-section{border-radius:14px}
+  .code-block pre{font-size:.72rem;padding:13px 12px}
+  .flow li{padding-left:30px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+
+/* 14 PRINT --------------------------------------------------------- */
+@media print{
+  body{background:#fff;font-size:10.5pt;overflow:visible}
+  .topbar,.rail,.to-top,.copy-btn,.nav-toggle,.nav-scrim,.skip-link{display:none!important}
+  .layout{display:block;padding:0;max-width:none}
+  .masthead{background:#fff;color:#000;padding:0 0 14pt;border-bottom:2px solid #000}
+  .masthead .lede,.meta-row span,.eyebrow{color:#333;border-color:#999}
+  .masthead-inner{display:block}
+  .spec-card{background:#fff;color:#000;border:1px solid #999;margin-top:12pt}
+  .spec-card .k,.spec-card .v,.spec-card .s,.spec-card-title{color:#000}
+  .doc{padding:0}
+  .doc-section{border:0;border-bottom:1px solid #ccc;border-radius:0;padding:0 0 14pt;margin-bottom:14pt;box-shadow:none;page-break-inside:avoid}
+  .code-block{border:1px solid #ccc}
+  .code-head{background:#eee}
+  .code-caption{color:#333}
+  .code-block pre{background:#f6f6f6;color:#000}
+  .faq{page-break-inside:avoid;border:1px solid #ccc}
+  .table-wrap{overflow:visible}
+  a{color:#000;border:0}
+  .doc-footer{background:#fff;color:#000;border-top:1px solid #000}
+  .doc-footer strong,.doc-footer a{color:#000}
+}
+
+</style>
+</head>
+<body id="top">
+
+<a class="skip-link" href="#documentation">Skip to documentation</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      Casino Rock Paper Scissors <small>DOCS v1.0</small>
+    </div>
+    <button type="button" class="nav-toggle" id="rail-toggle" aria-expanded="false" aria-controls="rail-inner">
+      <span>Contents</span><span class="caret" aria-hidden="true">&#9662;</span>
+    </button>
+  </div>
+</header>
+
+<!-- ==============================================================
+     MASTHEAD
+     ============================================================== -->
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <p class="eyebrow">HTML5 Casino Game Template</p>
+      <h1>Casino Rock Paper Scissors</h1>
+      <p class="lede">
+        Complete buyer documentation: installation, configuration, payout
+        mathematics, code architecture, and support. Read this file before
+        editing any source file.
+      </p>
+      <div class="meta-row">
+        <span>Version 1.0</span>
+        <span>Vanilla JavaScript</span>
+        <span>No build step</span>
+        <span>No backend required</span>
+        <span>Author: ImpressDev</span>
+      </div>
+    </div>
+
+    <div class="spec-card">
+      <div class="spec-card-title">js/config.js &mdash; payout ladder</div>
+      <div><span class="k">singleMultiplier:</span> <span class="v">1.96</span>,</div>
+      <div><span class="k">victoryLadder:</span> [</div>
+      <div>&nbsp;&nbsp;<span class="v">1.96</span>, <span class="v">3.92</span>, <span class="v">7.84</span>, <span class="v">15.68</span>,</div>
+      <div>&nbsp;&nbsp;<span class="v">31.36</span>, <span class="v">62.72</span>, <span class="v">125.44</span></div>
+      <div>],</div>
+      <div><span class="k">rtp.single:</span> <span class="s">0.960</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ==============================================================
+     LAYOUT
+     ============================================================== -->
+<div class="layout">
+
+  <aside class="rail" aria-label="Documentation contents">
+    <div class="rail-inner" id="rail-inner">
+      <p class="rail-title">Contents</p>
+      <ol>
+        <li><a href="#overview">Product overview</a></li>
+        <li><a href="#features">Key features</a></li>
+        <li><a href="#demo">Demo &amp; preview</a></li>
+        <li><a href="#structure">Folder &amp; file structure</a></li>
+        <li><a href="#installation">Installation guide</a></li>
+        <li><a href="#configuration">Configuration &amp; customization</a></li>
+        <li><a href="#architecture">Code architecture &amp; logic</a></li>
+        <li><a href="#performance">Performance &amp; optimization</a></li>
+        <li><a href="#compatibility">Compatibility &amp; requirements</a></li>
+        <li><a href="#troubleshooting">Issues &amp; troubleshooting</a></li>
+        <li><a href="#security">Security &amp; best practices</a></li>
+        <li><a href="#updates">Update &amp; maintenance</a></li>
+        <li><a href="#license">License &amp; usage</a></li>
+        <li><a href="#support">Support</a></li>
+      </ol>
+    </div>
+  </aside>
+
+  <main class="doc" id="documentation">
+
+    <!-- ==========================================================
+         01 PRODUCT OVERVIEW
+         ========================================================== -->
+    <section class="doc-section" id="overview">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <h2>Product Overview</h2>
+      </div>
+
+      <p class="intro">
+        <strong>Casino Rock Paper Scissors</strong> is a browser-based casino
+        game template built with plain HTML, CSS, and JavaScript. The player
+        places a stake in demo credits, picks Rock, Paper, or Scissors against
+        a computer dealer, and is paid according to a configurable
+        return-to-player (RTP) schedule.
+      </p>
+
+      <p>
+        The template ships with two betting modes. <strong>Single</strong> mode
+        pays a fixed multiplier on one round. <strong>Victory</strong> mode
+        places the stake once and lets the player chain wins up a seven-rung
+        multiplier ladder, cashing out at any point before a loss ends the
+        streak.
+      </p>
+
+      <p>
+        There is no build tool, no package manager, no server-side language,
+        and no third-party runtime library. The files you download are the
+        files that run in the browser.
+      </p>
+
+      <h3>Who this product is for</h3>
+      <ul>
+        <li><strong>Web developers</strong> who want a finished, readable
+            JavaScript codebase to extend or integrate into a larger project.</li>
+        <li><strong>Non-developers and beginners</strong> who only need to
+            upload the folder to a hosting account and edit a small number of
+            values in one configuration file.</li>
+        <li><strong>Agencies and freelancers</strong> delivering a game or
+            promotional minigame to a client under an appropriate Envato license.</li>
+        <li><strong>Social and demo casino operators</strong> who need a
+            front-end game shell with an adjustable payout model.</li>
+        <li><strong>Educators and students</strong> studying RTP-driven game
+            mathematics, state machines, or the Web Audio API.</li>
+      </ul>
+
+      <h3>Typical use cases</h3>
+      <ul>
+        <li>A standalone play-for-fun game page on a website or landing page.</li>
+        <li>A minigame embedded in an existing site through an
+            <code>&lt;iframe&gt;</code>.</li>
+        <li>A promotional or campaign game where visitors play with demo credits.</li>
+        <li>A front-end starting point for a larger gaming platform, with the
+            outcome engine later relocated to a server.</li>
+        <li>A teaching example for probability, RTP modelling, and vanilla
+            JavaScript architecture.</li>
+      </ul>
+
+      <h3>Platform compatibility</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Area</th><th>Support</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Area">Platform</td><td data-label="Support">Any modern desktop or mobile web browser</td></tr>
+            <tr><td data-label="Area">Devices</td><td data-label="Support">Phones, tablets, laptops, desktops; portrait and landscape</td></tr>
+            <tr><td data-label="Area">Operating systems</td><td data-label="Support">Windows, macOS, Linux, Android, iOS, iPadOS</td></tr>
+            <tr><td data-label="Area">Hosting</td><td data-label="Support">Any static web host; no PHP, Node.js, or database required</td></tr>
+            <tr><td data-label="Area">Native app stores</td><td data-label="Support">Not applicable &mdash; this is a web template, not a native app project</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note stop">
+        <span class="note-label">Important</span>
+        <p>
+          This template uses <strong>demo credits only</strong>. It contains no
+          payment processing, no user accounts, and no server-side outcome
+          validation. It is not a real-money gambling system. See
+          <a href="#security">Section 11</a> before using it in any commercial
+          context.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         02 KEY FEATURES
+         ========================================================== -->
+    <section class="doc-section" id="features">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <h2>Key Features</h2>
+      </div>
+
+      <p class="intro">
+        Every feature listed below is implemented in the source files included
+        with your purchase.
+      </p>
+
+      <h3>Gameplay</h3>
+      <ul>
+        <li><strong>Two betting modes</strong> &mdash; Single round and Victory
+            streak, switchable at any time between rounds.</li>
+        <li><strong>Seven-rung multiplier ladder</strong> &mdash; 1.96&times;,
+            3.92&times;, 7.84&times;, 15.68&times;, 31.36&times;, 62.72&times;,
+            125.44&times;. Every rung after the first doubles the previous one.</li>
+        <li><strong>Cash out at any rung</strong> &mdash; the cash-out button
+            always shows the exact amount currently banked.</li>
+        <li><strong>Automatic payout at the top rung</strong> &mdash; completing
+            the ladder credits the win without further action.</li>
+        <li><strong>Push (tie) support</strong> &mdash; ties return the stake and
+            replay the rung. Disabled by default and enabled with a single
+            configuration value.</li>
+        <li><strong>Live streak readout</strong> &mdash; shows the banked amount
+            and the value of the next rung during a streak.</li>
+        <li><strong>Session statistics</strong> &mdash; rounds played, wins with
+            hit rate, and net profit calculated from actual staked and returned
+            amounts.</li>
+      </ul>
+
+      <h3>Payout mathematics</h3>
+      <ul>
+        <li><strong>Configurable RTP schedule</strong> &mdash; a single RTP value
+            for Single mode and a per-rung RTP array for Victory mode.</li>
+        <li><strong>Outcome-first resolution</strong> &mdash; the result is
+            decided from the RTP schedule, then the dealer hand is selected to
+            produce it, so payout percentages stay exact regardless of player
+            behaviour.</li>
+        <li><strong>Cryptographically secure randomness</strong> &mdash; uses the
+            Web Crypto API (<code>crypto.getRandomValues</code>), falling back to
+            <code>Math.random()</code> only where Web Crypto is unavailable.</li>
+        <li><strong>Built-in Monte Carlo verification</strong> &mdash; a
+            <code>simulate()</code> function lets you confirm the realised RTP
+            over millions of rounds directly in the browser console.</li>
+        <li><strong>Probability clamping</strong> &mdash; win probability is held
+            inside safe bounds so an invalid configuration cannot produce an
+            impossible distribution.</li>
+      </ul>
+
+      <h3>Presentation and interface</h3>
+      <ul>
+        <li><strong>Claymorphic dark interface</strong> with layered shadows,
+            gold and cyan accent lighting, and a fluid type scale.</li>
+        <li><strong>Synchronised shake-and-reveal animation</strong> for both
+            hands before the outcome is shown.</li>
+        <li><strong>Win and loss highlighting</strong> &mdash; the winning hand
+            scales up with a glow, the losing hand dims.</li>
+        <li><strong>Boot loader with live progress</strong> shown while sprites
+            are decoded.</li>
+        <li><strong>Toast notifications</strong> for wins, losses, pushes,
+            cash-outs, and demo credit top-ups.</li>
+        <li><strong>How-to-play drawer</strong> whose rules text and multiplier
+            list are generated from the configuration file, so displayed rules
+            can never contradict the active payout table.</li>
+        <li><strong>Fully responsive layout</strong> with dedicated handling for
+            large screens, short screens, and landscape phones, plus support for
+            notch and home-indicator safe areas.</li>
+      </ul>
+
+      <h3>Sound and assets</h3>
+      <ul>
+        <li><strong>Zero audio files</strong> &mdash; all seven sounds are
+            synthesised at runtime with the Web Audio API.</li>
+        <li><strong>Zero icon dependencies</strong> &mdash; thirteen interface
+            icons are drawn as inline SVG, so no CDN request can fail or change.</li>
+        <li><strong>Asset preloader</strong> that decodes every sprite before
+            play begins, reports progress, and substitutes a generated
+            placeholder for any file that fails to load.</li>
+        <li><strong>Hard loading timeout</strong> &mdash; the game always starts,
+            even if an image never resolves.</li>
+        <li><strong>Persistent sound preference</strong> stored in the browser.</li>
+      </ul>
+
+      <h3>Controls and accessibility</h3>
+      <ul>
+        <li><strong>Full keyboard support</strong> &mdash; hand selection, stake
+            adjustment, play, cash out, mode switching, and help.</li>
+        <li><strong>Stake presets</strong> &mdash; Min, half, double, and Max,
+            with Max capped by both the wallet balance and the configured limit.</li>
+        <li><strong>ARIA roles and live regions</strong> on the balance, hints,
+            dialog, and toast.</li>
+        <li><strong>Focus management</strong> &mdash; opening the rules drawer
+            moves focus into it and closing restores focus to the previous
+            control.</li>
+        <li><strong>Reduced-motion support</strong> &mdash; animations are
+            disabled and the round resolves quickly when the operating system
+            requests it.</li>
+        <li><strong>Increased-contrast support</strong> through a dedicated media
+            query.</li>
+      </ul>
+
+      <h3>Engineering quality</h3>
+      <ul>
+        <li><strong>Single source of truth</strong> &mdash; payouts, RTP,
+            timings, limits, and asset paths all live in one configuration file
+            read by the interface, the mathematics, and the rules text.</li>
+        <li><strong>Modular files</strong> &mdash; configuration, icons, audio,
+            mathematics, preloading, and game control are separated.</li>
+        <li><strong>Explicit state machine</strong> covering boot, betting, hand
+            selection, battle, and result.</li>
+        <li><strong>Tracked timers</strong> &mdash; every scheduled callback is
+            registered and cancellable, preventing a finished round from
+            interfering with the next one.</li>
+        <li><strong>Safe storage access</strong> &mdash; browser storage is
+            wrapped so the game still runs inside sandboxed frames or with
+            cookies disabled.</li>
+        <li><strong>Public integration API</strong> &mdash; a small
+            <code>window.CasinoRPS</code> object exposes state, balance, and
+            statistics to a host page.</li>
+        <li><strong>Commented source</strong> throughout, written in ES5-style
+            JavaScript for broad browser tolerance.</li>
+      </ul>
+    </section>
+
+    <!-- ==========================================================
+         03 DEMO & PREVIEW
+         ========================================================== -->
+    <section class="doc-section" id="demo">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <h2>Demo &amp; Preview Information</h2>
+      </div>
+
+      <p class="intro">
+        The download contains the complete, playable game. There is no separate
+        demo build and no demo licence key. The online preview linked from the
+        item page runs the same files you receive.
+      </p>
+
+      <h3>How to preview locally</h3>
+      <p>
+        Open <code>index.html</code> in a browser. For the most reliable result,
+        serve the folder over a local web server &mdash; see
+        <a href="#installation">Section 5</a>. The game needs an internet
+        connection only for the Google Fonts request; without it, the layout
+        falls back to system typefaces and remains fully playable.
+      </p>
+
+      <h3>What happens on first load</h3>
+      <ol class="flow">
+        <li><strong>Boot loader</strong>
+            A progress bar fills as the six hand sprites are downloaded and
+            decoded. It is removed as soon as loading finishes.</li>
+        <li><strong>Betting state</strong>
+            The balance reads $1,000.00 on a first visit. The stake field starts
+            at 10 and the mode toggle starts on Single.</li>
+        <li><strong>Placing a stake</strong>
+            Pressing <span class="kbd">Play</span> deducts the stake immediately
+            and unlocks the three hand buttons.</li>
+        <li><strong>Choosing a hand</strong>
+            Selecting Rock, Paper, or Scissors switches the arena to the battle
+            view, where both hands shake for 1.5 seconds.</li>
+        <li><strong>Reveal</strong>
+            Both hands are replaced by the played sprites. The winning side
+            scales up and glows; the losing side dims.</li>
+        <li><strong>Result</strong>
+            After a short pause a toast reports the outcome. In Single mode the
+            game returns to betting. In Victory mode a win advances the ladder
+            and re-enables hand selection.</li>
+      </ol>
+
+      <h3>Expected behaviour to check during review</h3>
+      <ul>
+        <li>The balance decreases by the stake the moment Play is pressed, and
+            increases only when a win or cash-out is credited.</li>
+        <li>Betting controls are locked while a round is running and unlock when
+            the round settles.</li>
+        <li>The Victory toggle is disabled while a streak is live; switching to
+            Single during a streak cashes the streak out instead of voiding it.</li>
+        <li>The multiplier ladder highlights the completed rungs and the rung
+            being attempted, scrolling it into view automatically.</li>
+        <li>Refreshing the page keeps the balance and the sound preference,
+            because both are stored in the browser.</li>
+      </ul>
+
+      <h3>Verifying the payout model in the browser console</h3>
+      <p>
+        The mathematics engine exposes a simulation helper. Open the browser
+        developer console on the running game and run:
+      </p>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">Browser console</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>// One million single rounds
+CasinoEngine.simulate({ rounds: 1e6 });
+
+// One million victory sequences, always cashing out after 2 wins
+CasinoEngine.simulate({ rounds: 1e6, mode: 'victory', cashoutAt: 2 });
+
+// Current game state, balance, and session totals
+CasinoRPS.getState();
+CasinoRPS.getStats();</code></pre>
+      </div>
+      <p>
+        The returned <code>rtpPercent</code> value converges on the configured
+        RTP for the mode and cash-out point being tested.
+      </p>
+    </section>
+
+    <!-- ==========================================================
+         04 FOLDER & FILE STRUCTURE
+         ========================================================== -->
+    <section class="doc-section" id="structure">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <h2>Folder &amp; File Structure</h2>
+      </div>
+
+      <p class="intro">
+        The project is a flat static site. Keep the folder names exactly as
+        shipped unless you also update the paths inside
+        <code>index.html</code> and <code>js/config.js</code>.
+      </p>
+
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">Project tree</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>casino-rock-paper-scissors/
+&#9500;&#9472;&#9472; index.html              Game page: markup, layout regions, script order
+&#9500;&#9472;&#9472; LICENSE.txt             Envato licence summary and author contact
+&#9500;&#9472;&#9472; css/
+&#9474;   &#9492;&#9472;&#9472; styles.css          Complete stylesheet, organised in 17 numbered blocks
+&#9500;&#9472;&#9472; js/
+&#9474;   &#9500;&#9472;&#9472; config.js           Configuration: wallet, bets, payouts, RTP, timings, assets
+&#9474;   &#9500;&#9472;&#9472; icons.js            Inline SVG icon set
+&#9474;   &#9500;&#9472;&#9472; audio.js            Web Audio sound synthesiser
+&#9474;   &#9500;&#9472;&#9472; engine.js           Random number generator and RTP mathematics
+&#9474;   &#9500;&#9472;&#9472; preloader.js        Sprite preloading, progress, and fallbacks
+&#9474;   &#9492;&#9472;&#9472; game.js             Game controller: state machine, DOM, round flow
+&#9492;&#9472;&#9472; img/
+    &#9500;&#9472;&#9472; player-rock.png     Player hand sprites
+    &#9500;&#9472;&#9472; player-paper.png
+    &#9500;&#9472;&#9472; player-sesiorr.png
+    &#9500;&#9472;&#9472; robot-rock.png      Dealer hand sprites
+    &#9500;&#9472;&#9472; robot-paper.png
+    &#9492;&#9472;&#9472; robot-sesior.png</code></pre>
+      </div>
+
+      <div class="note warn">
+        <span class="note-label">Filename note</span>
+        <p>
+          The two scissors sprites are named
+          <code>player-sesiorr.png</code> and <code>robot-sesior.png</code>.
+          The spellings differ from each other and from the word
+          &ldquo;scissors&rdquo;. They are correct as shipped because
+          <code>js/config.js</code> refers to them by these exact names. If you
+          rename the files, update the <code>assets</code> block in
+          <code>js/config.js</code> to match, including letter case.
+        </p>
+      </div>
+
+      <h3>What each file does</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>File</th><th>Purpose</th><th>Edit this file to&hellip;</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="File"><code>index.html</code></td>
+              <td data-label="Purpose">Page structure: boot loader, top bar, arena, control dock,
+                  rules drawer, toast. Loads the stylesheet, the fonts, and the
+                  six scripts in a fixed order.</td>
+              <td data-label="Edit this file to...">Change static wording, add an analytics tag, or restructure
+                  the layout.</td>
+            </tr>
+            <tr>
+              <td data-label="File"><code>css/styles.css</code></td>
+              <td data-label="Purpose">All styling, from design tokens through responsive and
+                  accessibility rules.</td>
+              <td data-label="Edit this file to...">Change colours, sizes, spacing, shadows, and breakpoints.</td>
+            </tr>
+            <tr>
+              <td data-label="File"><code>js/config.js</code></td>
+              <td data-label="Purpose">The single source of truth. Defines starting balance, stake
+                  limits, multipliers, RTP schedule, animation timings, asset
+                  paths, audio defaults, and the win rules.</td>
+              <td data-label="Edit this file to...">Change payouts, RTP, balances, limits, speed, and image
+                  paths. This is the main file most buyers will edit.</td>
+            </tr>
+            <tr>
+              <td data-label="File"><code>js/icons.js</code></td>
+              <td data-label="Purpose">Draws thirteen named SVG icons into any element marked with a
+                  <code>data-icon</code> attribute.</td>
+              <td data-label="Edit this file to...">Replace an icon shape or add a new named icon.</td>
+            </tr>
+            <tr>
+              <td data-label="File"><code>js/audio.js</code></td>
+              <td data-label="Purpose">Creates the audio context on the first user gesture and
+                  synthesises seven sound effects from oscillators.</td>
+              <td data-label="Edit this file to...">Retune, replace, or silence individual sounds.</td>
+            </tr>
+            <tr>
+              <td data-label="File"><code>js/engine.js</code></td>
+              <td data-label="Purpose">Secure random source, RTP-to-probability solving, outcome
+                  selection, dealer hand resolution, and the simulation helper.</td>
+              <td data-label="Edit this file to...">Change how outcomes are decided, or remove the simulation
+                  helper before release.</td>
+            </tr>
+            <tr>
+              <td data-label="File"><code>js/preloader.js</code></td>
+              <td data-label="Purpose">Loads and decodes every sprite, reports progress, records
+                  failures, and supplies a placeholder image.</td>
+              <td data-label="Edit this file to...">Change the loading timeout or the placeholder graphic.</td>
+            </tr>
+            <tr>
+              <td data-label="File"><code>js/game.js</code></td>
+              <td data-label="Purpose">The controller. Caches DOM references, manages the state
+                  machine, handles input, runs the round, updates the wallet and
+                  statistics, and exposes the public API.</td>
+              <td data-label="Edit this file to...">Change gameplay flow, on-screen messages, or keyboard
+                  bindings.</td>
+            </tr>
+            <tr>
+              <td data-label="File"><code>img/*.png</code></td>
+              <td data-label="Purpose">Six hand sprites: three for the player, three for the dealer.</td>
+              <td data-label="Edit this file to...">Replace the artwork with your own.</td>
+            </tr>
+            <tr>
+              <td data-label="File"><code>LICENSE.txt</code></td>
+              <td data-label="Purpose">Plain-text summary of the Envato licence terms and the author
+                  contact address.</td>
+              <td data-label="Edit this file to...">Read only. Keep this file with the project.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         05 INSTALLATION GUIDE
+         ========================================================== -->
+    <section class="doc-section" id="installation">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <h2>Installation Guide</h2>
+      </div>
+
+      <p class="intro">
+        There is nothing to compile and nothing to install on the server. Upload
+        the folder and open it.
+      </p>
+
+      <h3>5.1 Requirements</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Requirement</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Requirement">Web browser</td><td data-label="Details">Any current version of Chrome, Edge, Firefox, or Safari</td></tr>
+            <tr><td data-label="Requirement">Web server</td><td data-label="Details">Any static host: shared hosting, cPanel, Apache, Nginx, GitHub Pages, Netlify, Vercel, or similar</td></tr>
+            <tr><td data-label="Requirement">Server language</td><td data-label="Details">Not required. No PHP, Node.js, Python, or database</td></tr>
+            <tr><td data-label="Requirement">Build tools</td><td data-label="Details">Not required. No npm install, no bundler, no compiler</td></tr>
+            <tr><td data-label="Requirement">Text editor</td><td data-label="Details">Any editor for configuration changes: VS Code, Sublime Text, Notepad++</td></tr>
+            <tr><td data-label="Requirement">Internet access</td><td data-label="Details">Optional. Used only to fetch the two Google Fonts families</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>5.2 Unpack the download</h3>
+      <ol>
+        <li>Download the purchased archive from your Envato downloads page.
+            Choose <strong>All files &amp; documentation</strong>.</li>
+        <li>Extract the archive on your computer.</li>
+        <li>Locate the game folder containing <code>index.html</code> together
+            with the <code>css</code>, <code>js</code>, and <code>img</code>
+            folders. This is the folder you will upload.</li>
+      </ol>
+
+      <h3>5.3 Run it locally</h3>
+      <p>
+        <strong>Quick check:</strong> double-click <code>index.html</code>. The
+        game runs directly from the file system in most browsers.
+      </p>
+      <p>
+        <strong>Recommended:</strong> serve the folder over a local web server.
+        This matches production conditions and avoids browser restrictions that
+        can apply to pages opened from disk. Use any one of the following from
+        inside the project folder.
+      </p>
+
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">Local server &mdash; choose one</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code># Python 3 (pre-installed on macOS and most Linux systems)
+python3 -m http.server 8000
+
+# Node.js
+npx serve .
+
+# PHP
+php -S localhost:8000</code></pre>
+      </div>
+
+      <p>
+        Then open <code>http://localhost:8000</code> in your browser. In Visual
+        Studio Code you can instead install the <em>Live Server</em> extension,
+        right-click <code>index.html</code>, and choose
+        <em>Open with Live Server</em>.
+      </p>
+
+      <h3>5.4 Upload to a web server</h3>
+      <ol class="flow">
+        <li><strong>Connect to your hosting</strong>
+            Use an FTP or SFTP client such as FileZilla, or the File Manager in
+            cPanel, Plesk, or your host's control panel.</li>
+        <li><strong>Choose the destination folder</strong>
+            To serve the game at your domain root, upload into
+            <code>public_html</code>, <code>www</code>, or <code>htdocs</code>.
+            To serve it in a subfolder, create for example
+            <code>public_html/rps/</code> and upload there.</li>
+        <li><strong>Upload the whole structure</strong>
+            Transfer <code>index.html</code> and the complete <code>css</code>,
+            <code>js</code>, and <code>img</code> folders. Preserve the folder
+            names and the file names exactly.</li>
+        <li><strong>Set permissions if prompted</strong>
+            Standard static permissions are sufficient: 644 for files and 755
+            for folders. No file needs to be writable by the server.</li>
+        <li><strong>Open the URL</strong>
+            Visit <code>https://yourdomain.com/</code> or
+            <code>https://yourdomain.com/rps/</code>. The boot loader appears,
+            then the game.</li>
+      </ol>
+
+      <div class="note">
+        <span class="note-label">Paths</span>
+        <p>
+          All internal paths are relative, so the game works at the domain root
+          or in any subfolder without modification. Do not upload the files
+          individually into a flat folder; the <code>css/</code>,
+          <code>js/</code>, and <code>img/</code> structure must be preserved.
+        </p>
+      </div>
+
+      <h3>5.5 Embed in an existing page</h3>
+      <p>
+        To place the game inside another site, upload it to its own folder and
+        embed it in an iframe.
+      </p>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">HTML</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>&lt;iframe src="/rps/index.html"
+        title="Casino Rock Paper Scissors"
+        style="width:100%;height:760px;border:0;"
+        allow="autoplay"&gt;&lt;/iframe&gt;</code></pre>
+      </div>
+      <p>
+        Sound still requires a tap or click inside the frame, because browsers
+        only allow audio to start after a user gesture. Browser storage may be
+        unavailable in a sandboxed frame; the game detects this and continues
+        with a session-only balance instead of failing.
+      </p>
+
+      <h3>5.6 Confirm a successful installation</h3>
+      <ul>
+        <li>The boot loader progresses to 100% and disappears.</li>
+        <li>Three hand sprites are visible, not dashed placeholder boxes.</li>
+        <li>The balance shows $1,000.00 on a first visit.</li>
+        <li>Pressing Play and choosing a hand produces a shake, a reveal, and a
+            result toast.</li>
+        <li>The browser console shows no red errors.</li>
+      </ul>
+    </section>
+
+    <!-- ==========================================================
+         06 CONFIGURATION & CUSTOMIZATION
+         ========================================================== -->
+    <section class="doc-section" id="configuration">
+      <div class="section-head">
+        <span class="section-num">06</span>
+        <h2>Configuration &amp; Customization</h2>
+      </div>
+
+      <p class="intro">
+        Almost every gameplay value lives in <code>js/config.js</code>. The
+        interface, the mathematics, and the on-screen rules text all read from
+        that one object, so a change made there is applied everywhere at once.
+      </p>
+
+      <h3>6.1 Wallet settings</h3>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">js/config.js</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>wallet: {
+    startingBalance: 1000.00,
+    refillAmount: 500.00,
+    maxBalance: 10000000,
+    persist: true,               // remember demo balance between sessions
+    storageKey: 'crps_wallet_v1'
+}</code></pre>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Key</th><th>Default</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Key"><code>startingBalance</code></td><td class="num" data-label="Default">1000.00</td><td data-label="Effect">Balance given to a first-time player</td></tr>
+            <tr><td data-label="Key"><code>refillAmount</code></td><td class="num" data-label="Default">500.00</td><td data-label="Effect">Credit added by the plus button next to the balance</td></tr>
+            <tr><td data-label="Key"><code>maxBalance</code></td><td class="num" data-label="Default">10000000</td><td data-label="Effect">Hard ceiling on the balance</td></tr>
+            <tr><td data-label="Key"><code>persist</code></td><td class="num" data-label="Default">true</td><td data-label="Effect">Set to <code>false</code> to reset the balance on every page load</td></tr>
+            <tr><td data-label="Key"><code>storageKey</code></td><td data-label="Default"><code>crps_wallet_v1</code></td><td data-label="Effect">Browser storage key. Change it to force every player to start fresh</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>6.2 Stake settings</h3>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">js/config.js</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>bet: {
+    min: 1,
+    max: 10000,
+    defaultAmount: 10,
+    stepSmall: 1,                // used below stepThreshold
+    stepLarge: 5,                // used at or above stepThreshold
+    stepThreshold: 5,
+    decimals: 2
+}</code></pre>
+      </div>
+      <p>
+        The plus and minus buttons step by <code>stepSmall</code> under the
+        threshold and <code>stepLarge</code> at or above it, so small stakes
+        adjust finely and large stakes adjust quickly. Every entered value is
+        clamped between <code>min</code> and the lower of <code>max</code> and
+        the current balance.
+      </p>
+
+      <h3>6.3 Payouts and RTP</h3>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">js/config.js</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>math: {
+    singleMultiplier: 1.96,
+    victoryLadder: [1.96, 3.92, 7.84, 15.68, 31.36, 62.72, 125.44],
+    rtp: {
+        single: 0.960,
+        victory: [0.960, 0.935, 0.900, 0.850, 0.780, 0.700, 0.600]
+    },
+    tieChance: 0.00,
+    minWinProbability: 0.01,
+    maxWinProbability: 0.99
+}</code></pre>
+      </div>
+      <ul>
+        <li><strong><code>singleMultiplier</code></strong> &mdash; the payout on
+            the original stake for one won round in Single mode.</li>
+        <li><strong><code>victoryLadder</code></strong> &mdash; cumulative
+            multipliers on the original stake. The number of entries defines the
+            number of rungs; the interface builds the ladder from this array.</li>
+        <li><strong><code>rtp.single</code></strong> &mdash; the target return
+            for Single mode, expressed as a decimal fraction.</li>
+        <li><strong><code>rtp.victory</code></strong> &mdash; the target return
+            for the decision taken at each rung. It must contain one entry per
+            ladder rung.</li>
+        <li><strong><code>tieChance</code></strong> &mdash; probability of a
+            push. At <code>0</code> the game is strictly win or lose. Ties are
+            return-neutral, so raising this value does not change the RTP; the
+            win probability is rebalanced automatically.</li>
+        <li><strong><code>minWinProbability</code> /
+            <code>maxWinProbability</code></strong> &mdash; safety bounds applied
+            to the calculated win probability.</li>
+      </ul>
+
+      <div class="note warn">
+        <span class="note-label">Keep the arrays aligned</span>
+        <p>
+          <code>victoryLadder</code> and <code>rtp.victory</code> must have the
+          same length. If you add a rung to one, add the matching value to the
+          other. Setting an RTP above the step multiplier will push the win
+          probability into the clamp and the realised return will no longer
+          match the number you entered.
+        </p>
+      </div>
+
+      <h3>6.4 Animation timings</h3>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">js/config.js</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>timing: {
+    shakeDuration: 1500,         // must match the .shake-* CSS animation
+    shakeSoundInterval: 300,
+    revealDelay: 700,            // reveal hands -> resolve outcome
+    toastDuration: 2200,
+    streakAdvanceDelay: 1100     // pause before the next streak round
+}</code></pre>
+      </div>
+      <p>
+        All values are milliseconds. Lower them for a faster game. If you change
+        <code>shakeDuration</code>, also change the matching animation length in
+        <code>css/styles.css</code>, in section 07 of the stylesheet:
+      </p>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">css/styles.css</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>.shake-left  { animation: shakeSyncLeft  1.5s ease-in-out; }
+.shake-right { animation: shakeSyncRight 1.5s ease-in-out; }</code></pre>
+      </div>
+
+      <h3>6.5 Replacing the hand artwork</h3>
+      <p>
+        The six sprites are declared in the <code>assets</code> block. Either
+        overwrite the PNG files in <code>img/</code> using the existing names, or
+        rename your files and update the paths here.
+      </p>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">js/config.js</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>assets: {
+    player: {
+        rock:     'img/player-rock.png',
+        paper:    'img/player-paper.png',
+        scissors: 'img/player-sesiorr.png'
+    },
+    robot: {
+        rock:     'img/robot-rock.png',
+        paper:    'img/robot-paper.png',
+        scissors: 'img/robot-sesior.png'
+    }
+}</code></pre>
+      </div>
+      <p>Recommendations for replacement artwork:</p>
+      <ul>
+        <li>Use PNG with a transparent background.</li>
+        <li>Use a square canvas so the three hands align. The stylesheet scales
+            them to a fluid size, so roughly 400&times;400 pixels is ample.</li>
+        <li>Keep the player and dealer hands visually distinct, since they face
+            each other during the reveal.</li>
+        <li>Compress the files before deployment; they are the only binary
+            assets in the project.</li>
+      </ul>
+      <div class="note warn">
+        <span class="note-label">Three places reference the sprites</span>
+        <p>
+          Hand images are also referenced directly in <code>index.html</code>,
+          in the selection buttons and in the rules drawer. If you rename the
+          image files, update those <code>&lt;img src&gt;</code> attributes as
+          well as <code>js/config.js</code>.
+        </p>
+      </div>
+
+      <h3>6.6 Colours, sizes, and theme</h3>
+      <p>
+        The stylesheet opens with a token block. Editing these variables
+        re-themes the entire interface without touching any other rule.
+      </p>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">css/styles.css &mdash; 01 Tokens</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>:root {
+    --app-bg: #070b14;
+    --gold: #f59e0b;
+    --gold-light: #fbbf24;
+    --green: #10b981;
+    --cyan: #38bdf8;
+    --red: #ef4444;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+    --hand-size: clamp(58px, min(21vw, 13.5vh), 96px);
+    --battle-hand-size: clamp(64px, min(24vw, 15vh), 112px);
+    --gap-hands: clamp(10px, 4vw, 22px);
+    --radius-lg: 18px;
+    --radius-md: 14px;
+}</code></pre>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Token</th><th>Controls</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Token"><code>--gold</code>, <code>--gold-light</code></td><td data-label="Controls">Primary accent: multiplier pills, trophies, winning glow</td></tr>
+            <tr><td data-label="Token"><code>--green</code>, <code>--green-bright</code></td><td data-label="Controls">Cash-out button and positive figures</td></tr>
+            <tr><td data-label="Token"><code>--cyan</code></td><td data-label="Controls">Secondary accent and ambient page glow</td></tr>
+            <tr><td data-label="Token"><code>--red</code></td><td data-label="Controls">Losses and negative figures</td></tr>
+            <tr><td data-label="Token"><code>--hand-size</code>, <code>--battle-hand-size</code></td><td data-label="Controls">On-screen size of the hand sprites</td></tr>
+            <tr><td data-label="Token"><code>--radius-lg</code>, <code>--radius-md</code></td><td data-label="Controls">Corner rounding across panels and buttons</td></tr>
+            <tr><td data-label="Token"><code>--clay-btn-shadow</code></td><td data-label="Controls">The layered clay shadow used by raised controls</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The page background gradient is set on the <code>body</code> rule in
+        section 02 of the stylesheet. Larger-screen sizing, short-screen sizing,
+        and landscape sizing are handled in sections 15 and 16, where several
+        tokens are redefined per breakpoint.
+      </p>
+
+      <h3>6.7 Fonts</h3>
+      <p>
+        Two families are requested in the <code>&lt;head&gt;</code> of
+        <code>index.html</code>. To use different typefaces, replace that
+        <code>&lt;link&gt;</code> and update <code>--font-sans</code> and
+        <code>--font-mono</code>. To remove the external request entirely,
+        delete the link and the preconnect tags; the declared system fallbacks
+        take over automatically.
+      </p>
+
+      <h3>6.8 Sounds</h3>
+      <p>
+        There are no audio files to swap. Each effect is a short function in
+        <code>js/audio.js</code> that builds a tone from an oscillator.
+      </p>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">js/audio.js</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>var BANK = {
+    click:   function () { tone({ type: 'square', from: 500, to: 1000, ... }); },
+    shake:   function () { tone({ type: 'triangle', from: 120, to: 60, ... }); },
+    win:     function () { /* four-note ascending arpeggio */ },
+    loss:    function () { tone({ type: 'sawtooth', from: 180, to: 80, ... }); },
+    tie:     function () { tone({ type: 'triangle', from: 400, to: 400, ... }); },
+    cashout: function () { /* four-note ascending arpeggio, brighter */ },
+    streak:  function () { tone({ type: 'sine', from: 880, to: 1320, ... }); }
+};</code></pre>
+      </div>
+      <ul>
+        <li><strong>Raise or lower a pitch</strong> &mdash; edit
+            <code>from</code> and <code>to</code>.</li>
+        <li><strong>Change the character</strong> &mdash; set <code>type</code>
+            to <code>sine</code>, <code>square</code>, <code>triangle</code>, or
+            <code>sawtooth</code>.</li>
+        <li><strong>Change the volume</strong> &mdash; edit <code>gain</code>
+            per sound, or <code>audio.masterVolume</code> in
+            <code>js/config.js</code> for the whole game.</li>
+        <li><strong>Silence one effect</strong> &mdash; replace its function
+            body with nothing.</li>
+        <li><strong>Start muted</strong> &mdash; set
+            <code>audio.enabledByDefault</code> to <code>false</code> in
+            <code>js/config.js</code>.</li>
+      </ul>
+
+      <h3>6.9 Icons</h3>
+      <p>
+        Icons are inline SVG path data in <code>js/icons.js</code>, drawn on a
+        24&times;24 grid with <code>currentColor</code> as the stroke. To change
+        an icon, replace its path string. To place an existing icon anywhere in
+        the markup:
+      </p>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">index.html</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>&lt;span data-icon="trophy" data-icon-size="16"&gt;&lt;/span&gt;</code></pre>
+      </div>
+      <p>
+        Available names: <code>plus</code>, <code>minus</code>, <code>x</code>,
+        <code>help-circle</code>, <code>user</code>, <code>bot</code>,
+        <code>target</code>, <code>trophy</code>, <code>arrow-right</code>,
+        <code>swords</code>, <code>volume-on</code>, <code>volume-off</code>,
+        <code>coins</code>.
+      </p>
+
+      <h3>6.10 Text and wording</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Text</th><th>Where to edit</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Text">Page title, meta description</td><td data-label="Where to edit"><code>index.html</code>, <code>&lt;head&gt;</code></td></tr>
+            <tr><td data-label="Text">Boot loader wording, button labels, mode names, rules headings</td><td data-label="Where to edit"><code>index.html</code></td></tr>
+            <tr><td data-label="Text">Single-mode rule sentence and the ladder list</td><td data-label="Where to edit">Generated at runtime by <code>renderRulesCopy()</code> in <code>js/game.js</code></td></tr>
+            <tr><td data-label="Text">Hints such as &ldquo;Pick your hand&rdquo;</td><td data-label="Where to edit"><code>renderHint()</code> in <code>js/game.js</code></td></tr>
+            <tr><td data-label="Text">Toast messages such as &ldquo;Streak broken&rdquo;</td><td data-label="Where to edit">The <code>resolve*</code> functions in <code>js/game.js</code></td></tr>
+            <tr><td data-label="Text">Currency symbol and number format</td><td data-label="Where to edit"><code>formatCurrency()</code> in <code>js/game.js</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        To change the currency, edit <code>formatCurrency()</code>. It uses the
+        browser's own number formatter, so switching locale and symbol is a
+        one-line change.
+      </p>
+
+      <h3>6.11 Win rules</h3>
+      <p>
+        Which hand beats which is declared in configuration rather than hardcoded
+        in the engine. The losing map is derived automatically, so a valid cycle
+        of any three hands works without further changes.
+      </p>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">js/config.js</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>beats: {
+    rock: 'scissors',
+    paper: 'rock',
+    scissors: 'paper'
+},
+hands: ['rock', 'paper', 'scissors']</code></pre>
+      </div>
+
+      <h3>6.12 Environment variables</h3>
+      <p>
+        <strong>Not applicable.</strong> The project is fully client-side and
+        reads no environment file, API key, or server configuration.
+      </p>
+    </section>
+
+    <!-- ==========================================================
+         07 CODE ARCHITECTURE
+         ========================================================== -->
+    <section class="doc-section" id="architecture">
+      <div class="section-head">
+        <span class="section-num">07</span>
+        <h2>Code Architecture &amp; Logic Overview</h2>
+      </div>
+
+      <p class="intro">
+        Each script wraps itself in an immediately invoked function and publishes
+        one object on <code>window</code>. Nothing else is global, so the game
+        can share a page with other scripts without collisions.
+      </p>
+
+      <h3>7.1 Load order</h3>
+      <p>
+        The scripts at the bottom of <code>index.html</code> must stay in this
+        order, because each one reads the object published by the one before it.
+      </p>
+      <div class="table-wrap keep-table">
+        <table>
+          <thead><tr><th>#</th><th>File</th><th>Publishes</th><th>Responsibility</th></tr></thead>
+          <tbody>
+            <tr><td class="num" data-label="#">1</td><td data-label="File"><code>js/config.js</code></td><td data-label="Publishes"><code>GAME_CONFIG</code></td><td data-label="Responsibility">All settings and the asset list</td></tr>
+            <tr><td class="num" data-label="#">2</td><td data-label="File"><code>js/icons.js</code></td><td data-label="Publishes"><code>Icons</code></td><td data-label="Responsibility">Replaces every <code>data-icon</code> placeholder with an SVG</td></tr>
+            <tr><td class="num" data-label="#">3</td><td data-label="File"><code>js/audio.js</code></td><td data-label="Publishes"><code>SoundEngine</code></td><td data-label="Responsibility">Sound synthesis and the mute preference</td></tr>
+            <tr><td class="num" data-label="#">4</td><td data-label="File"><code>js/engine.js</code></td><td data-label="Publishes"><code>CasinoEngine</code></td><td data-label="Responsibility">Randomness, probability, outcome selection</td></tr>
+            <tr><td class="num" data-label="#">5</td><td data-label="File"><code>js/preloader.js</code></td><td data-label="Publishes"><code>AssetLoader</code></td><td data-label="Responsibility">Image loading, progress, fallbacks</td></tr>
+            <tr><td class="num" data-label="#">6</td><td data-label="File"><code>js/game.js</code></td><td data-label="Publishes"><code>CasinoRPS</code></td><td data-label="Responsibility">Controller: state, DOM, input, round flow</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="scroll-hint">Scroll the table sideways to see every column</p>
+
+      <h3>7.2 Startup sequence</h3>
+      <ol class="flow">
+        <li><strong>Controller boots</strong>
+            <code>game.js</code> waits for the document, then guards against
+            running twice.</li>
+        <li><strong>Interface prepared</strong>
+            DOM references are cached, icons are rendered, the multiplier ladder
+            is built from the configuration array, and the rules text is
+            generated from the live payout values.</li>
+        <li><strong>Balance restored</strong>
+            The stored demo balance and sound preference are read from browser
+            storage, if present and permitted.</li>
+        <li><strong>Assets preloaded</strong>
+            The preloader downloads and decodes all six sprites, updating the
+            progress bar. Failures are recorded rather than thrown, and a
+            12-second timeout guarantees the game starts regardless.</li>
+        <li><strong>Play begins</strong>
+            The loader is removed and the game enters the betting state.</li>
+      </ol>
+
+      <h3>7.3 The state machine</h3>
+      <p>
+        The controller holds one state variable at all times. Every control is
+        enabled or disabled from that value, which is why a stake cannot be
+        edited mid-round and a hand cannot be picked before a stake is placed.
+      </p>
+      <div class="pill-row">
+        <span class="pill gold">BOOT</span>
+        <span class="pill">BETTING</span>
+        <span class="pill">SELECTING</span>
+        <span class="pill">BATTLE</span>
+        <span class="pill">RESULT</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>State</th><th>What is possible</th></tr></thead>
+          <tbody>
+            <tr><td data-label="State"><code>BOOT</code></td><td data-label="What is possible">Assets are loading. All controls locked.</td></tr>
+            <tr><td data-label="State"><code>BETTING</code></td><td data-label="What is possible">Stake can be edited, mode can be switched, Play is available. A live streak can still be cashed out.</td></tr>
+            <tr><td data-label="State"><code>SELECTING</code></td><td data-label="What is possible">Stake is committed. Hand buttons are live; cash out is available during a streak.</td></tr>
+            <tr><td data-label="State"><code>BATTLE</code></td><td data-label="What is possible">Shake and reveal are running. Everything is locked.</td></tr>
+            <tr><td data-label="State"><code>RESULT</code></td><td data-label="What is possible">Outcome applied and the toast is showing. Dismissing it returns the game to betting.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>7.4 One round, end to end</h3>
+      <ol class="flow">
+        <li><strong>Place the stake</strong>
+            The typed value is normalised and validated. The stake is deducted
+            immediately and added to the session staked total. In Victory mode
+            the streak counters are initialised here.</li>
+        <li><strong>Choose a hand</strong>
+            The chosen hand is stored and the arena switches to the battle view.</li>
+        <li><strong>Decide the outcome</strong>
+            The engine is asked for a result for the current mode and rung. It
+            solves the win probability from the RTP schedule, draws a secure
+            random number, and returns WIN, TIE, or LOSS. The dealer hand is then
+            selected to produce that result against the player's hand.</li>
+        <li><strong>Animate</strong>
+            Both hands shake for the configured duration with a repeating sound,
+            then the real sprites are painted and the winner is highlighted.</li>
+        <li><strong>Settle</strong>
+            After the reveal delay the outcome is applied to the balance, the
+            statistics, and the ladder, and a toast is shown.</li>
+        <li><strong>Return</strong>
+            Single mode goes back to betting. A Victory win re-opens hand
+            selection on the next rung. A Victory loss clears the streak.</li>
+      </ol>
+
+      <div class="note">
+        <span class="note-label">Design note</span>
+        <p>
+          The outcome is decided before the dealer's hand is chosen. The
+          player's choice therefore never changes their odds, only which sprite
+          the dealer shows. This is the standard model for an RTP-controlled
+          casino title and is what keeps the configured return exact.
+        </p>
+      </div>
+
+      <h3>7.5 How the payout mathematics works</h3>
+      <p>
+        The engine works backwards from the return you configured to the
+        probability that produces it.
+      </p>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">The relationship</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>RTP  = pTie x 1 + pWin x stepMultiplier
+
+so   pWin = (RTP - pTie) / stepMultiplier</code></pre>
+      </div>
+      <p>
+        In Single mode the step multiplier is <code>singleMultiplier</code>. In
+        Victory mode each rung is treated as a fresh decision &mdash; risk what
+        is currently banked for the next multiple &mdash; so the step multiplier
+        is the current ladder value divided by the previous one. With the shipped
+        configuration that produces the following table.
+      </p>
+      <div class="table-wrap keep-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Rung</th><th>Cumulative</th><th>Step</th>
+              <th>Rung RTP</th><th>Win chance</th>
+              <th>Chance of reaching</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="num" data-label="Rung">1</td><td class="num" data-label="Cumulative">1.96&times;</td><td class="num" data-label="Step">1.96&times;</td><td class="num" data-label="Rung RTP">96.0%</td><td class="num" data-label="Win chance">48.98%</td><td class="num" data-label="Chance of reaching">48.98%</td></tr>
+            <tr><td class="num" data-label="Rung">2</td><td class="num" data-label="Cumulative">3.92&times;</td><td class="num" data-label="Step">2.00&times;</td><td class="num" data-label="Rung RTP">93.5%</td><td class="num" data-label="Win chance">46.75%</td><td class="num" data-label="Chance of reaching">22.90%</td></tr>
+            <tr><td class="num" data-label="Rung">3</td><td class="num" data-label="Cumulative">7.84&times;</td><td class="num" data-label="Step">2.00&times;</td><td class="num" data-label="Rung RTP">90.0%</td><td class="num" data-label="Win chance">45.00%</td><td class="num" data-label="Chance of reaching">10.30%</td></tr>
+            <tr><td class="num" data-label="Rung">4</td><td class="num" data-label="Cumulative">15.68&times;</td><td class="num" data-label="Step">2.00&times;</td><td class="num" data-label="Rung RTP">85.0%</td><td class="num" data-label="Win chance">42.50%</td><td class="num" data-label="Chance of reaching">4.38%</td></tr>
+            <tr><td class="num" data-label="Rung">5</td><td class="num" data-label="Cumulative">31.36&times;</td><td class="num" data-label="Step">2.00&times;</td><td class="num" data-label="Rung RTP">78.0%</td><td class="num" data-label="Win chance">39.00%</td><td class="num" data-label="Chance of reaching">1.71%</td></tr>
+            <tr><td class="num" data-label="Rung">6</td><td class="num" data-label="Cumulative">62.72&times;</td><td class="num" data-label="Step">2.00&times;</td><td class="num" data-label="Rung RTP">70.0%</td><td class="num" data-label="Win chance">35.00%</td><td class="num" data-label="Chance of reaching">0.60%</td></tr>
+            <tr><td class="num" data-label="Rung">7</td><td class="num" data-label="Cumulative">125.44&times;</td><td class="num" data-label="Step">2.00&times;</td><td class="num" data-label="Rung RTP">60.0%</td><td class="num" data-label="Win chance">30.00%</td><td class="num" data-label="Chance of reaching">0.18%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="scroll-hint">Scroll the table sideways to see every column</p>
+      <p>
+        Read the rung RTP as the return on the decision to attempt that rung, not
+        as the return on the whole session. Because the schedule tightens as the
+        ladder climbs, a player who always cashes out after the first win plays
+        at 96.0%, while a player who always rides to the seventh rung returns
+        about 22.5% of stake on average. Cashing out is therefore a genuine
+        decision rather than a formality. Adjust the <code>rtp.victory</code>
+        array to change that balance.
+      </p>
+
+      <h3>7.6 Randomness</h3>
+      <p>
+        Random values come from <code>crypto.getRandomValues</code>, a 32-bit
+        unsigned integer scaled into the range 0 to 1. Where the Web Crypto API
+        is unavailable the engine falls back to <code>Math.random()</code>, so
+        the game never fails to produce an outcome.
+      </p>
+
+      <h3>7.7 Data flow</h3>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">Round data flow</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>config.js  ->  engine.js  ->  game.js  ->  DOM
+ settings      probability     balance      wallet, ladder,
+ and RTP       and outcome     and state    toast, statistics
+                                   |
+                                   +--> localStorage (balance, sound)
+                                   +--> SoundEngine  (effect for the outcome)
+                                   +--> AssetLoader  (sprite for each hand)</code></pre>
+      </div>
+
+      <h3>7.8 Timer discipline</h3>
+      <p>
+        No part of the game calls <code>setTimeout</code> directly. Every
+        scheduled callback is registered with an internal timer helper that can
+        cancel all pending work at once. This is what stops a callback left over
+        from a finished round from resetting the arena in the middle of the next
+        one. Placing a stake and cashing out both clear all pending timers first.
+      </p>
+
+      <h3>7.9 Public API</h3>
+      <p>
+        The controller exposes a small object for quality assurance and for host
+        pages that need to read the game state.
+      </p>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">window.CasinoRPS</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>CasinoRPS.getState();      // 'BETTING' | 'SELECTING' | 'BATTLE' | 'RESULT'
+CasinoRPS.getWallet();     // current demo balance as a number
+CasinoRPS.getStats();      // { rounds, wins, staked, returned, profit }
+CasinoRPS.setWallet(2500); // overwrite the demo balance</code></pre>
+      </div>
+      <div class="note warn">
+        <span class="note-label">Before release</span>
+        <p>
+          <code>setWallet()</code> lets anyone with a browser console change the
+          demo balance. Remove it from the exported object in
+          <code>js/game.js</code> if you do not want that behaviour in
+          production.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         08 PERFORMANCE & OPTIMIZATION
+         ========================================================== -->
+    <section class="doc-section" id="performance">
+      <div class="section-head">
+        <span class="section-num">08</span>
+        <h2>Performance &amp; Optimization Notes</h2>
+      </div>
+
+      <p class="intro">
+        The game is deliberately small. A first load transfers one HTML file, one
+        stylesheet, six small scripts, and six PNG sprites &mdash; nothing else.
+      </p>
+
+      <h3>8.1 What keeps it light</h3>
+      <ul>
+        <li><strong>No runtime dependencies.</strong> No framework, no icon
+            library, no audio library, no analytics. Nothing to download, resolve,
+            or keep up to date.</li>
+        <li><strong>No audio files.</strong> All sounds are generated from
+            oscillators, removing every audio request from the network.</li>
+        <li><strong>Inline SVG icons.</strong> Icons cannot be lost to a blocked
+            or updated content delivery network, and cost no extra request.</li>
+        <li><strong>Fonts requested from the page, not the stylesheet.</strong>
+            A font import inside CSS cannot begin downloading until the CSS has
+            been fetched and parsed. The link tag in the head avoids that second
+            round trip, and preconnect hints warm the connection.</li>
+        <li><strong>Sprites preloaded and decoded once</strong> with
+            <code>decoding="async"</code>, so no hand pops in mid-round.</li>
+        <li><strong>Animation on transform and opacity only.</strong> The shake,
+            the winner scale, and the loser fade are all properties the browser
+            can animate on the compositor, which keeps the frame rate steady on
+            mobile.</li>
+        <li><strong>No resize listeners.</strong> Layout responds through CSS
+            <code>clamp()</code> and viewport units, so resizing and device
+            rotation cost no JavaScript.</li>
+        <li><strong>DOM references cached once</strong> at boot rather than looked
+            up on every frame or every round.</li>
+        <li><strong>Sound nodes released</strong> when each tone ends, so long
+            sessions do not accumulate audio nodes.</li>
+        <li><strong>Timers tracked and cancelled</strong>, preventing orphaned
+            callbacks from stacking up during rapid play.</li>
+        <li><strong>Shake sound suppressed on hidden tabs</strong>, so a
+            backgrounded game does not keep making noise.</li>
+      </ul>
+
+      <h3>8.2 Frame rate and memory</h3>
+      <p>
+        The interface is standard DOM and CSS, not a canvas render loop, so there
+        is no continuous frame budget to manage. Animation runs only during the
+        1.5-second shake and the reveal. Memory use is effectively constant: six
+        decoded images, a handful of DOM nodes, and one audio context.
+      </p>
+
+      <h3>8.3 Recommendations before going live</h3>
+      <ol>
+        <li><strong>Compress the sprites.</strong> Run the PNGs through an
+            optimiser such as TinyPNG or ImageOptim. They are the largest assets
+            in the project.</li>
+        <li><strong>Enable gzip or Brotli compression</strong> for HTML, CSS, and
+            JavaScript on your server. Most hosts enable this by default.</li>
+        <li><strong>Set long cache headers</strong> for the <code>css</code>,
+            <code>js</code>, and <code>img</code> folders, and add a version
+            string to the file names or query strings when you deploy an update.</li>
+        <li><strong>Serve over HTTPS with HTTP/2</strong>, which handles the
+            small number of parallel requests efficiently.</li>
+        <li><strong>Self-host the fonts</strong> if you want to remove the last
+            external request, or delete the font link and use the system
+            fallbacks.</li>
+        <li><strong>Minify the CSS and JavaScript</strong> for production if your
+            deployment process supports it. Keep the original commented files for
+            future edits.</li>
+        <li><strong>Remove the simulation helper</strong> from
+            <code>js/engine.js</code>. It is a quality-assurance tool and is
+            marked as safe to strip.</li>
+      </ol>
+    </section>
+
+    <!-- ==========================================================
+         09 COMPATIBILITY & REQUIREMENTS
+         ========================================================== -->
+    <section class="doc-section" id="compatibility">
+      <div class="section-head">
+        <span class="section-num">09</span>
+        <h2>Compatibility &amp; Requirements</h2>
+      </div>
+
+      <h3>9.1 Supported browsers</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Browser</th><th>Minimum</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Browser">Google Chrome</td><td data-label="Minimum">88+</td><td data-label="Notes">Fully supported</td></tr>
+            <tr><td data-label="Browser">Microsoft Edge</td><td data-label="Minimum">88+</td><td data-label="Notes">Fully supported</td></tr>
+            <tr><td data-label="Browser">Mozilla Firefox</td><td data-label="Minimum">78+</td><td data-label="Notes">Fully supported</td></tr>
+            <tr><td data-label="Browser">Safari (macOS)</td><td data-label="Minimum">14+</td><td data-label="Notes">Fully supported</td></tr>
+            <tr><td data-label="Browser">Safari (iOS / iPadOS)</td><td data-label="Minimum">14+</td><td data-label="Notes">Uses the prefixed audio context where required</td></tr>
+            <tr><td data-label="Browser">Chrome / Samsung Internet (Android)</td><td data-label="Minimum">Current</td><td data-label="Notes">Fully supported</td></tr>
+            <tr><td data-label="Browser">Internet Explorer</td><td data-label="Minimum">&mdash;</td><td data-label="Notes">Not supported. The layout uses modern CSS functions that IE cannot parse</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Older browsers than those listed may still run the game with reduced
+        visual fidelity. The dynamic viewport units used for full-height layouts
+        have a static fallback declared immediately before them.
+      </p>
+
+      <h3>9.2 Browser features used</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Feature</th><th>Used for</th><th>If unavailable</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Feature">Web Crypto</td><td data-label="Used for">Secure random outcomes</td><td data-label="If unavailable">Falls back to <code>Math.random()</code></td></tr>
+            <tr><td data-label="Feature">Web Audio</td><td data-label="Used for">All sound effects</td><td data-label="If unavailable">Game runs silently</td></tr>
+            <tr><td data-label="Feature">localStorage</td><td data-label="Used for">Balance and sound preference</td><td data-label="If unavailable">Values become session-only; no error</td></tr>
+            <tr><td data-label="Feature">Promises</td><td data-label="Used for">Asset preloading</td><td data-label="If unavailable">Required. Present in all supported browsers</td></tr>
+            <tr><td data-label="Feature">CSS <code>clamp()</code> and viewport units</td><td data-label="Used for">Fluid sizing</td><td data-label="If unavailable">Required for correct layout</td></tr>
+            <tr><td data-label="Feature">CSS <code>env()</code> safe areas</td><td data-label="Used for">Notch and home-indicator padding</td><td data-label="If unavailable">Falls back to zero padding</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>9.3 Devices and screens</h3>
+      <ul>
+        <li>Phones from roughly 320&nbsp;pixels wide upward, portrait and
+            landscape.</li>
+        <li>Tablets and desktops, where the game is presented as a centred panel
+            up to 720&nbsp;pixels wide.</li>
+        <li>Short screens and landscape phones receive a compressed control dock
+            and a two-column betting panel.</li>
+        <li>Touch, mouse, and keyboard input are all supported. Keyboard shortcut
+            badges are shown only on devices that have a pointer and a keyboard.</li>
+      </ul>
+
+      <h3>9.4 Keyboard reference</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Key</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Key"><span class="kbd">1</span> / <span class="kbd">R</span></td><td data-label="Action">Choose Rock</td></tr>
+            <tr><td data-label="Key"><span class="kbd">2</span> / <span class="kbd">P</span></td><td data-label="Action">Choose Paper</td></tr>
+            <tr><td data-label="Key"><span class="kbd">3</span> / <span class="kbd">S</span></td><td data-label="Action">Choose Scissors</td></tr>
+            <tr><td data-label="Key"><span class="kbd">Space</span> / <span class="kbd">Enter</span></td><td data-label="Action">Place the stake; during a live streak, cash out</td></tr>
+            <tr><td data-label="Key"><span class="kbd">C</span></td><td data-label="Action">Cash out</td></tr>
+            <tr><td data-label="Key"><span class="kbd">+</span> / <span class="kbd">&uarr;</span></td><td data-label="Action">Increase the stake</td></tr>
+            <tr><td data-label="Key"><span class="kbd">&minus;</span> / <span class="kbd">&darr;</span></td><td data-label="Action">Decrease the stake</td></tr>
+            <tr><td data-label="Key"><span class="kbd">M</span></td><td data-label="Action">Switch between Single and Victory</td></tr>
+            <tr><td data-label="Key"><span class="kbd">H</span> / <span class="kbd">?</span></td><td data-label="Action">Open or close the rules drawer</td></tr>
+            <tr><td data-label="Key"><span class="kbd">Esc</span></td><td data-label="Action">Close the rules drawer</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>9.5 Known limitations</h3>
+      <ul>
+        <li><strong>Client-side only.</strong> Outcomes and the balance are
+            computed in the browser. There is no server-side validation. See
+            <a href="#security">Section 11</a>.</li>
+        <li><strong>Demo credits only.</strong> No payment processing, accounts,
+            deposits, or withdrawals are included.</li>
+        <li><strong>Single player.</strong> No multiplayer, leaderboard, chat, or
+            tournament features.</li>
+        <li><strong>English only.</strong> No translation system is included.
+            Text is edited directly in <code>index.html</code> and
+            <code>js/game.js</code>.</li>
+        <li><strong>No round history view.</strong> Session statistics are shown,
+            but individual past rounds are not listed or persisted.</li>
+        <li><strong>Ladder length is configuration-driven but untested at
+            extremes.</strong> The layout is designed around a ladder of roughly
+            five to nine rungs.</li>
+        <li><strong>Fonts require internet access</strong> on first load. Without
+            it the game falls back to system typefaces.</li>
+      </ul>
+    </section>
+
+    <!-- ==========================================================
+         10 TROUBLESHOOTING
+         ========================================================== -->
+    <section class="doc-section" id="troubleshooting">
+      <div class="section-head">
+        <span class="section-num">10</span>
+        <h2>Common Issues &amp; Troubleshooting</h2>
+      </div>
+
+      <p class="intro">
+        Start by opening the browser developer tools with
+        <span class="kbd">F12</span> and reading the Console tab. The game
+        reports missing elements, failed assets, and failed sounds there with a
+        clear prefix.
+      </p>
+
+      <details class="faq">
+        <summary>The hands show as dashed outlined boxes instead of artwork</summary>
+        <div class="faq-body">
+          <p>
+            One or more sprites failed to load, so the preloader substituted its
+            placeholder. The console lists the exact paths that failed.
+          </p>
+          <ul>
+            <li>Confirm the <code>img</code> folder uploaded completely.</li>
+            <li>Check the file names character by character, including
+                <code>player-sesiorr.png</code> and <code>robot-sesior.png</code>.</li>
+            <li>Most web servers are case-sensitive.
+                <code>Player-Rock.PNG</code> will not match
+                <code>player-rock.png</code>.</li>
+            <li>If you renamed the files, update the <code>assets</code> block in
+                <code>js/config.js</code> and the image tags in
+                <code>index.html</code>.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>The page loads with no styling</summary>
+        <div class="faq-body">
+          <p>
+            The stylesheet was not found. Confirm the file is at
+            <code>css/styles.css</code> relative to <code>index.html</code>, and
+            that the <code>css</code> folder was uploaded rather than its
+            contents being placed in the root. Check the Network tab for a 404
+            response.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Nothing happens when I press Play</summary>
+        <div class="faq-body">
+          <p>Work through these in order:</p>
+          <ol>
+            <li>Check the button label. <em>Enter a stake</em> means the field is
+                empty or below the minimum; <em>Not enough funds</em> means the
+                stake exceeds the balance. Use the plus button beside the balance
+                to add demo credit.</li>
+            <li>Check the Console for an error. A JavaScript error in one script
+                can stop the ones after it.</li>
+            <li>Confirm all six scripts loaded, in the order given in
+                <a href="#architecture">Section 7.1</a>.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Icons are missing but everything else works</summary>
+        <div class="faq-body">
+          <p>
+            <code>js/icons.js</code> did not load, or it loaded after
+            <code>js/game.js</code>. Check the script order at the bottom of
+            <code>index.html</code>: configuration, icons, audio, engine,
+            preloader, game.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>There is no sound</summary>
+        <div class="faq-body">
+          <ul>
+            <li>Check the speaker button in the top bar. A crossed-out icon means
+                sound is muted, and the preference is remembered between visits.</li>
+            <li>Browsers only allow audio to start after a real tap or click.
+                Interact with the page once.</li>
+            <li>On iPhone, check the physical silent switch and the device
+                volume.</li>
+            <li>Inside an iframe, add <code>allow="autoplay"</code> to the frame
+                tag.</li>
+            <li>If the console shows a <code>[SoundEngine]</code> warning, the
+                browser does not support Web Audio. The game continues silently.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>The balance did not reset after I changed the starting balance</summary>
+        <div class="faq-body">
+          <p>
+            <code>startingBalance</code> applies only to players with no stored
+            balance. To force a reset for everyone, change
+            <code>wallet.storageKey</code> in <code>js/config.js</code>, for
+            example from <code>crps_wallet_v1</code> to
+            <code>crps_wallet_v2</code>. To reset only your own browser, clear
+            site data for the domain, or run this in the console:
+          </p>
+          <div class="code-block">
+<div class="code-head"><span class="code-caption">Browser console</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>localStorage.removeItem('crps_wallet_v1');
+localStorage.removeItem('crps_sound_v1');
+location.reload();</code></pre>
+          </div>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>My edits do not appear in the browser</summary>
+        <div class="faq-body">
+          <p>
+            The browser is serving a cached copy. Hard-refresh with
+            <span class="kbd">Ctrl</span>&nbsp;+&nbsp;<span class="kbd">F5</span>
+            on Windows or
+            <span class="kbd">Cmd</span>&nbsp;+&nbsp;<span class="kbd">Shift</span>&nbsp;+&nbsp;<span class="kbd">R</span>
+            on macOS. If your host or CDN caches aggressively, clear its cache or
+            add a version query string, for example
+            <code>js/config.js?v=2</code>.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>The game behaves oddly when opened directly from my hard drive</summary>
+        <div class="faq-body">
+          <p>
+            Some browsers restrict storage and certain requests for pages opened
+            with a <code>file://</code> address, so the balance may not persist.
+            Serve the folder through a local web server as described in
+            <a href="#installation">Section 5.3</a>.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>The realised payout percentage does not match the RTP I configured</summary>
+        <div class="faq-body">
+          <ul>
+            <li>Confirm <code>victoryLadder</code> and <code>rtp.victory</code>
+                have the same number of entries.</li>
+            <li>Confirm no configured RTP exceeds its step multiplier. If it
+                does, the win probability is capped and the realised return will
+                differ.</li>
+            <li>Test over a large sample. Short sessions vary widely by nature.
+                Run <code>CasinoEngine.simulate({ rounds: 1e6 })</code> in the
+                console.</li>
+            <li>Remember that a Victory rung RTP describes the decision at that
+                rung, not the whole session. See
+                <a href="#architecture">Section 7.5</a>.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>The layout is cut off on a small or landscape phone</summary>
+        <div class="faq-body">
+          <p>
+            The arena scrolls when there is genuinely not enough room while the
+            control dock stays fixed, so nothing should be unreachable. If a
+            section is clipped, confirm you have not removed the viewport meta
+            tag from <code>index.html</code> or overridden the height rules in
+            sections 15 and 16 of the stylesheet.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Can I change the game to pay out more or less?</summary>
+        <div class="faq-body">
+          <p>
+            Yes. Edit <code>math.rtp.single</code> and
+            <code>math.rtp.victory</code> in <code>js/config.js</code>. The
+            multipliers stay the same and the win probability is recalculated to
+            hit your target. Verify with the simulation helper afterwards.
+          </p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Can I add more rungs to the ladder?</summary>
+        <div class="faq-body">
+          <p>
+            Yes. Add a multiplier to <code>math.victoryLadder</code> and a
+            matching value to <code>math.rtp.victory</code>. The ladder in the
+            interface and the rules text are both generated from the array, so no
+            markup changes are needed.
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ==========================================================
+         11 SECURITY & BEST PRACTICES
+         ========================================================== -->
+    <section class="doc-section" id="security">
+      <div class="section-head">
+        <span class="section-num">11</span>
+        <h2>Security &amp; Best Practices</h2>
+      </div>
+
+      <div class="note stop">
+        <span class="note-label">Read before commercial use</span>
+        <p>
+          This is a client-side template. The outcome engine, the balance, and
+          the payout logic all run in the visitor's browser, where they can be
+          read and modified with standard developer tools. It is safe and
+          appropriate for demo, promotional, and play-for-fun use. It is
+          <strong>not</strong> suitable, on its own, for any deployment where
+          money or anything of value depends on the result.
+        </p>
+      </div>
+
+      <h3>11.1 Validation already in place</h3>
+      <ul>
+        <li><strong>Stake clamping.</strong> Every entered value is parsed,
+            checked for a finite number, floored at the minimum, and capped by
+            both the configured maximum and the current balance before a round
+            can start.</li>
+        <li><strong>State guarding.</strong> Actions check the current state
+            first, so a stake cannot be changed mid-round and a hand cannot be
+            chosen before a stake is placed.</li>
+        <li><strong>Probability clamping.</strong> Calculated win probability is
+            held within configured bounds and the distribution is rebalanced so
+            it always sums to one.</li>
+        <li><strong>Hand validation.</strong> An unrecognised hand is rejected;
+            the engine falls back to a valid hand rather than producing an
+            undefined result.</li>
+        <li><strong>Safe storage.</strong> All reads and writes are wrapped, so a
+            blocked or full storage area degrades to session-only values instead
+            of throwing.</li>
+        <li><strong>Resilient loading.</strong> The preloader never rejects. A
+            missing sprite becomes a placeholder and a hard timeout guarantees the
+            game starts.</li>
+        <li><strong>Double-boot protection.</strong> The controller refuses to
+            initialise twice, which prevents duplicated event handlers in
+            embedded contexts.</li>
+      </ul>
+
+      <h3>11.2 Anti-tampering notes</h3>
+      <p>
+        A determined visitor can edit the stored balance, call the public API, or
+        change values in memory. Minification makes this less convenient but does
+        not prevent it. Nothing running in a browser can.
+      </p>
+      <p>To reduce the surface before release:</p>
+      <ul>
+        <li>Remove <code>setWallet()</code> from the exported
+            <code>CasinoRPS</code> object in <code>js/game.js</code>.</li>
+        <li>Remove the <code>simulate()</code> function from
+            <code>js/engine.js</code>. It is marked as safe to strip.</li>
+        <li>Minify the JavaScript for production.</li>
+        <li>Do not present the demo balance as a real-money balance anywhere in
+            your interface.</li>
+      </ul>
+
+      <h3>11.3 Moving to a server-authoritative model</h3>
+      <p>
+        If you intend to build a real-money or otherwise value-bearing product on
+        this template, the outcome must be decided on a server you control. The
+        code is already structured for this: outcome selection is isolated in
+        <code>js/engine.js</code>, and the controller only asks it for a result.
+      </p>
+      <ol>
+        <li>Reimplement the probability and outcome logic on your server, using a
+            secure server-side random source.</li>
+        <li>Replace the call to <code>generateGameOutcome()</code> in
+            <code>js/game.js</code> with an authenticated request to your
+            endpoint.</li>
+        <li>Hold the balance, the stake, and the streak state on the server, and
+            treat the browser copy as display only.</li>
+        <li>Validate every stake and every cash-out server-side against the
+            recorded session.</li>
+        <li>Log every round for audit, and consider a provably fair scheme
+            publishing a server seed hash before each round.</li>
+      </ol>
+
+      <h3>11.4 Safe deployment</h3>
+      <ul>
+        <li><strong>Serve over HTTPS.</strong> The Web Crypto API is only
+            available in secure contexts; on an insecure origin the engine falls
+            back to a weaker random source.</li>
+        <li><strong>Keep directory listing disabled</strong> on your web server.</li>
+        <li><strong>Add a Content Security Policy.</strong> The game loads no
+            remote scripts and uses no <code>eval</code>. A workable starting
+            point, assuming you keep Google Fonts:</li>
+      </ul>
+      <div class="code-block">
+<div class="code-head"><span class="code-caption">Example response header</span><button type="button" class="copy-btn">Copy</button></div>
+<pre><code>Content-Security-Policy:
+  default-src 'self';
+  img-src 'self' data:;
+  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+  font-src https://fonts.gstatic.com;
+  script-src 'self';
+  frame-ancestors 'self';</code></pre>
+      </div>
+      <p>
+        The <code>data:</code> source is required because the preloader's
+        fallback placeholder is an inline SVG data URL. If you self-host the
+        fonts, remove the two Google domains.
+      </p>
+
+      <h3>11.5 Regulatory responsibility</h3>
+      <p>
+        Games that simulate gambling are regulated differently across
+        jurisdictions, and app stores and advertising networks apply their own
+        rules. You are responsible for confirming that your intended use is
+        lawful where your users are located, including any age gating,
+        responsible-play messaging, or licensing that applies. This documentation
+        is technical guidance and is not legal advice.
+      </p>
+    </section>
+
+    <!-- ==========================================================
+         12 UPDATE & MAINTENANCE
+         ========================================================== -->
+    <section class="doc-section" id="updates">
+      <div class="section-head">
+        <span class="section-num">12</span>
+        <h2>Update &amp; Maintenance Guide</h2>
+      </div>
+
+      <p class="intro">
+        Updates are published through your Envato downloads page. Because the
+        project has no build step and no database, updating means replacing
+        files and reapplying your own changes.
+      </p>
+
+      <h3>12.1 Before you update</h3>
+      <ol class="flow">
+        <li><strong>Back up the live folder</strong>
+            Download or copy the entire deployed folder, including any files you
+            edited.</li>
+        <li><strong>Record your changes</strong>
+            The files most buyers modify are <code>js/config.js</code>,
+            <code>css/styles.css</code>, the sprites in <code>img/</code>, and
+            wording in <code>index.html</code>.</li>
+        <li><strong>Read the changelog</strong>
+            Check the item page for what changed and whether any configuration
+            keys were added, renamed, or removed.</li>
+      </ol>
+
+      <h3>12.2 Applying an update safely</h3>
+      <ol>
+        <li>Extract the new version into a separate folder. Do not unpack it over
+            your live site.</li>
+        <li>Compare the new <code>js/config.js</code> with yours. Copy your values
+            into the new file rather than keeping your old file, so that any new
+            keys are present.</li>
+        <li>Compare the new <code>css/styles.css</code> token block with yours and
+            reapply your colour and sizing changes.</li>
+        <li>Copy your sprites into the new <code>img/</code> folder, keeping the
+            file names the update expects.</li>
+        <li>Reapply any wording changes to the new <code>index.html</code>.</li>
+        <li>Test the assembled folder locally before uploading.</li>
+        <li>Upload the complete folder, overwriting the live files. Then
+            hard-refresh, or bump your cache-busting version string.</li>
+      </ol>
+
+      <div class="note warn">
+        <span class="note-label">Do not overwrite blindly</span>
+        <p>
+          Replacing <code>js/config.js</code> or <code>css/styles.css</code> with
+          the shipped versions discards your customisation. Merge into the new
+          files instead of copying your old ones back, so that new settings
+          introduced by the update are not lost.
+        </p>
+      </div>
+
+      <h3>12.3 Reducing future update work</h3>
+      <ul>
+        <li>Keep every gameplay change in <code>js/config.js</code> rather than
+            editing values inside <code>js/game.js</code> or
+            <code>js/engine.js</code>.</li>
+        <li>Put visual overrides in a small extra stylesheet loaded after
+            <code>css/styles.css</code>, so your changes survive a stylesheet
+            replacement.</li>
+        <li>Keep a short text file listing every file you touched and why.</li>
+        <li>If you are comfortable with version control, keep the project in a
+            repository and commit the untouched release before customising. Each
+            update then becomes a readable difference.</li>
+      </ul>
+
+      <h3>12.4 Post-update checklist</h3>
+      <ul>
+        <li>Boot loader reaches 100% and disappears.</li>
+        <li>All six sprites render, in both the selection view and the reveal.</li>
+        <li>A Single round completes and credits the correct payout.</li>
+        <li>A Victory streak advances, the ladder highlights correctly, and cash
+            out pays the amount shown on the button.</li>
+        <li>Stake presets, the plus and minus buttons, and the keyboard shortcuts
+            all respond.</li>
+        <li>Sound toggles and the preference persists after a refresh.</li>
+        <li>The rules drawer opens, and its multipliers match your configuration.</li>
+        <li>The console is free of errors.</li>
+      </ul>
+
+      <h3>12.5 Versioning your own build</h3>
+      <p>
+        If you maintain a customised copy, keep your own version number and a
+        short changelog alongside the project. A simple three-part number is
+        enough: increase the last part for fixes, the middle for new features,
+        and the first for changes that break an existing setup, such as a payout
+        model rewrite.
+      </p>
+    </section>
+
+    <!-- ==========================================================
+         13 LICENSE
+         ========================================================== -->
+    <section class="doc-section" id="license">
+      <div class="section-head">
+        <span class="section-num">13</span>
+        <h2>License &amp; Usage Information</h2>
+      </div>
+
+      <p class="intro">
+        This product is sold through CodeCanyon (Envato Market) and is covered by
+        the Envato licence you purchased. The summary below reflects the terms in
+        the included <code>LICENSE.txt</code>. The full and authoritative terms
+        are published at
+        <a href="https://codecanyon.net/licenses" target="_blank" rel="noopener">codecanyon.net/licenses</a>.
+      </p>
+
+      <h3>13.1 Which licence do you need</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Question</th><th>Regular License</th><th>Extended License</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Question">End users pay to access the product</td><td data-label="Regular License">No</td><td data-label="Extended License">Yes</td></tr>
+            <tr><td data-label="Question">Number of end products covered</td><td data-label="Regular License">One</td><td data-label="Extended License">One</td></tr>
+            <tr><td data-label="Question">Use in a client project</td><td data-label="Regular License">Yes, if free for that client's end users</td><td data-label="Extended License">Yes, including paid products</td></tr>
+            <tr><td data-label="Question">Modify the source</td><td data-label="Regular License">Yes</td><td data-label="Extended License">Yes</td></tr>
+            <tr><td data-label="Question">Use in a paid app, SaaS, or subscription service</td><td data-label="Regular License">No</td><td data-label="Extended License">Yes</td></tr>
+            <tr><td data-label="Question">Personal or educational use</td><td data-label="Regular License">Yes</td><td data-label="Extended License">Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>13.2 Permitted</h3>
+      <ul>
+        <li>Using the game in one end product, as defined by the licence you
+            bought.</li>
+        <li>Modifying the code, artwork, styling, and payout configuration for
+            that product.</li>
+        <li>Delivering the customised game to a client as part of that project.</li>
+        <li>Charging end users for access under an Extended License.</li>
+      </ul>
+
+      <h3>13.3 Not permitted under any licence</h3>
+      <ul>
+        <li>Reselling, sharing, or publishing the source code, modified or
+            unmodified.</li>
+        <li>Using one licence across multiple end products. One licence covers
+            one project.</li>
+        <li>Redistributing the files as a template, theme, starter kit, or
+            course asset.</li>
+        <li>Claiming authorship of the original code.</li>
+        <li>Including the source in a repository or download that others can
+            obtain.</li>
+      </ul>
+
+      <div class="note">
+        <span class="note-label">Buying more licences</span>
+        <p>
+          A second website or product requires a second licence. If a project
+          that started as free later begins charging users, upgrade to an
+          Extended License before it launches.
+        </p>
+      </div>
+
+      <h3>13.4 Third-party assets</h3>
+      <p>
+        The template loads two open-source typefaces, <em>Plus Jakarta Sans</em>
+        and <em>JetBrains Mono</em>, from Google Fonts. Both are distributed
+        under the SIL Open Font License and may be used in commercial projects.
+        All other code, icons, and sound generation in this product is original.
+        Refer to the licences of any artwork you add yourself.
+      </p>
+    </section>
+
+    <!-- ==========================================================
+         14 SUPPORT
+         ========================================================== -->
+    <section class="doc-section" id="support">
+      <div class="section-head">
+        <span class="section-num">14</span>
+        <h2>Support Information</h2>
+      </div>
+
+      <p class="intro">
+        Thank you for purchasing Casino Rock Paper Scissors. Support is provided
+        by the author, ImpressDev.
+      </p>
+
+      <h3>14.1 How to request support</h3>
+      <ol>
+        <li>Check this documentation first, especially
+            <a href="#troubleshooting">Section 10</a>. Most reports are resolved
+            there.</li>
+        <li>Use the comments or support tab on the CodeCanyon item page, or email
+            <a href="mailto:khondokarragib@gmail.com">khondokarragib@gmail.com</a>.</li>
+        <li>Include the information listed below. Complete reports are usually
+            answered on the first reply; incomplete ones need a round trip before
+            anything can be investigated.</li>
+      </ol>
+
+      <h3>14.2 What to include in your message</h3>
+      <ul>
+        <li>Product name and the version you are running.</li>
+        <li>Your Envato purchase code or username, and which licence you hold.</li>
+        <li>Browser and version, for example Chrome 126.</li>
+        <li>Device and operating system, for example iPhone 13, iOS 17.</li>
+        <li>A URL where the problem can be seen, if the game is online.</li>
+        <li>Exact steps to reproduce the problem, in order.</li>
+        <li>What you expected to happen and what happened instead.</li>
+        <li>A screenshot or screen recording where the issue is visual.</li>
+        <li>Any errors from the browser console, copied as text.</li>
+        <li>A list of files you have modified, and the relevant excerpt from your
+            <code>js/config.js</code> if the issue involves payouts or limits.</li>
+      </ul>
+
+      <h3>14.3 What support covers</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Included</th><th>Not included</th></tr></thead>
+          <tbody>
+            <tr>
+              <td data-label="Included">Defects and errors in the supplied code</td>
+              <td data-label="Not included">Development of new features or custom modifications</td>
+            </tr>
+            <tr>
+              <td data-label="Included">Help installing and running the product as supplied</td>
+              <td data-label="Not included">Installation or configuration of your web hosting</td>
+            </tr>
+            <tr>
+              <td data-label="Included">Answering questions about the documented configuration options</td>
+              <td data-label="Not included">Debugging code you or a third party have written</td>
+            </tr>
+            <tr>
+              <td data-label="Included">Clarifying how the payout model behaves</td>
+              <td data-label="Not included">Building a server-side backend, accounts, or payment processing</td>
+            </tr>
+            <tr>
+              <td data-label="Included">Guidance on applying an official update</td>
+              <td data-label="Not included">Integration with third-party platforms or CMS systems</td>
+            </tr>
+            <tr>
+              <td data-label="Included">&mdash;</td>
+              <td data-label="Not included">Legal, licensing, or gambling-regulation advice</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>14.4 Response times and scope</h3>
+      <ul>
+        <li>Requests are answered in the order received, typically within one to
+            two business days. Weekends and public holidays may add delay.</li>
+        <li>Item support runs for the period stated on the item page and can be
+            extended at purchase or afterwards, under Envato's support policy.</li>
+        <li>Support requires a valid purchase. Please have your purchase code
+            ready.</li>
+        <li>Custom development is available separately. Contact the author with
+            your requirements for a quotation.</li>
+      </ul>
+
+      <div class="note">
+        <span class="note-label">Before reporting a bug</span>
+        <p>
+          Test with the unmodified files from your download in a private browsing
+          window. If the problem does not occur there, it originates in a local
+          modification, and telling us which files you changed will get you an
+          answer far faster.
+        </p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="doc-footer">
+  <p><strong>Casino Rock Paper Scissors</strong> &mdash; HTML5 Casino Game Template</p>
+  <p>Copyright &copy; 2026 ImpressDev. Distributed through CodeCanyon under the Envato Market licence.</p>
+  <p>Support: <a href="mailto:khondokarragib@gmail.com">khondokarragib@gmail.com</a></p>
+</footer>
+
+<div class="nav-scrim" id="nav-scrim"></div>
+<button type="button" class="to-top" id="to-top" aria-label="Back to top">&uarr;</button>
+
+<script>
+(function () {
+    'use strict';
+
+    /* --- Contents menu (mobile) -------------------------------- */
+    var toggle = document.getElementById('rail-toggle');
+    var railInner = document.getElementById('rail-inner');
+    var scrim = document.getElementById('nav-scrim');
+
+    function setMenu(open) {
+        if (!railInner) return;
+        railInner.classList.toggle('is-open', open);
+        if (scrim) scrim.classList.toggle('is-open', open);
+        if (toggle) toggle.setAttribute('aria-expanded', String(open));
+    }
+
+    if (toggle && railInner) {
+        toggle.addEventListener('click', function () {
+            setMenu(!railInner.classList.contains('is-open'));
+        });
+        railInner.addEventListener('click', function (e) {
+            if (e.target.tagName === 'A') setMenu(false);
+        });
+        if (scrim) scrim.addEventListener('click', function () { setMenu(false); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') setMenu(false);
+        });
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 1080) setMenu(false);
+        });
+    }
+
+    /* --- Highlight the section currently on screen ------------- */
+    var links = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+    var sections = links
+        .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+        .filter(Boolean);
+
+    function setActive(id) {
+        links.forEach(function (a) {
+            a.classList.toggle('is-active', a.getAttribute('href') === '#' + id);
+        });
+    }
+
+    if ('IntersectionObserver' in window && sections.length) {
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) setActive(entry.target.id);
+            });
+        }, { rootMargin: '-10% 0px -75% 0px', threshold: 0 });
+
+        sections.forEach(function (section) { observer.observe(section); });
+    }
+
+    /* --- Copy buttons on code blocks --------------------------- */
+    Array.prototype.forEach.call(document.querySelectorAll('.copy-btn'), function (btn) {
+        btn.addEventListener('click', function () {
+            var block = btn.closest('.code-block');
+            var code = block && block.querySelector('code');
+            if (!code) return;
+
+            var done = function () {
+                btn.textContent = 'Copied';
+                btn.classList.add('is-done');
+                window.setTimeout(function () {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('is-done');
+                }, 1600);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code.textContent).then(done, function () {});
+                return;
+            }
+
+            var area = document.createElement('textarea');
+            area.value = code.textContent;
+            area.setAttribute('readonly', '');
+            area.style.position = 'absolute';
+            area.style.left = '-9999px';
+            document.body.appendChild(area);
+            area.select();
+            try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+            document.body.removeChild(area);
+        });
+    });
+
+    /* --- Expand every FAQ when printing or saving as PDF -------- */
+    window.addEventListener('beforeprint', function () {
+        Array.prototype.forEach.call(document.querySelectorAll('.faq'), function (faq) {
+            if (!faq.open) {
+                faq.setAttribute('open', '');
+                faq.setAttribute('data-print-opened', 'true');
+            }
+        });
+    });
+    window.addEventListener('afterprint', function () {
+        Array.prototype.forEach.call(document.querySelectorAll('.faq[data-print-opened]'), function (faq) {
+            faq.removeAttribute('open');
+            faq.removeAttribute('data-print-opened');
+        });
+    });
+
+    /* --- Back to top ------------------------------------------- */
+    var toTop = document.getElementById('to-top');
+    if (toTop) {
+        toTop.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        window.addEventListener('scroll', function () {
+            toTop.classList.toggle('is-visible', window.scrollY > 600);
+        }, { passive: true });
+    }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Jungle Crash – HTML5 Crash Game | Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f5f7fb;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: #1e2a3e;
+            line-height: 1.5;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            padding: 2rem 2rem 3rem;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #0f2b1d, #2d5a27);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #2d5a27;
+            display: inline-block;
+            color: #0f2b1d;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.75rem 0;
+            color: #1f4f1f;
+        }
+
+        h4 {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin: 1rem 0 0.4rem;
+            color: #2c3e2f;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        a {
+            color: #2d5a27;
+            text-decoration: none;
+            border-bottom: 1px dotted #9bc49b;
+        }
+
+        a:hover {
+            color: #174e17;
+            border-bottom-color: #2d5a27;
+        }
+
+        ul, ol {
+            margin: 0.75rem 0 1.25rem 1.8rem;
+        }
+
+        li {
+            margin-bottom: 0.4rem;
+        }
+
+        code {
+            background: #f0f2f5;
+            padding: 0.2rem 0.4rem;
+            border-radius: 8px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: #c7254e;
+            border: 1px solid #e9ecef;
+        }
+
+        pre {
+            background: #1e2936;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 16px;
+            overflow-x: auto;
+            font-family: 'SF Mono', monospace;
+            font-size: 0.85rem;
+            margin: 1rem 0 1.5rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .file-tree {
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            border-radius: 20px;
+            border-left: 6px solid #2d5a27;
+            font-family: monospace;
+            font-size: 0.9rem;
+            margin: 1rem 0;
+            line-height: 1.7;
+        }
+
+        .note-box {
+            background: #fef9e3;
+            border-left: 6px solid #f5b042;
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            margin: 1.5rem 0;
+        }
+
+        .warning-box {
+            background: #ffe8e6;
+            border-left: 6px solid #e03a3a;
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            margin: 1.5rem 0;
+        }
+
+        .grid-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1rem;
+            margin: 1.2rem 0;
+        }
+
+        .feature-card {
+            background: #f9fafc;
+            border-radius: 18px;
+            padding: 0.9rem 1.2rem;
+            border: 1px solid #e4e9f0;
+        }
+
+        .badge {
+            background: #2d5a27;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        hr {
+            margin: 2rem 0;
+            border: none;
+            height: 1px;
+            background: linear-gradient(to right, #e2e8f0, transparent);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e9edf2;
+            color: #5f6c80;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 1.2rem;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🌿 Jungle Crash – HTML5 Crash Game</h1>
+    <p style="font-size: 1.2rem; margin-bottom: 1rem;">Dynamic 3D runner with crash gambling mechanics • Fully customizable • Provably-fair ready</p>
+    
+    <!-- 1. PRODUCT OVERVIEW -->
+    <h2>1. Product Overview</h2>
+    <p><strong>Product name:</strong> Jungle Crash – HTML5 Crash Game</p>
+    <p><strong>Description:</strong> Jungle Crash is an immersive 3D crash-style casino game built with Three.js. Players place a bet, then watch a jungle explorer sprint along an infinite path as a multiplier rises. The goal: cash out before the character "crashes" (collapses from exhaustion). The crash point is algorithmically generated with a configurable house edge and dynamic RTP adjustment. The game features a full betting interface, sound effects, auto cashout, balance management, and a vibrant low-poly jungle environment.</p>
+    <p><strong>Target users:</strong> Web developers, game studio owners, casino operators, freelancers, and agencies looking for a ready-to-deploy crash game with modern 3D visuals. Suitable for both beginners (easy setup) and advanced developers (full source customization).</p>
+    <p><strong>Use cases:</strong> iGaming websites, social casinos, promotional game sections, crash game clones, crypto casino mini-games, or educational demo for crash mechanics.</p>
+    <p><strong>Platform compatibility:</strong> Fully web-based. Runs on any modern browser (desktop & mobile) with WebGL support. No backend required; runs entirely client-side (HTML5, JavaScript, Three.js).</p>
+    
+    <!-- 2. KEY FEATURES -->
+    <h2>2. Key Features</h2>
+    <div class="grid-features">
+        <div class="feature-card">✅ Realistic 3D jungle environment with dynamic trees & path</div>
+        <div class="feature-card">✅ Crash algorithm with configurable house edge (3% default) & dynamic RTP</div>
+        <div class="feature-card">✅ Provably fair ready – server seed regeneration each round</div>
+        <div class="feature-card">✅ Auto cashout & quick bet buttons (min, half, double, max)</div>
+        <div class="feature-card">✅ Smooth GLTF character animation (running & idle)</div>
+        <div class="feature-card">✅ Immersive audio (bet, tick, cashout, crash sounds) with mute toggle</div>
+        <div class="feature-card">✅ Responsive UI – works on desktop, tablet, and mobile</div>
+        <div class="feature-card">✅ Balance reset and persistent in-memory session</div>
+        <div class="feature-card">✅ High-performance shadow mapping & fog effects</div>
+        <div class="feature-card">✅ Easily customizable: colors, speed, house edge, starting balance</div>
+        <div class="feature-card">✅ No external database required – zero configuration</div>
+        <div class="feature-card">✅ Clean modular JavaScript (ES6) with GSAP animations</div>
+    </div>
+    <p><strong>What makes Jungle Crash valuable:</strong> A production-ready crash game with AAA-style 3D immersion, immediate deployment, full source access, and professional crash logic. Perfect for monetization (regular/extended license options).</p>
+    
+    <!-- 3. DEMO & PREVIEW INFORMATION -->
+    <h2>3. Demo & Preview Information</h2>
+    <p>After uploading the files to any web server or opening locally with a local server (e.g., Live Server, http-server), the game loads instantly. The loading screen displays progress. Once loaded, users see the betting panel with wallet balance ($1000 default). To test:</p>
+    <ul>
+        <li>Enter a bet amount (1 – current balance).</li>
+        <li>Click "Place Bet" – the runner starts moving and multiplier begins rising.</li>
+        <li>Click "CASHOUT" before the runner collapses to win bet × current multiplier.</li>
+        <li>If the crash point is reached before cashout, the round ends and bet is lost.</li>
+        <li>Auto cashout automatically triggers at target multiplier (e.g., 2.00x).</li>
+    </ul>
+    <p>Expected behavior: smooth 60 FPS rendering, camera follows the runner, trees loop infinitely, and the multiplier accelerates. The outcome is determined by the crash point algorithm (house edge & RTP regulation).</p>
+    
+    <!-- 4. FOLDER & FILE STRUCTURE EXPLANATION -->
+    <h2>4. Folder & File Structure</h2>
+    <div class="file-tree">
+        📁 jungle-crash/<br>
+        │── 📄 index.html          – Main HTML entry (UI layout, loading screen, modals)<br>
+        │── 📄 game.css            – All styles: neon themes, glassmorphism, responsive panels<br>
+        │── 📄 game.js             – Core game logic, Three.js setup, crash mechanics, audio, state machine<br>
+        │── 📄 licence.txt         – Envato license terms (Regular/Extended summary)<br>
+        │<br>
+        📁 assets/ (if any additional assets) – External models loaded via CDN (Soldier.glb from Three.js examples)<br>
+        <em>Note: The character model uses a remote GLTF URL (Three.js example model). For production you may replace with custom model.</em>
+    </div>
+    <p><strong>Purpose of key files:</strong></p>
+    <ul>
+        <li><code>index.html</code> – Contains DOM elements: betting panel, cashout overlay, multiplier display, modals, and references to GSAP, Lucide icons, and CSS.</li>
+        <li><code>game.css</code> – Defines global variables, loader animation, glass panels, responsive layouts, and result card styling.</li>
+        <li><code>game.js</code> – Full game engine: Three.js scene, camera, lighting, tree generation, GLTF character loading, animation mixer, crash point calculation (house edge + dynamic RTP), UI event handlers, audio synthesis (Web Audio API), and game state machine (IDLE, RUNNING, CRASHED).</li>
+    </ul>
+    
+    <!-- 5. INSTALLATION GUIDE -->
+    <h2>5. Installation Guide (Step-by-Step)</h2>
+    <h3>Local installation (testing / development)</h3>
+    <ol>
+        <li>Unzip the downloaded package to a folder on your computer, e.g., <code>JungleCrash/</code>.</li>
+        <li>You <strong>must</strong> use a local web server because Three.js GLTF loader and ES modules require proper MIME types. Recommended: 
+            <ul>
+                <li>Using VS Code: Install "Live Server" extension, right-click <code>index.html</code> → "Open with Live Server".</li>
+                <li>Using Node.js: Run <code>npx http-server</code> in the project folder.</li>
+                <li>Using Python: <code>python -m http.server 8000</code>.</li>
+            </ul>
+        </li>
+        <li>Open <code>http://localhost:8000</code> (or the provided URL) in any modern browser (Chrome, Firefox, Edge).</li>
+        <li>The game loads automatically; you’ll see the loader and then the jungle scene.</li>
+    </ol>
+    <h3>Web server / hosting installation (production)</h3>
+    <ol>
+        <li>Upload all files (<code>index.html</code>, <code>game.css</code>, <code>game.js</code>, <code>licence.txt</code>) to your public HTML directory (e.g., <code>public_html</code> or <code>/www</code>).</li>
+        <li>Ensure the hosting supports standard file serving (any Apache/Nginx/static hosting). No PHP or database needed.</li>
+        <li>Visit your domain (e.g., <code>https://yourdomain.com/jungle-crash/</code>) and the game starts instantly.</li>
+        <li>Optional: replace the GLTF character URL with your own model inside <code>game.js</code> (line: <code>CHARACTER_URL</code>).</li>
+    </ol>
+    <div class="note-box">💡 <strong>Tip:</strong> If you see a black screen or missing model, ensure you have an active internet connection to load Three.js and GLTF from CDN. The game uses CDN resources by design.</div>
+    
+    <!-- 6. CONFIGURATION & CUSTOMIZATION -->
+    <h2>6. Configuration & Customization</h2>
+    <p>All gameplay parameters and visual styles are centralized in <code>game.js</code> and <code>game.css</code>. Below are the most common customizations:</p>
+    <h3>Change game difficulty / house edge / starting balance</h3>
+    <p>Open <code>game.js</code> and locate the <code>CONFIG</code> object (around line 30). Modify values:</p>
+    <pre>const CONFIG = {
+    RUN_SPEED: 20,              // Running speed (higher = faster multiplier)
+    JUNGLE_WIDTH: 50,
+    TREE_COUNT: 120,
+    CHARACTER_URL: 'https://...',
+    INITIAL_BALANCE: 1000,      // Starting wallet amount
+    HOUSE_EDGE: 0.03            // 3% house edge (0.01 = 1%, 0.05 = 5%)
+};</pre>
+    <h3>Modify multiplier growth rate & crash point algorithm</h3>
+    <p>Inside <code>startRound()</code> and the <code>animate()</code> function: the growth rate uses <code>0.05 * Math.pow(currentMultiplier, 1.25)</code> – you can adjust the base growth. The crash point function <code>calculateCrashPoint()</code> implements dynamic RTP (target 97%). To make it fully deterministic or change the edge, edit this function.</p>
+    <h3>Change colors / UI theme</h3>
+    <p>Open <code>game.css</code> – modify CSS custom properties under <code>:root</code>:</p>
+    <pre>:root {
+    --neon-green: #00ff66;    /* primary action color */
+    --neon-red: #ff003c;      /* crash color */
+    --glass-bg: rgba(15,15,15,0.85);
+    --accent-color: #2d5a27;  /* jungle green */
+}</pre>
+    <h3>Replace sounds or disable audio</h3>
+    <p>Audio is generated synthetically via Web Audio API (<code>playSound</code> and <code>playNoise</code> functions). To replace with external audio files, modify the <code>SFX</code> object and load .mp3/.wav instead. Mute toggle is already built.</p>
+    <h3>Customize the 3D character model</h3>
+    <p>Change <code>CONFIG.CHARACTER_URL</code> to any GLTF model URL. Adjust scale (<code>playerModel.scale.set(2.2,2.2,2.2)</code>) and material tint if needed.</p>
+    
+    <!-- 7. CODE ARCHITECTURE & LOGIC OVERVIEW -->
+    <h2>7. Code Architecture & Logic Overview</h2>
+    <p>Jungle Crash uses a classic game loop with finite state machine. The main components:</p>
+    <ul>
+        <li><strong>Three.js scene:</strong> Renders ground, path, procedural trees, dynamic lighting, and the player model.</li>
+        <li><strong>Game state:</strong> <code>STATE.IDLE</code> (waiting for bet), <code>STATE.RUNNING</code> (multiplier increasing, runner moving), <code>STATE.CRASHED</code> (loss animation).</li>
+        <li><strong>Crash point logic:</strong> <code>calculateCrashPoint()</code> uses a base house edge + dynamic RTP tracking (session profit / total wagered) to adjust edge between 1% and 10%. The multiplier target is derived from: <code>rtpAdjustment / (1 - random)</code>. Ensures long-term fairness and engaging volatility.</li>
+        <li><strong>Animation & movement:</strong> Trees scroll backwards relative to runner; camera follows player via <code>camera.position.lerp</code>.</li>
+        <li><strong>Betting & balance:</strong> Balance updates using <code>updateBalance()</code>; wins add profit, losses subtract bet. Session profit influences dynamic RTP.</li>
+        <li><strong>Auto cashout:</strong> During each frame, if auto cashout is enabled and multiplier ≥ target, triggers <code>cashoutBtn.click()</code>.</li>
+        <li><strong>Provably fair foundation:</strong> Each round regenerates <code>serverSeed</code>, ready for integration with client seeds if needed. (Extendable)</li>
+    </ul>
+    <p><strong>Data flow:</strong> User clicks Place Bet → validates balance → subtracts bet → startRound() → set running state → loop increases multiplier → if cashout triggered, award win; if multiplier reaches crashPoint, invoke crash() → show result overlay → reset after "Try Again".</p>
+    
+    <!-- 8. PERFORMANCE & OPTIMIZATION NOTES -->
+    <h2>8. Performance & Optimization Notes</h2>
+    <ul>
+        <li><strong>Efficient rendering:</strong> Shadows use PCFSoftShadowMap, tree instances are reused and repositioned (no creation/destruction during runtime).</li>
+        <li><strong>Framerate:</strong> Maintains 60 FPS on modern devices with fog and reasonable polygon count. Tree count (120) and draw distance are balanced.</li>
+        <li><strong>Memory:</strong> No memory leaks – the animation loop cleans up via single GLTF loader; trees are recycled.</li>
+        <li><strong>Asset loading:</strong> LoadingManager provides progressive feedback, and CDN resources are cached.</li>
+        <li><strong>Best practices:</strong> ES modules, event listeners removed on reset (managed), and use of <code>requestAnimationFrame</code> with delta time for frame-independent speed.</li>
+        <li><strong>Production recommendation:</strong> For high traffic, host all assets locally (download GLTF model) to reduce external requests. Minimize console logs for release.</li>
+    </ul>
+    
+    <!-- 9. COMPATIBILITY & REQUIREMENTS -->
+    <h2>9. Compatibility & Requirements</h2>
+    <ul>
+        <li><strong>Supported browsers:</strong> Chrome 90+, Firefox 88+, Edge 90+, Safari 15+ (WebGL 2 / WebGL 1 fallback).</li>
+        <li><strong>Mobile support:</strong> Works on iOS and Android with touch interactions (buttons fully responsive).</li>
+        <li><strong>Minimum system requirements:</strong> 4GB RAM, any GPU supporting WebGL. CPU: 2.0 GHz dual-core.</li>
+        <li><strong>Software requirements:</strong> Any static web server (Apache, Nginx, live-server). No PHP, Node.js backend or database required.</li>
+        <li><strong>Known limitations:</strong> The audio system uses Web Audio API; some browsers require user interaction before sound plays (first click on "Place Bet" enables audio context automatically). The character model is loaded from external CDN – ensure internet connectivity.</li>
+    </ul>
+    
+    <!-- 10. COMMON ISSUES & TROUBLESHOOTING -->
+    <h2>10. Common Issues & Troubleshooting</h2>
+    <div class="note-box">
+        <strong>❓ Q: The game shows black screen / "THREE is not defined"?</strong><br>
+        A: Check your internet connection – Three.js modules are imported via CDN. Also ensure you are using a local server (not file:// protocol). Use Live Server or http-server.
+    </div>
+    <div class="note-box">
+        <strong>❓ Q: The character model does not appear or is pink?</strong><br>
+        A: The GLTF URL may be blocked or network issue. The fallback uses default soldier model from Three.js examples. You can replace with a local GLTF by changing CHARACTER_URL.
+    </div>
+    <div class="note-box">
+        <strong>❓ Q: No sound / audio not working?</strong><br>
+        A: Modern browsers autoplay policy restricts audio until first user gesture. Click "Place Bet" – audio context resumes automatically. Also ensure sound toggle is not muted (volume icon).
+    </div>
+    <div class="note-box">
+        <strong>❓ Q: Multiplier jumps or game feels too fast/slow?</strong><br>
+        A: Modify <code>RUN_SPEED</code> and multiplier growth formula (<code>growthRate</code> in animate()). Default is calibrated for engaging sessions.
+    </div>
+    <div class="note-box">
+        <strong>❓ Q: Balance resets to default after refresh?</strong><br>
+        A: The game uses in-memory state. For persistent balance, integrate with localStorage or a backend. The design choice ensures demo fairness.
+    </div>
+    <p><strong>Debug tip:</strong> Open browser DevTools (F12) → Console tab to view any errors. Most issues are due to incorrect server configuration or missing network access.</p>
+    
+    <!-- 11. SECURITY & BEST PRACTICES -->
+    <h2>11. Security & Best Practices</h2>
+    <p><strong>Input validation:</strong> Bet amount is validated on client side (positive number, ≤ balance). The crash point algorithm runs locally – for production with real money, you should implement server-side crash generation and seed hashing. The current version is suitable for social/free-play or demo environment.</p>
+    <p><strong>Anti-tampering notes:</strong> The game is front-end only. Serious deployments should move crash point logic to a trusted backend and use signed messages. The provided code includes "provably fair ready" seed rotation as a foundation.</p>
+    <p><strong>Safe deployment:</strong> Always serve over HTTPS in production. For commercial use (Extended License), ensure compliance with local gambling regulations. The game does not store any user data.</p>
+    
+    <!-- 12. UPDATE & MAINTENANCE GUIDE -->
+    <h2>12. Update & Maintenance Guide</h2>
+    <p>To update the game with a newer version from the author:</p>
+    <ol>
+        <li>Backup your custom configuration (e.g., modified <code>game.js</code>, CSS overrides).</li>
+        <li>Overwrite the core files: <code>index.html</code>, <code>game.css</code>, <code>game.js</code>.</li>
+        <li>If you customized colors or game constants, merge changes using diff tool.</li>
+        <li>Clear browser cache to load updated assets.</li>
+        <li>Test thoroughly. Versioning is recommended: keep a changelog in your project folder.</li>
+    </ol>
+    <p><strong>Note:</strong> Since no external database is used, updates are seamless. Always keep backup of the original <code>licence.txt</code> and license information.</p>
+    
+    <!-- 13. LICENSE & USAGE INFORMATION -->
+    <h2>13. License & Usage Information</h2>
+    <p>This product is licensed under Envato’s CodeCanyon license. Two license types apply:</p>
+    <ul>
+        <li><strong>Regular License:</strong> Use in a single end product (personal, client, educational) that is <strong>free for end users</strong>. You may modify the game for your own or client use, but you <strong>cannot</strong> sell or redistribute source code or use it in paid apps/SaaS/subscriptions.</li>
+        <li><strong>Extended License:</strong> Use in a single end product that charges users for access or monetizes directly (paid apps, commercial platforms). Modifications allowed but reselling the source code is forbidden.</li>
+        <li>Under any license: <strong>Not allowed</strong> to resell/share source code publicly/privately, use in multiple projects, or claim authorship of original code.</li>
+    </ul>
+    <p>For complete terms, see <code>licence.txt</code> or official Envato license page. Attribution is appreciated but not mandatory.</p>
+    
+    <!-- 14. SUPPORT INFORMATION -->
+    <h2>14. Support Information</h2>
+    <p>For technical support, bug reports, or pre-sale questions, contact the developer via the email provided in the license file: <strong>khondokarragib@gmail.com</strong>.</p>
+    <p><strong>How to request support efficiently:</strong> Include the following details:</p>
+    <ul>
+        <li>Your CodeCanyon purchase code.</li>
+        <li>A clear description of the issue (steps to reproduce).</li>
+        <li>Browser version, operating system, and any console errors (screenshot preferred).</li>
+        <li>Modifications you have made (if any).</li>
+    </ul>
+    <p><strong>Support policy:</strong> The author provides assistance with installation, defects, and compatibility issues. Custom modifications or third-party integrations may be billed separately. Response time typically 1-3 business days.</p>
+    
+    <hr>
+    <footer>
+        © 2026 ImpressDev — Jungle Crash Documentation. Built for developers, designed for immersion.
+    </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chick Thimble – documentation</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #f5f7fb;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      line-height: 1.6;
+      color: #1e293b;
+      padding: 2rem 1rem;
+    }
+    .doc-wrapper {
+      max-width: 1280px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 2rem;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+      overflow: hidden;
+      border: 1px solid #e9eef2;
+    }
+    .doc-header {
+      background: linear-gradient(145deg, #0b011e, #2d0f4e);
+      padding: 3rem 2.5rem 2rem 2.5rem;
+      color: white;
+    }
+    .doc-header h1 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+      line-height: 1.2;
+      border-left: 6px solid #fbbf24;
+      padding-left: 1.8rem;
+    }
+    .doc-header .sub {
+      font-size: 1.2rem;
+      color: #cbd5e1;
+      margin-left: 2.4rem;
+      font-weight: 400;
+    }
+    .doc-content {
+      padding: 2.5rem 2.8rem;
+      background: #ffffff;
+    }
+    /* headings */
+    h2 {
+      font-size: 2rem;
+      font-weight: 600;
+      margin: 2.5rem 0 1rem 0;
+      padding-bottom: 0.5rem;
+      border-bottom: 3px solid #fbbf24;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin: 1.8rem 0 0.8rem 0;
+      color: #1e293b;
+    }
+    h4 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 1.4rem 0 0.4rem 0;
+      color: #334155;
+    }
+    p, li, .table-caption {
+      color: #334155;
+      font-size: 1rem;
+    }
+    p {
+      margin-bottom: 1rem;
+    }
+    ul, ol {
+      margin: 0.8rem 0 1.4rem 1.6rem;
+    }
+    li {
+      margin-bottom: 0.3rem;
+    }
+    strong {
+      color: #0f172a;
+      font-weight: 600;
+    }
+    hr {
+      margin: 2rem 0;
+      border: none;
+      border-top: 2px dashed #cbd5e1;
+    }
+    code, pre {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      background: #f1f5f9;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #0f172a;
+    }
+    code {
+      padding: 0.2rem 0.4rem;
+      border: 1px solid #e2e8f0;
+    }
+    pre {
+      padding: 1rem;
+      overflow-x: auto;
+      border: 1px solid #d1d9e6;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.03);
+      margin: 1.2rem 0;
+    }
+    .file-tree {
+      background: #0b1120;
+      color: #a5f3fc;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      font-family: monospace;
+      font-size: 0.95rem;
+      line-height: 1.8;
+      border: 1px solid #334155;
+      margin: 1.5rem 0;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.5rem 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #f8fafc;
+      border-radius: 1rem;
+      border-style: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    th {
+      background: #e9eef3;
+      font-weight: 600;
+      text-align: left;
+      padding: 0.9rem 1rem;
+      color: #0b011e;
+      font-size: 0.95rem;
+    }
+    td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid #dde3e9;
+      vertical-align: top;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .note {
+      background: #fef9e7;
+      border-left: 6px solid #fbbf24;
+      padding: 1.2rem 1.8rem;
+      border-radius: 12px;
+      margin: 1.5rem 0;
+    }
+    .badge {
+      background: #2d1b4b;
+      color: #fbbf24;
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 0.25rem 1rem;
+      border-radius: 30px;
+      letter-spacing: 0.03em;
+      display: inline-block;
+      margin-right: 0.5rem;
+    }
+    /* section spacing */
+    section {
+      scroll-margin-top: 1rem;
+    }
+    /* responsive */
+    @media (max-width: 720px) {
+      .doc-header h1 { font-size: 2rem; padding-left: 1rem; }
+      .doc-header { padding: 2rem 1.2rem; }
+      .doc-content { padding: 1.8rem 1.2rem; }
+      h2 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="doc-wrapper">
+  <div class="doc-header">
+    <h1>Chick Thimble<br><span style="font-size:1.2rem; color:#b9a3d9;">HTML5 Casino Game</span></h1>
+    <div class="sub">Complete documentation – CodeCanyon</div>
+  </div>
+  <div class="doc-content">
+
+    <!-- 1. Product Overview -->
+    <section>
+      <h2>1. Product Overview</h2>
+      <p><strong>Product Name:</strong> Chick Thimble</p>
+      <p><strong>Description:</strong> Chick Thimble is a premium HTML5 casino-style gambling game inspired by the classic thimble-and-ball mechanic, reimagined with a charming egg-and-chick theme. Players place bets, watch eggs shuffle rapidly, and select an egg to hatch—revealing either a winning chick or a miss. The game features authentic casino mathematics, 3D-style visual effects, sound feedback, and a fully responsive interface optimized for mobile and desktop browsers.</p>
+      <p><strong>Target Users:</strong></p>
+      <ul>
+        <li>Web developers integrating casino-style mini-games into websites</li>
+        <li>Game developers seeking a ready-to-deploy gambling mechanic</li>
+        <li>Digital agencies building interactive entertainment platforms</li>
+        <li>Beginners with basic HTML/JavaScript knowledge who want a customizable game</li>
+        <li>Non-developers who can deploy the game as-is with minimal setup</li>
+      </ul>
+      <p><strong>Use Cases:</strong></p>
+      <ul>
+        <li>Online casino platforms</li>
+        <li>Social casino games</li>
+        <li>Entertainment websites</li>
+        <li>Gambling simulation demonstrations</li>
+        <li>Educational examples of probability and RTP mechanics</li>
+        <li>Mobile-friendly mini-games</li>
+      </ul>
+      <p><strong>Platform Compatibility:</strong></p>
+      <ul>
+        <li><strong>Browsers:</strong> Chrome, Firefox, Safari, Edge, Opera (latest versions)</li>
+        <li><strong>Devices:</strong> Desktop, tablet, and mobile (iOS/Android)</li>
+        <li><strong>Operating Systems:</strong> Windows, macOS, Linux, iOS, Android</li>
+        <li><strong>Technologies:</strong> Pure HTML5, CSS3 (Tailwind), JavaScript (ES6), Web Audio API</li>
+      </ul>
+    </section>
+
+    <!-- 2. Key Features -->
+    <section>
+      <h2>2. Key Features</h2>
+      <p><strong>Core Gameplay Features</strong></p>
+      <ul>
+        <li>Classic thimble mechanic with 3 eggs and 1-2 winning chicks</li>
+        <li>Two betting modes: 1 Chick (2.91x multiplier, ~97% RTP) and 2 Chicks (1.45x multiplier, ~96.6% RTP)</li>
+        <li>Full betting system with configurable minimum/maximum limits</li>
+        <li>Virtual balance system starting at 1000 BDT with refill functionality</li>
+        <li>Realistic shuffle animation with 3D-style egg movement (scale and depth effects)</li>
+      </ul>
+      <p><strong>Visual and Audio Features</strong></p>
+      <ul>
+        <li>Custom SVG egg and chick graphics with detailed animations</li>
+        <li>3D-style button designs with press-state feedback</li>
+        <li>City skyline background with searchlight effects</li>
+        <li>Professional sound effects for clicks, shuffles, cracks, wins, and misses</li>
+        <li>Smooth GSAP-powered animations throughout the entire game flow</li>
+      </ul>
+      <p><strong>Customization Features</strong></p>
+      <ul>
+        <li>Configurable multipliers, bet limits, and initial balance in constants file</li>
+        <li>Easily replaceable SVG graphics and sound effects</li>
+        <li>Tailwind CSS for rapid styling modifications</li>
+        <li>Font system using Google Fonts (Montserrat, Pacifico)</li>
+        <li>Modular JavaScript architecture for easy logic adjustments</li>
+      </ul>
+      <p><strong>Technical Features</strong></p>
+      <ul>
+        <li>No backend required—fully client-side HTML/JavaScript</li>
+        <li>Web Audio API for dynamic sound generation (no external audio files)</li>
+        <li>Responsive scaling for any screen size</li>
+        <li>Touch-optimized for mobile devices</li>
+        <li>GSAP animation library for high-performance animations</li>
+        <li>Modal system for help, bet adjustment, and refill screens</li>
+        <li>Splash screen with progress indicator</li>
+      </ul>
+      <p><strong>Unique Value Points</strong></p>
+      <ul>
+        <li>Professional casino mathematics (97% RTP approximately)</li>
+        <li>Complete game logic with no external dependencies</li>
+        <li>Production-ready code with thorough comments</li>
+        <li>Clean separation of concerns (Egg, Game, constants, audio)</li>
+        <li>Licensed for commercial use with proper documentation</li>
+      </ul>
+    </section>
+
+    <!-- 3. Demo & Preview Information -->
+    <section>
+      <h2>3. Demo & Preview Information</h2>
+      <p><strong>How the Demo Works:</strong> The project includes a fully functional game that runs directly in any modern web browser. No server or build process is required.</p>
+      <p><strong>Testing the Project:</strong></p>
+      <ol>
+        <li>Open the <code>index.html</code> file in any web browser</li>
+        <li>The splash screen will appear with a loading progress bar</li>
+        <li>Click "Start Game" to enter the main interface</li>
+        <li>The game loads with 1000 BDT virtual balance and a default bet of 20 BDT</li>
+        <li>Select either "1 Chick" (harder) or "2 Chicks" (easier) mode</li>
+        <li>Click the green play button to begin</li>
+        <li>Watch the eggs shuffle, then select an egg to reveal the result</li>
+      </ol>
+      <p><strong>Expected Behavior:</strong></p>
+      <ul>
+        <li>Balance decreases when placing a bet</li>
+        <li>Winning eggs pay according to the selected multiplier</li>
+        <li>Losing eggs show a "Miss!" text overlay</li>
+        <li>The game returns to idle state after result display</li>
+        <li>Sound effects play throughout the experience</li>
+        <li>All buttons provide visual and audio feedback</li>
+      </ul>
+    </section>
+
+    <!-- 4. Folder & File Structure Explanation -->
+    <section>
+      <h2>4. Folder & File Structure Explanation</h2>
+      <pre class="file-tree">
+chick-thimble/
+│
+├── index.html                 # Main entry point, contains base HTML and styles
+├── LICENSE.txt                # Envato license information
+│
+├── js/                        # All JavaScript source files
+│   ├── main.js                # Application entry point
+│   ├── Game.js                # Core game controller and UI logic
+│   ├── Egg.js                 # Egg class for rendering and animation
+│   ├── SplashScreen.js        # Loading screen and start button
+│   ├── audio.js               # SoundEngine class for Web Audio API
+│   ├── constants.js           # Game configuration values
+│   └── types.js               # Enums and constants for game states
+│
+└── (no additional folders required - all assets are inline or CDN-based)
+      </pre>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>index.html</code></td><td>Contains the document structure, Tailwind CDN, Google Fonts, base styles, and the root div where the game mounts.</td></tr>
+            <tr><td><code>main.js</code></td><td>Initializes the Game class when DOM content is loaded. Entry point for the application.</td></tr>
+            <tr><td><code>Game.js</code></td><td>Main game controller. Manages state, UI updates, event listeners, shuffle logic, betting, and modal dialogs.</td></tr>
+            <tr><td><code>Egg.js</code></td><td>Defines the Egg class. Handles SVG rendering, crack animations, chick appearances, and individual egg state management.</td></tr>
+            <tr><td><code>SplashScreen.js</code></td><td>Manages the pre-game splash screen with loading simulation and start button.</td></tr>
+            <tr><td><code>audio.js</code></td><td>SoundEngine class that generates sound effects dynamically using Web Audio API.</td></tr>
+            <tr><td><code>constants.js</code></td><td>Central configuration file for multipliers, balance, shuffle settings, and bet limits.</td></tr>
+            <tr><td><code>types.js</code></td><td>Defines enumerated constants for GameStatus, Mode, and SoundType.</td></tr>
+            <tr><td><code>LICENSE.txt</code></td><td>Official Envato license terms and conditions.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. Installation Guide -->
+    <section>
+      <h2>5. Installation Guide (Step-by-Step)</h2>
+      <h3>Local Installation (No Server Required)</h3>
+      <ol>
+        <li><strong>Download the project files</strong> from CodeCanyon and extract the ZIP archive to a folder on your computer.</li>
+        <li><strong>Ensure you have a modern web browser</strong> installed (Chrome, Firefox, Safari, or Edge).</li>
+        <li><strong>Open the game directly:</strong>
+          <ul>
+            <li>Navigate to the extracted folder</li>
+            <li>Double-click <code>index.html</code></li>
+            <li>The game will open in your default browser and run immediately</li>
+          </ul>
+        </li>
+      </ol>
+      <h3>Web Server / Hosting Installation</h3>
+      <ol>
+        <li><strong>Upload files to your server</strong> using FTP or your hosting control panel:
+          <ul>
+            <li>Connect to your server using an FTP client (FileZilla, Cyberduck, etc.)</li>
+            <li>Navigate to your website's public directory (often <code>public_html</code>, <code>www</code>, or <code>htdocs</code>)</li>
+            <li>Upload the entire <code>chick-thimble</code> folder containing all files</li>
+            <li>Alternatively, upload all files directly to a subdirectory like <code>yourdomain.com/games/chick-thimble/</code></li>
+          </ul>
+        </li>
+        <li><strong>Set correct file permissions:</strong>
+          <ul>
+            <li>HTML and JS files should be 644 (read/write for owner, read for others)</li>
+            <li>Folders should be 755</li>
+          </ul>
+        </li>
+        <li><strong>Access the game via browser:</strong>
+          <ul>
+            <li>Navigate to <code>http://yourdomain.com/path-to-folder/index.html</code></li>
+            <li>The game should load and function identically to the local version</li>
+          </ul>
+        </li>
+      </ol>
+      <h3>Required Tools or Software</h3>
+      <ul>
+        <li><strong>None.</strong> The game runs entirely in the browser with no dependencies.</li>
+        <li>Optional: A code editor (VS Code, Sublime Text, etc.) if you plan to customize the code.</li>
+      </ul>
+      <h3>Verification</h3>
+      <p>After installation, you should see:</p>
+      <ul>
+        <li>A purple/blue gradient splash screen with an egg icon</li>
+        <li>Loading progress that reaches 100%</li>
+        <li>A green "Start Game" button</li>
+        <li>The main game interface with balance display, eggs, and control buttons</li>
+      </ul>
+    </section>
+
+    <!-- 6. Configuration & Customization -->
+    <section>
+      <h2>6. Configuration & Customization</h2>
+      <h3>Changing Game Constants</h3>
+      <p>All core game settings are located in <code>js/constants.js</code>:</p>
+      <pre>export const MULTIPLIERS = {
+  ONE_CHICK: 2.91,      // 1-chick mode payout multiplier
+  TWO_CHICK: 1.45       // 2-chick mode payout multiplier
+};
+
+export const INITIAL_BALANCE = 1000;    // Starting virtual balance
+export const SHUFFLE_COUNT = 25;         // Number of shuffle swaps
+export const SHUFFLE_DURATION = 220;     // Duration per swap in ms
+
+export const MIN_BET = 10;               // Minimum allowed bet
+export const MAX_BET = 10000;             // Maximum allowed bet
+export const REFILL_AMOUNT = 1000;        // Amount added on refill</pre>
+      <p><strong>Adjusting RTP (House Edge):</strong></p>
+      <ul>
+        <li>Higher multiplier values increase payout but decrease house edge</li>
+        <li>Example: 2.91 on 33% chance = ~97% RTP (3% house edge)</li>
+        <li>Formula: (Probability × Multiplier) × 100 = RTP%</li>
+      </ul>
+
+      <h3>Changing Colors and Styles</h3>
+      <p>The game uses Tailwind CSS utility classes and custom CSS in <code>index.html</code>.</p>
+      <p><strong>Primary color modifications:</strong></p>
+      <ul>
+        <li>Egg gradients: Edit the <code>radialGradient</code> definitions in the Egg.js SVG render method</li>
+        <li>Button colors: Modify the gradient stops in CSS classes (<code>.btn-orange-3d</code>, <code>.btn-green-3d</code>, etc.)</li>
+        <li>Background: Adjust the <code>skyline-bg</code> linear gradient and searchlight colors</li>
+      </ul>
+      <p><strong>Example: Changing the main button color</strong></p>
+      <pre>.btn-green-3d {
+  background: linear-gradient(180deg, #6fdc6f 0%, #29a329 100%);
+  box-shadow: 0 8px 0 #1c701c;
+}
+/* Change to blue */
+.btn-green-3d {
+  background: linear-gradient(180deg, #6f9fdc 0%, #2942a3 100%);
+  box-shadow: 0 8px 0 #1c2c70;
+}</pre>
+
+      <h3>Modifying Gameplay Logic</h3>
+      <p><strong>Game flow</strong> is controlled in <code>Game.js</code>. Key methods:</p>
+      <ul>
+        <li><code>handlePlay()</code>: Starts a round</li>
+        <li><code>shuffle()</code>: Performs the shuffling animation</li>
+        <li><code>handleEggClick()</code>: Processes egg selection and win/loss</li>
+        <li><code>generateWinningIndices()</code>: Determines which eggs are winners</li>
+      </ul>
+      <p><strong>To change shuffle behavior</strong>, edit <code>swapThimbles()</code> method which controls the 3D movement animation.</p>
+
+      <h3>Replacing Visual Assets</h3>
+      <p>All graphics are SVG-based and embedded directly in the code:</p>
+      <p><strong>Egg and chick graphics:</strong> Edit the SVG paths in <code>Egg.js</code> render() method</p>
+      <ul>
+        <li>Full egg: Path with id "full-egg"</li>
+        <li>Chick body: Group with id "chick-full-body"</li>
+        <li>Wings: Paths with id "wing-left" and "wing-right"</li>
+      </ul>
+      <p><strong>To use external images</strong> instead of SVGs, replace the SVG elements with <code>&lt;img&gt;</code> tags or background images.</p>
+
+      <h3>Modifying Sound Effects</h3>
+      <p>Sound effects are procedurally generated in <code>audio.js</code> using Web Audio API.</p>
+      <p><strong>To replace with audio files:</strong></p>
+      <ol>
+        <li>Comment out the oscillator code in each method</li>
+        <li>Use <code>new Audio('path/to/file.mp3')</code> and call <code>.play()</code></li>
+        <li>Example replacement for playClick:</li>
+      </ol>
+      <pre>playClick() {
+  if (this.isMuted) return;
+  const audio = new Audio('sounds/click.mp3');
+  audio.play();
+}</pre>
+
+      <h3>Changing Text and Fonts</h3>
+      <p><strong>Game text:</strong> Edit strings in <code>Game.js</code> (messages, button labels) and <code>index.html</code> (headings)</p>
+      <p><strong>Fonts:</strong> Modify the Google Fonts link in <code>index.html</code>:</p>
+      <pre>&lt;link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Pacifico&display=swap" rel="stylesheet"&gt;</pre>
+      <p>Replace with your preferred fonts and update the <code>font-family</code> CSS rules.</p>
+    </section>
+
+    <!-- 7. Code Architecture & Logic Overview -->
+    <section>
+      <h2>7. Code Architecture & Logic Overview</h2>
+      <h3>High-Level Architecture</h3>
+      <p>The game follows a modular MVC-inspired pattern:</p>
+      <ul>
+        <li><strong>Model:</strong> State object in <code>Game.js</code> and constants in <code>constants.js</code></li>
+        <li><strong>View:</strong> DOM elements created and updated by Game and Egg classes</li>
+        <li><strong>Controller:</strong> Game class methods handling user interactions and game flow</li>
+      </ul>
+
+      <h3>Core Logic Flow</h3>
+      <pre>User clicks Play
+    ↓
+Generate winning indices (1 or 2 random eggs)
+    ↓
+Deduct bet from balance
+    ↓
+Brief pre-shuffle reveal (eggs become transparent)
+    ↓
+SHUFFLE PHASE: Random swaps with 3D animation (25 times)
+    ↓
+WAITING FOR SELECTION: User clicks an egg
+    ↓
+REVEALING PHASE: Egg cracks, chick appears if winner
+    ↓
+Calculate winnings (bet × multiplier if winner)
+    ↓
+Display result message, update balance
+    ↓
+Return to IDLE state after delay</pre>
+
+      <h3>Important Classes</h3>
+      <p><strong>Game Class (<code>Game.js</code>)</strong></p>
+      <ul>
+        <li>Central controller managing all game state and UI</li>
+        <li>Properties: <code>state</code>, <code>eggs[]</code>, <code>eggOrder[]</code>, <code>isResultPhase</code></li>
+        <li>Key methods: <code>handlePlay()</code>, <code>shuffle()</code>, <code>handleEggClick()</code>, <code>swapThimbles()</code>, <code>updateUI()</code></li>
+      </ul>
+      <p><strong>Egg Class (<code>Egg.js</code>)</strong></p>
+      <ul>
+        <li>Represents a single egg with its visual state</li>
+        <li>Renders SVG and manages animations via GSAP</li>
+        <li>Key methods: <code>render()</code>, <code>update()</code>, <code>setPosition()</code></li>
+        <li>Tracks: <code>isWinner</code>, <code>isSelected</code>, <code>isCracked</code>, <code>status</code></li>
+      </ul>
+      <p><strong>SoundEngine Class (<code>audio.js</code>)</strong></p>
+      <ul>
+        <li>Generates all sound effects programmatically</li>
+        <li>Uses Web Audio API for oscillators and noise</li>
+        <li>Methods: <code>playClick()</code>, <code>playShuffle()</code>, <code>playCrack()</code>, <code>playWin()</code>, <code>playMiss()</code></li>
+      </ul>
+      <p><strong>SplashScreen Class (<code>SplashScreen.js</code>)</strong></p>
+      <ul>
+        <li>Manages pre-game loading screen</li>
+        <li>Simulates loading progress</li>
+        <li>Handles transition to main game</li>
+      </ul>
+
+      <h3>Data Flow</h3>
+      <ol>
+        <li>User actions trigger event listeners in <code>Game.js</code></li>
+        <li>Game updates its internal <code>state</code> object</li>
+        <li><code>updateUI()</code> refreshes text displays and button states</li>
+        <li><code>updateEggs()</code> propagates state changes to individual Egg instances</li>
+        <li>Each Egg instance updates its visual appearance via GSAP animations</li>
+        <li>SoundEngine methods are called at appropriate moments</li>
+      </ol>
+
+      <h3>State Management</h3>
+      <p>Game states are defined in <code>types.js</code>:</p>
+      <ul>
+        <li><code>IDLE</code>: Ready for new bet</li>
+        <li><code>PRE_SHUFFLE_REVEAL</code>: Brief peek at winning eggs</li>
+        <li><code>SHUFFLING</code>: Eggs are being swapped</li>
+        <li><code>WAITING_FOR_SELECTION</code>: User must choose an egg</li>
+        <li><code>REVEALING</code>: Selected egg is cracking</li>
+        <li><code>RESULT</code>: (Not actively used, but defined)</li>
+      </ul>
+    </section>
+
+    <!-- 8. Performance & Optimization Notes -->
+    <section>
+      <h2>8. Performance & Optimization Notes</h2>
+      <p><strong>Optimization Techniques Used:</strong></p>
+      <ul>
+        <li><strong>GSAP Animation Library:</strong> Hardware-accelerated animations using <code>force3D: true</code> for smooth 60fps performance</li>
+        <li><strong>Minimal DOM Manipulation:</strong> Eggs are created once and reused; only properties update</li>
+        <li><strong>CSS Transform Animations:</strong> Position and scale changes use <code>transform</code> instead of layout-triggering properties</li>
+        <li><strong>SVG Graphics:</strong> Vector graphics scale perfectly on all devices with no quality loss</li>
+        <li><strong>Conditional Animation Killing:</strong> GSAP tweens are killed before resetting to prevent conflicts</li>
+        <li><strong>Efficient Event Handling:</strong> Event listeners attached once at initialization</li>
+        <li><strong>Responsive Scaling:</strong> Game container scales using <code>transform: scale()</code> for crisp rendering</li>
+      </ul>
+      <p><strong>FPS and Memory:</strong></p>
+      <ul>
+        <li>Consistent 60 FPS on modern devices</li>
+        <li>Memory usage minimal (~30-50MB)</li>
+        <li>No memory leaks—all intervals cleared on destroy</li>
+      </ul>
+      <p><strong>Best Practices Implemented:</strong></p>
+      <ul>
+        <li>Clean separation of concerns</li>
+        <li>DRY principles (constants centralization)</li>
+        <li>Progressive enhancement (works without sound)</li>
+        <li>Touch event support for mobile</li>
+        <li>Accessible color contrast</li>
+      </ul>
+      <p><strong>Production Recommendations:</strong></p>
+      <ul>
+        <li>Minify JavaScript files for deployment</li>
+        <li>Consider inlining critical CSS for faster first paint</li>
+        <li>Use a CDN for GSAP if hosting high-traffic sites</li>
+      </ul>
+    </section>
+
+    <!-- 9. Compatibility & Requirements -->
+    <section>
+      <h2>9. Compatibility & Requirements</h2>
+      <h3>Supported Browsers</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Browser</th><th>Minimum Version</th></tr></thead>
+          <tbody>
+            <tr><td>Google Chrome</td><td>80+</td></tr>
+            <tr><td>Mozilla Firefox</td><td>75+</td></tr>
+            <tr><td>Apple Safari</td><td>13.1+</td></tr>
+            <tr><td>Microsoft Edge</td><td>80+</td></tr>
+            <tr><td>Opera</td><td>67+</td></tr>
+            <tr><td>Samsung Internet</td><td>13+</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Supported Devices</h3>
+      <ul>
+        <li><strong>Desktop:</strong> Windows, macOS, Linux (any screen size)</li>
+        <li><strong>Mobile:</strong> iOS 12+, Android 8+ (touch-optimized)</li>
+        <li><strong>Tablet:</strong> iPadOS, Android tablets</li>
+      </ul>
+      <h3>Minimum System Requirements</h3>
+      <ul>
+        <li><strong>Processor:</strong> Any modern CPU (Intel Core i3 / equivalent)</li>
+        <li><strong>RAM:</strong> 2GB minimum</li>
+        <li><strong>Graphics:</strong> Any GPU supporting hardware acceleration</li>
+        <li><strong>Internet:</strong> Required only for CDN resources (Tailwind, GSAP, Google Fonts)</li>
+        <li><strong>Storage:</strong> Less than 1MB for source files</li>
+      </ul>
+      <h3>Known Limitations</h3>
+      <ul>
+        <li>Sound may not work in some browsers if autoplay policies block Web Audio initialization (user interaction triggers it)</li>
+        <li>The game is client-side only—no persistent balance or leaderboard functionality</li>
+        <li>All text is in English (no built-in localization)</li>
+        <li>No keyboard navigation support</li>
+      </ul>
+    </section>
+
+    <!-- 10. Common Issues & Troubleshooting -->
+    <section>
+      <h2>10. Common Issues & Troubleshooting</h2>
+      <h3>Game Does Not Load</h3>
+      <p><strong>Symptom:</strong> Blank screen or JavaScript errors</p>
+      <p><strong>Solutions:</strong></p>
+      <ul>
+        <li>Ensure you're opening the file via a web server (some browsers restrict local file AJAX-like behavior)</li>
+        <li>Check browser console (F12) for error messages</li>
+        <li>Verify all JavaScript files are in the correct <code>/js/</code> subdirectory</li>
+        <li>Clear browser cache and reload</li>
+      </ul>
+      <h3>No Sound</h3>
+      <p><strong>Symptom:</strong> Game works but no audio</p>
+      <p><strong>Solutions:</strong></p>
+      <ul>
+        <li>Check if mute button is activated (silver button)</li>
+        <li>Click the mute button to toggle</li>
+        <li>Ensure browser audio is not muted in system volume</li>
+        <li>Some browsers require user interaction before Web Audio starts—clicking any button will initialize it</li>
+      </ul>
+      <h3>Eggs Not Animating Properly</h3>
+      <p><strong>Symptom:</strong> Shuffling looks incorrect or eggs overlap wrongly</p>
+      <p><strong>Solutions:</strong></p>
+      <ul>
+        <li>Update GSAP to latest version (CDN link is in index.html)</li>
+        <li>Check for CSS conflicts with your existing styles</li>
+        <li>Ensure the game container has <code>pointer-events: auto</code> and proper dimensions</li>
+      </ul>
+      <h3>Bet Buttons Not Working</h3>
+      <p><strong>Symptom:</strong> Cannot change bet or mode</p>
+      <p><strong>Solutions:</strong></p>
+      <ul>
+        <li>Ensure game is in IDLE state (not shuffling or revealing)</li>
+        <li>Check balance is sufficient for minimum bet</li>
+        <li>Verify event listeners are attached (no JavaScript errors)</li>
+      </ul>
+      <h3>Mobile Touch Issues</h3>
+      <p><strong>Symptom:</strong> Buttons unresponsive on mobile</p>
+      <p><strong>Solutions:</strong></p>
+      <ul>
+        <li>Add <code>touch-action: manipulation</code> CSS (already included)</li>
+        <li>Ensure viewport meta tag is present (included in index.html)</li>
+        <li>Test with Chrome DevTools device emulation</li>
+      </ul>
+      <h3>Fonts Not Loading</h3>
+      <p><strong>Symptom:</strong> Fallback fonts displayed</p>
+      <p><strong>Solutions:</strong></p>
+      <ul>
+        <li>Check internet connection (fonts are loaded from Google)</li>
+        <li>Verify no ad-blockers are blocking Google Fonts</li>
+        <li>Add local font fallbacks in CSS</li>
+      </ul>
+    </section>
+
+    <!-- 11. Security & Best Practices -->
+    <section>
+      <h2>11. Security & Best Practices (If Applicable)</h2>
+      <h3>Input Validation</h3>
+      <ul>
+        <li>Bet amounts are validated against MIN_BET and MAX_BET</li>
+        <li>Balance is checked before allowing play</li>
+        <li>Bet input modal restricts to numeric values</li>
+        <li>All values are parsed as integers to prevent NaN issues</li>
+      </ul>
+      <h3>Anti-Tampering Notes</h3>
+      <ul>
+        <li>Game logic runs client-side and can be modified by advanced users</li>
+        <li>Not suitable for real-money gambling without server-side validation</li>
+        <li>Consider adding server-side verification if used in production with real stakes</li>
+      </ul>
+      <h3>Safe Deployment Practices</h3>
+      <ol>
+        <li><strong>Use HTTPS</strong> when hosting on public servers</li>
+        <li><strong>Keep configuration in constants.js</strong> for easy updates</li>
+        <li><strong>Regularly update CDN links</strong> to latest stable versions</li>
+        <li><strong>Test across multiple browsers</strong> before deployment</li>
+        <li><strong>Consider adding a privacy policy</strong> if collecting user data</li>
+      </ol>
+      <h3>Code Security</h3>
+      <ul>
+        <li>No eval() or unsafe dynamic code execution</li>
+        <li>All DOM updates use textContent, not innerHTML for user-controlled data</li>
+        <li>Event listeners properly removed when modals close</li>
+      </ul>
+    </section>
+
+    <!-- 12. Update & Maintenance Guide -->
+    <section>
+      <h2>12. Update & Maintenance Guide</h2>
+      <h3>How to Update the Project</h3>
+      <p><strong>Minor Updates (style changes, text edits):</strong></p>
+      <ol>
+        <li>Backup your current files</li>
+        <li>Modify the relevant CSS in <code>index.html</code> or JavaScript files</li>
+        <li>Test locally before deploying</li>
+      </ol>
+      <p><strong>Major Updates (new versions from CodeCanyon):</strong></p>
+      <ol>
+        <li>Download the latest version from CodeCanyon</li>
+        <li>Compare the new <code>constants.js</code> with your customized version</li>
+        <li>If you haven't customized extensively:
+          <ul>
+            <li>Replace all files with the new version</li>
+            <li>Re-apply your configuration changes</li>
+          </ul>
+        </li>
+        <li>If heavily customized:
+          <ul>
+            <li>Use a diff tool (WinMerge, Beyond Compare) to identify changes</li>
+            <li>Merge updates manually</li>
+          </ul>
+        </li>
+      </ol>
+      <h3>File Overwrite Strategy</h3>
+      <p><strong>Safe approach:</strong></p>
+      <ol>
+        <li>Rename your existing folder to <code>chick-thimble-backup</code></li>
+        <li>Upload new files to <code>chick-thimble</code></li>
+        <li>Copy your customizations from backup to new folder</li>
+        <li>Test thoroughly</li>
+      </ol>
+      <h3>Versioning Recommendations</h3>
+      <ul>
+        <li>Keep a changelog of your modifications</li>
+        <li>Use semantic versioning if distributing modified versions</li>
+        <li>Document any custom features you add</li>
+      </ul>
+    </section>
+
+    <!-- 13. License & Usage Information -->
+    <section>
+      <h2>13. License & Usage Information</h2>
+      <p>This project is licensed under the Envato CodeCanyon license system.</p>
+      <h3>Regular License</h3>
+      <p><strong>Permitted:</strong></p>
+      <ul>
+        <li>Use in one single end product (website, app, or project)</li>
+        <li>Use for personal or client work</li>
+        <li>Modify and customize the code</li>
+        <li>Charge the end user for the product that contains this item</li>
+      </ul>
+      <p><strong>Not Permitted:</strong></p>
+      <ul>
+        <li>Use in more than one project</li>
+        <li>Sell or redistribute the source code</li>
+        <li>Include in a product that is sold or licensed to multiple customers</li>
+        <li>Use in a SaaS application where users pay for access</li>
+      </ul>
+      <h3>Extended License</h3>
+      <p><strong>Additional Permissions:</strong></p>
+      <ul>
+        <li>Use in one end product that charges users for access (SaaS, subscription)</li>
+        <li>Use in a product with multiple copies distributed to paying users</li>
+      </ul>
+      <p><strong>Not Permitted (any license):</strong></p>
+      <ul>
+        <li>Reselling the source code as-is or modified</li>
+        <li>Sharing the source code publicly</li>
+        <li>Claiming authorship of the original code</li>
+        <li>Using in more than one project per license purchased</li>
+      </ul>
+      <p>For full license details, refer to: <a href="https://codecanyon.net/licenses" target="_blank">https://codecanyon.net/licenses</a></p>
+    </section>
+
+    <!-- 14. Support Information -->
+    <section>
+      <h2>14. Support Information</h2>
+      <h3>How to Request Support</h3>
+      <p>If you encounter issues not covered in this documentation:</p>
+      <ol>
+        <li><strong>Contact via email:</strong> khondokarragib@gmail.com</li>
+        <li><strong>Include the following information:</strong>
+          <ul>
+            <li>Your CodeCanyon purchase code</li>
+            <li>Browser and version</li>
+            <li>Device type and OS</li>
+            <li>Detailed description of the issue</li>
+            <li>Steps to reproduce</li>
+            <li>Screenshots or screen recording (if applicable)</li>
+            <li>Any error messages from browser console</li>
+          </ul>
+        </li>
+      </ol>
+      <h3>Support Policy</h3>
+      <ul>
+        <li>Support is provided for <strong>bugs and functionality issues</strong> only</li>
+        <li>Custom modifications are not covered under standard support</li>
+        <li>Response time: Typically within 24-48 hours (business days)</li>
+        <li>Support duration: 6 months from purchase date (extendable)</li>
+      </ul>
+      <h3>What to Expect</h3>
+      <ul>
+        <li>Confirmation of receipt within 24 hours</li>
+        <li>Diagnosis of the problem</li>
+        <li>Fix or workaround if it's a bug in the original code</li>
+        <li>Guidance on configuration issues</li>
+      </ul>
+      <h3>Before Contacting Support</h3>
+      <ul>
+        <li>Read this documentation thoroughly</li>
+        <li>Check the troubleshooting section</li>
+        <li>Ensure your browser is up to date</li>
+        <li>Test on a different browser or device</li>
+        <li>Verify all files were uploaded correctly</li>
+      </ul>
+      <hr>
+      <p><em>Documentation version 1.0 – March 2026</em><br><em>Compatible with Chick Thimble release version 1.0</em></p>
+    </section>
+  </div> <!-- doc-content -->
+</div> <!-- doc-wrapper -->
+</body>
+</html>

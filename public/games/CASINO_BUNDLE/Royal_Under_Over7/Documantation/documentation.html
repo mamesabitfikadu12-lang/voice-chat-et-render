@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Under-Over 7 — Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     ROYAL UNDER-OVER 7 — CODECANYON DOCUMENTATION STYLESHEET
+     ============================================================ */
+  :root {
+    --gold:       #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dark:  #8a6a1f;
+    --ink:        #1a1410;
+    --ink-soft:   #2e2620;
+    --paper:      #faf8f3;
+    --paper-warm: #f4f0e8;
+    --rule:       #e0d8c8;
+    --muted:      #7a6e5e;
+    --code-bg:    #1e1b16;
+    --code-fg:    #e8d8b0;
+    --accent:     #8b3a2a;
+    --green:      #2d6a4f;
+    --tag-bg:     #f0ebe0;
+    --tag-border: #d4c8a8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── PAGE SHELL ─────────────────────────────────────────── */
+  .doc-shell {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  /* ── SIDEBAR ────────────────────────────────────────────── */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--ink);
+    padding: 2rem 0;
+    border-right: 1px solid #3a3020;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold-dark) var(--ink);
+  }
+
+  .sidebar-brand {
+    padding: 0 1.5rem 1.5rem;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+    margin-bottom: 1.25rem;
+  }
+
+  .sidebar-brand .product-name {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 0.05em;
+    line-height: 1.3;
+    display: block;
+  }
+
+  .sidebar-brand .version-tag {
+    display: inline-block;
+    margin-top: 0.4rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--gold-dark);
+    background: rgba(201,168,76,0.12);
+    border: 1px solid rgba(201,168,76,0.25);
+    padding: 0.1rem 0.55rem;
+    border-radius: 3px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-section-title {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(201,168,76,0.45);
+    padding: 0.75rem 1.5rem 0.3rem;
+  }
+
+  .sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.42rem 1.5rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: rgba(255,255,255,0.55);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all 0.15s ease;
+  }
+
+  .sidebar nav a:hover {
+    color: var(--gold-light);
+    border-left-color: var(--gold);
+    background: rgba(201,168,76,0.05);
+  }
+
+  .sidebar nav a .nav-num {
+    font-size: 0.62rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: rgba(201,168,76,0.35);
+    min-width: 1.4rem;
+  }
+
+  /* ── MAIN CONTENT ───────────────────────────────────────── */
+  .doc-content {
+    min-width: 0;
+    padding: 3.5rem 4rem;
+  }
+
+  /* ── HERO ───────────────────────────────────────────────── */
+  .doc-hero {
+    border-bottom: 2px solid var(--rule);
+    padding-bottom: 2.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .doc-hero .eyebrow {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .doc-hero .eyebrow::before {
+    content: '';
+    display: block;
+    width: 1.5rem;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .doc-hero h1 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 2.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    margin-bottom: 1.25rem;
+  }
+
+  .doc-hero h1 em {
+    font-style: italic;
+    color: var(--gold-dark);
+  }
+
+  .doc-hero .subtitle {
+    font-size: 1rem;
+    color: var(--muted);
+    max-width: 580px;
+    line-height: 1.7;
+    margin-bottom: 1.75rem;
+  }
+
+  .meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .meta-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.65rem;
+    border-radius: 3px;
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ── SECTIONS ───────────────────────────────────────────── */
+  .doc-section {
+    margin-bottom: 3.5rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .doc-section:last-child { border-bottom: none; }
+
+  .section-anchor {
+    display: block;
+    position: relative;
+    top: -80px;
+    visibility: hidden;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .section-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    min-width: 2.2rem;
+  }
+
+  .section-header h2 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 1.75rem 0 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  h3:first-of-type { margin-top: 0; }
+
+  p {
+    margin-bottom: 0.9rem;
+    color: #2e2620;
+    max-width: 680px;
+  }
+
+  /* ── LISTS ──────────────────────────────────────────────── */
+  ul, ol {
+    padding-left: 1.35rem;
+    margin-bottom: 1rem;
+    max-width: 680px;
+  }
+
+  li {
+    margin-bottom: 0.45rem;
+    color: #2e2620;
+  }
+
+  li strong { color: var(--ink); }
+
+  .feature-list { list-style: none; padding-left: 0; }
+
+  .feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .feature-list li:last-child { border-bottom: none; }
+
+  .feature-list .fi {
+    color: var(--gold);
+    font-weight: 900;
+    font-size: 0.85rem;
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+  }
+
+  /* ── CODE BLOCKS ────────────────────────────────────────── */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    padding: 1.25rem 1.5rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 1rem 0 1.25rem;
+    border: 1px solid #352e22;
+    max-width: 720px;
+  }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82em;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 0.1em 0.4em;
+    border-radius: 3px;
+    color: var(--gold-dark);
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* ── FILE TREE ──────────────────────────────────────────── */
+  .file-tree {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.85;
+    padding: 1.25rem 1.5rem;
+    border-radius: 6px;
+    margin: 1rem 0 1.25rem;
+    border: 1px solid #352e22;
+    max-width: 520px;
+  }
+
+  .file-tree .ft-dir  { color: var(--gold-light); font-weight: 700; }
+  .file-tree .ft-file { color: #a0c8a0; }
+  .file-tree .ft-note { color: #7a6e5e; font-style: italic; font-size: 0.75rem; }
+
+  /* ── TABLES ─────────────────────────────────────────────── */
+  .doc-table {
+    width: 100%;
+    max-width: 720px;
+    border-collapse: collapse;
+    margin: 1rem 0 1.5rem;
+    font-size: 0.85rem;
+  }
+
+  .doc-table th {
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0.6rem 1rem;
+    background: var(--paper-warm);
+    border-bottom: 2px solid var(--rule);
+    border-top: 1px solid var(--rule);
+  }
+
+  .doc-table td {
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  .doc-table tr:last-child td { border-bottom: none; }
+  .doc-table td code { font-size: 0.78em; }
+
+  /* ── CALLOUTS ───────────────────────────────────────────── */
+  .callout {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    margin: 1.25rem 0;
+    max-width: 680px;
+  }
+
+  .callout-note   { background: rgba(45,106,79,0.07);  border-left: 3px solid var(--green); }
+  .callout-warn   { background: rgba(139,58,42,0.07);  border-left: 3px solid var(--accent); }
+  .callout-info   { background: rgba(201,168,76,0.08); border-left: 3px solid var(--gold); }
+
+  .callout-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.05rem; }
+  .callout-body { font-size: 0.85rem; line-height: 1.65; color: #3a3020; }
+  .callout-body strong { color: var(--ink); }
+
+  /* ── STEP LIST ──────────────────────────────────────────── */
+  .step-list { list-style: none; padding-left: 0; counter-reset: steps; max-width: 680px; }
+
+  .step-list li {
+    counter-increment: steps;
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    align-items: flex-start;
+  }
+
+  .step-list li::before {
+    content: counter(steps);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.7rem;
+    height: 1.7rem;
+    background: var(--ink);
+    color: var(--gold-light);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: 3px;
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+  }
+
+  .step-list li .step-body { flex: 1; }
+  .step-list li .step-body strong { display: block; margin-bottom: 0.2rem; color: var(--ink); font-size: 0.92rem; }
+  .step-list li .step-body span  { font-size: 0.85rem; color: var(--muted); }
+
+  /* ── MULTIPLIER CHIPS ───────────────────────────────────── */
+  .mult-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    max-width: 520px;
+    margin: 1rem 0;
+  }
+
+  .mult-card {
+    background: var(--paper-warm);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .mult-card .mc-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .mult-card .mc-value { font-family: 'Libre Baskerville', serif; font-size: 2rem; font-weight: 700; color: var(--gold-dark); line-height: 1.2; margin: 0.3rem 0; }
+  .mult-card .mc-sub   { font-size: 0.72rem; color: var(--muted); }
+
+  .mult-card.featured { background: rgba(201,168,76,0.09); border-color: var(--gold); }
+  .mult-card.featured .mc-value { color: var(--gold-dark); }
+
+  /* ── FAQ ────────────────────────────────────────────────── */
+  .faq-item { margin-bottom: 1.5rem; max-width: 680px; }
+  .faq-item .fq { font-weight: 700; color: var(--ink); margin-bottom: 0.4rem; display: flex; align-items: flex-start; gap: 0.5rem; }
+  .faq-item .fq::before { content: 'Q'; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700; background: var(--ink); color: var(--gold-light); padding: 0.1rem 0.35rem; border-radius: 2px; flex-shrink: 0; margin-top: 0.15rem; }
+  .faq-item .fa { font-size: 0.88rem; color: var(--muted); padding-left: 1.7rem; }
+
+  /* ── COMPAT GRID ────────────────────────────────────────── */
+  .compat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.75rem;
+    max-width: 680px;
+    margin: 1rem 0;
+  }
+
+  .compat-card {
+    background: var(--paper-warm);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0.9rem 1rem;
+  }
+
+  .compat-card .cc-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.35rem; }
+  .compat-card ul { padding-left: 0; list-style: none; margin: 0; }
+  .compat-card ul li { font-size: 0.82rem; color: var(--ink); padding: 0.12rem 0; }
+  .compat-card ul li::before { content: '✓  '; color: var(--green); font-weight: 700; }
+
+  /* ── FOOTER ─────────────────────────────────────────────── */
+  .doc-footer {
+    margin-top: 3rem;
+    padding: 2rem 0 0;
+    border-top: 2px solid var(--rule);
+    font-size: 0.78rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .doc-footer strong { color: var(--ink); }
+
+  /* ── PRINT ──────────────────────────────────────────────── */
+  @media print {
+    .sidebar { display: none; }
+    .doc-shell { grid-template-columns: 1fr; }
+    .doc-content { padding: 1.5rem; }
+  }
+
+  @media (max-width: 900px) {
+    .doc-shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    .doc-content { padding: 2rem 1.5rem; }
+    .mult-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="doc-shell">
+
+  <!-- ═══════════════════════════════════════════
+       SIDEBAR
+  ════════════════════════════════════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="product-name">Royal<br>Under-Over 7</span>
+      <span class="version-tag">v1.0 &nbsp;·&nbsp; Docs</span>
+    </div>
+
+    <nav>
+      <div class="nav-section-title">Overview</div>
+      <a href="#s01"><span class="nav-num">01</span>Product Overview</a>
+      <a href="#s02"><span class="nav-num">02</span>Key Features</a>
+      <a href="#s03"><span class="nav-num">03</span>Demo &amp; Preview</a>
+
+      <div class="nav-section-title">Setup</div>
+      <a href="#s04"><span class="nav-num">04</span>File Structure</a>
+      <a href="#s05"><span class="nav-num">05</span>Installation Guide</a>
+      <a href="#s06"><span class="nav-num">06</span>Configuration</a>
+
+      <div class="nav-section-title">Technical</div>
+      <a href="#s07"><span class="nav-num">07</span>Code Architecture</a>
+      <a href="#s08"><span class="nav-num">08</span>Performance</a>
+      <a href="#s09"><span class="nav-num">09</span>Compatibility</a>
+
+      <div class="nav-section-title">Support</div>
+      <a href="#s10"><span class="nav-num">10</span>Troubleshooting</a>
+      <a href="#s11"><span class="nav-num">11</span>Security</a>
+      <a href="#s12"><span class="nav-num">12</span>Updates &amp; Maintenance</a>
+      <a href="#s13"><span class="nav-num">13</span>License</a>
+      <a href="#s14"><span class="nav-num">14</span>Support Policy</a>
+    </nav>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN CONTENT
+  ════════════════════════════════════════════ -->
+  <main class="doc-content">
+
+    <!-- HERO -->
+    <header class="doc-hero">
+      <p class="eyebrow">CodeCanyon Product Documentation</p>
+      <h1>Royal <em>Under-Over 7</em></h1>
+      <p class="subtitle">
+        A browser-based, client-side casino dice game built with vanilla HTML, CSS, and JavaScript.
+        No server, no build step, no dependencies to install — open and play in any modern browser.
+      </p>
+      <div class="meta-tags">
+        <span class="meta-tag">HTML5</span>
+        <span class="meta-tag">CSS3 / 3D Transforms</span>
+        <span class="meta-tag">Vanilla JavaScript</span>
+        <span class="meta-tag">Tailwind CDN</span>
+        <span class="meta-tag">localStorage</span>
+        <span class="meta-tag">No Build Required</span>
+        <span class="meta-tag">Mobile Friendly</span>
+      </div>
+    </header>
+
+    <!-- ─────────────────────────────────────────
+         01 · PRODUCT OVERVIEW
+    ──────────────────────────────────────────── -->
+    <section class="doc-section" id="s01">
+      <span class="section-anchor"></span>
+      <div class="section-header">
+        <span class="section-number">01</span>
+        <h2>Product Overview</h2>
+      </div>
+
+      <h3>Product Name</h3>
+      <p><strong>Royal Under-Over 7</strong> — Grand Casino Edition</p>
+
+      <h3>Description</h3>
+      <p>
+        Royal Under-Over 7 is a fully functional, single-page casino dice game. The player bets on the
+        outcome of two six-sided dice: whether their combined value will land <strong>under 7</strong>,
+        exactly <strong>equal to 7</strong>, or <strong>over 7</strong>. The game features animated 3D
+        dice rendered entirely with CSS, a chip-based wagering system, persistent balance and history via
+        <code>localStorage</code>, and a polished casino-themed visual design.
+      </p>
+      <p>
+        The project is entirely self-contained. It requires only a web server capable of serving static
+        files — or can be opened directly from the filesystem in most browsers.
+      </p>
+
+      <h3>Target Users</h3>
+      <ul>
+        <li>Web developers integrating a casino mini-game into an existing web application or platform.</li>
+        <li>Game publishers and agencies who need a ready-made, white-label gambling prototype.</li>
+        <li>Front-end developers looking to study or extend a clean, modular JavaScript game architecture.</li>
+        <li>Non-technical buyers who wish to self-host a simple browser game without installing software.</li>
+      </ul>
+
+      <h3>Use Cases</h3>
+      <ul>
+        <li>Standalone, embeddable casino game page on a gaming website.</li>
+        <li>Fun interactive demo for a casino platform or loyalty rewards portal.</li>
+        <li>Educational reference project for CSS 3D transforms, game state management, and UI architecture.</li>
+        <li>Starting point for a custom branded casino game requiring minimal development effort.</li>
+      </ul>
+
+      <h3>Platform Compatibility</h3>
+      <p>Royal Under-Over 7 runs in any modern browser on any device. It does not require Node.js, PHP, a database, or any back-end service of any kind.</p>
+      <ul>
+        <li><strong>Desktop:</strong> Chrome, Firefox, Edge, Safari (macOS / Windows / Linux)</li>
+        <li><strong>Mobile:</strong> iOS Safari, Android Chrome — fully touch-responsive layout</li>
+        <li><strong>Hosting:</strong> Any static web host (Apache, Nginx, GitHub Pages, Netlify, Vercel, etc.)</li>
+      </ul>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         02 · KEY FEATURES
+    ──────────────────────────────────────────── -->
+    <section class="doc-section" id="s02">
+      <span class="section-anchor"></span>
+      <div class="section-header">
+        <span class="section-number">02</span>
+        <h2>Key Features</h2>
+      </div>
+
+      <h3>Gameplay</h3>
+      <ul class="feature-list">
+        <li><span class="fi">▸</span><div>Three betting sectors: <strong>Under 7 (×2.3)</strong>, <strong>Lucky Seven (×5.8)</strong>, and <strong>Over 7 (×2.3)</strong>.</div></li>
+        <li><span class="fi">▸</span><div>Five chip denominations: 5, 10, 25, 50, and 100 — each color-coded for instant recognition.</div></li>
+        <li><span class="fi">▸</span><div>Randomised dice roll using JavaScript's <code>Math.random()</code> for each of two dice, producing values 1–6.</div></li>
+        <li><span class="fi">▸</span><div>Bet validation with clear user feedback: the Roll / Deal button is disabled until a valid sector and chip amount have been selected.</div></li>
+        <li><span class="fi">▸</span><div>Win and loss confirmation messages displayed with distinct visual styling (green / red status bar).</div></li>
+      </ul>
+
+      <h3>3D Dice Animation</h3>
+      <ul class="feature-list">
+        <li><span class="fi">▸</span><div>True CSS 3D perspective rendering. Each die is a six-faced cube with correct dot patterns for faces 1–6.</div></li>
+        <li><span class="fi">▸</span><div>Smooth roll animation using CSS <code>@keyframes</code> (multi-axis rotation at 1440°/720°/360°) with hardware acceleration.</div></li>
+        <li><span class="fi">▸</span><div>Dice faces snap to the correct orientation after each roll via precise CSS transform rotation maps.</div></li>
+        <li><span class="fi">▸</span><div>Dynamic shadow beneath dice — expands and fades during the roll, contracts on landing — for depth realism.</div></li>
+      </ul>
+
+      <h3>Persistence &amp; Session Management</h3>
+      <ul class="feature-list">
+        <li><span class="fi">▸</span><div>Player balance persisted across browser refreshes via <code>localStorage</code> — the game resumes where the player left off.</div></li>
+        <li><span class="fi">▸</span><div>Round history stored (up to 20 entries) with dice values, bet type, amount, outcome, payout, and a human-readable timestamp.</div></li>
+        <li><span class="fi">▸</span><div>History modal shows results as a scrollable list; individual history can be cleared via a dedicated button.</div></li>
+      </ul>
+
+      <h3>Bankroll Management</h3>
+      <ul class="feature-list">
+        <li><span class="fi">▸</span><div>Dedicated "Bankroll Management" modal for adding funds: quick-refill buttons (+500, +1,000, +5,000) and a free-form custom amount input.</div></li>
+        <li><span class="fi">▸</span><div>One-click balance reset returning the player to the default starting balance of 1,000.</div></li>
+        <li><span class="fi">▸</span><div>Insufficient funds guard: the game will not allow a bet that exceeds the current balance.</div></li>
+      </ul>
+
+      <h3>UX &amp; Visual Design</h3>
+      <ul class="feature-list">
+        <li><span class="fi">▸</span><div>Animated splash screen with casino branding, auto-dismissed after 2.8 seconds (or on user tap/click).</div></li>
+        <li><span class="fi">▸</span><div>Chip-landing animation: added chips fly in from above and stack with a randomised horizontal offset for a natural feel.</div></li>
+        <li><span class="fi">▸</span><div>Glass-morphism modal panels with blur backdrop and gold-accent borders.</div></li>
+        <li><span class="fi">▸</span><div>Mobile-first responsive layout constrained to a maximum width of 28rem — optimised for phone screens.</div></li>
+        <li><span class="fi">▸</span><div>All interactive elements provide active-state scale feedback via CSS transitions.</div></li>
+        <li><span class="fi">▸</span><div>Casino-felt texture applied to the game board using CSS <code>background-image</code> dot pattern.</div></li>
+        <li><span class="fi">▸</span><div>Typography uses Google Fonts: <em>Cinzel</em> (casino serif) for headings and <em>Inter</em> (clean sans-serif) for UI text.</div></li>
+      </ul>
+
+      <h3>Code Quality</h3>
+      <ul class="feature-list">
+        <li><span class="fi">▸</span><div>Three-file modular JavaScript architecture: state management, game logic, and UI controller are fully separated.</div></li>
+        <li><span class="fi">▸</span><div>Every method is documented with JSDoc-style comments.</div></li>
+        <li><span class="fi">▸</span><div>All <code>localStorage</code> operations are wrapped in <code>try/catch</code> with graceful fallbacks.</div></li>
+      </ul>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         03 · DEMO & PREVIEW
+    ──────────────────────────────────────────── -->
+    <section class="doc-section" id="s03">
+      <span class="section-anchor"></span>
+      <div class="section-header">
+        <span class="section-number">03</span>
+        <h2>Demo &amp; Preview Information</h2>
+      </div>
+
+      <h3>How the Demo Works</h3>
+      <p>
+        The CodeCanyon preview is the game itself running live in a browser. There is no separate demo
+        mode or restricted feature set — the preview exposes the full game experience.
+      </p>
+
+      <h3>Expected User Flow</h3>
+      <ol class="step-list">
+        <li>
+          <div class="step-body">
+            <strong>Splash Screen</strong>
+            <span>The casino logo and "Royal Under-Over 7" title are displayed for approximately 2.8 seconds. Tapping or clicking the screen dismisses it immediately.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Select a Betting Sector</strong>
+            <span>Tap <em>Under</em>, <em>Seven</em>, or <em>Over</em>. The selected button highlights with a gold border and a subtle glow, and the corresponding multiplier is shown.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Place Chips</strong>
+            <span>Tap chip buttons (5, 10, 25, 50, 100) to accumulate a wager. Each chip appears in the betting zone with an animation. The current bet total updates in real time.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Roll the Dice</strong>
+            <span>Tap the gold <strong>DEAL</strong> button. Both dice spin for approximately one second before landing on their final values.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>View Result</strong>
+            <span>The status bar turns green and displays the payout on a win, or red with "HOUSE WINS" on a loss. The balance updates automatically.</span>
+          </div>
+        </li>
+      </ol>
+
+      <h3>Bet Payouts</h3>
+      <div class="mult-grid">
+        <div class="mult-card">
+          <div class="mc-label">Under 7</div>
+          <div class="mc-value">×2.3</div>
+          <div class="mc-sub">Sum 2 – 6</div>
+        </div>
+        <div class="mult-card featured">
+          <div class="mc-label">Lucky Seven</div>
+          <div class="mc-value">×5.8</div>
+          <div class="mc-sub">Sum exactly 7</div>
+        </div>
+        <div class="mult-card">
+          <div class="mc-label">Over 7</div>
+          <div class="mc-value">×2.3</div>
+          <div class="mc-sub">Sum 8 – 12</div>
+        </div>
+      </div>
+
+      <h3>Modals Available During Play</h3>
+      <ul>
+        <li><strong>How to Play</strong> (rules icon in the header) — game rules and payout table.</li>
+        <li><strong>Game History</strong> (clock icon in the header) — scrollable log of up to 20 rounds with outcomes and timestamps.</li>
+        <li><strong>Bankroll Management</strong> (balance button) — add funds or reset balance.</li>
+      </ul>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         04 · FILE STRUCTURE
+    ──────────────────────────────────────────── -->
+    <section class="doc-section" id="s04">
+      <span class="section-anchor"></span>
+      <div class="section-header">
+        <span class="section-number">04</span>
+        <h2>Folder &amp; File Structure</h2>
+      </div>
+
+      <p>The project ships as a flat set of five files organized into two subdirectories. There are no compiled assets or build artifacts.</p>
+
+      <div class="file-tree">
+<span class="ft-dir">royal-under-over-7/</span>
+│
+├── <span class="ft-file">index.html</span>          <span class="ft-note">← Entry point (open this in a browser)</span>
+│
+├── <span class="ft-dir">css/</span>
+│   └── <span class="ft-file">style.css</span>       <span class="ft-note">← All custom styles &amp; animations</span>
+│
+└── <span class="ft-dir">js/</span>
+    ├── <span class="ft-file">game-state.js</span>   <span class="ft-note">← Constants, state class, localStorage</span>
+    ├── <span class="ft-file">game-logic.js</span>   <span class="ft-note">← 3D dice rendering &amp; roll mechanics</span>
+    └── <span class="ft-file">ui-controller.js</span><span class="ft-note">← DOM wiring, event handlers, modals</span>
+      </div>
+
+      <h3>File Descriptions</h3>
+      <table class="doc-table">
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>index.html</code></td>
+            <td>The only HTML file. Contains the splash screen, game board, betting controls, chip selector, and all three modal panels. Loads Tailwind CSS via CDN and Google Fonts. References the three JS files at the end of <code>&lt;body&gt;</code>.</td>
+          </tr>
+          <tr>
+            <td><code>css/style.css</code></td>
+            <td>Custom CSS for everything that Tailwind does not cover: CSS variables (color tokens), casino-felt texture, 3D dice system, all keyframe animations, chip color classes, modal overlay, loading bar, balance display, and responsive breakpoints.</td>
+          </tr>
+          <tr>
+            <td><code>js/game-state.js</code></td>
+            <td>Defines all game constants (<code>GameState</code>, <code>BetOption</code>, <code>MULTIPLIERS</code>, <code>CHIP_VALUES</code>, etc.) and the <code>GameStateManager</code> class. Handles balance, bet accumulation, chip tracking, history, and all <code>localStorage</code> read/write operations. Creates and exposes a global <code>window.gameState</code> instance.</td>
+          </tr>
+          <tr>
+            <td><code>js/game-logic.js</code></td>
+            <td>The <code>GameLogic</code> class. Initializes 3D dice DOM faces with correct dot patterns, maps dice values to CSS 3D rotation transforms, controls the rolling animation via class toggling, validates roll conditions, and formats result messages. Exposes <code>window.gameLogic</code>.</td>
+          </tr>
+          <tr>
+            <td><code>js/ui-controller.js</code></td>
+            <td>The <code>UIController</code> class. Queries and caches all DOM elements, attaches all event listeners (bet options, chip buttons, Roll button, Reset button, modal triggers, refill buttons), drives all display updates, renders the visual chip stack, and manages modal show/hide. Bootstraps itself on <code>DOMContentLoaded</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-info">
+        <span class="callout-icon">ℹ</span>
+        <div class="callout-body">
+          <strong>External resources loaded at runtime:</strong> Tailwind CSS Play CDN
+          (<code>https://cdn.tailwindcss.com</code>) and Google Fonts (<em>Cinzel</em>, <em>Inter</em>).
+          An active internet connection is required for these to load. See Section 6 for details on running
+          the project fully offline.
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         05 · INSTALLATION
+    ──────────────────────────────────────────── -->
+    <section class="doc-section" id="s05">
+      <span class="section-anchor"></span>
+      <div class="section-header">
+        <span class="section-number">05</span>
+        <h2>Installation Guide</h2>
+      </div>
+
+      <h3>Requirements</h3>
+      <ul>
+        <li>A modern web browser (Chrome 90+, Firefox 88+, Safari 14+, Edge 90+).</li>
+        <li>An internet connection (for Tailwind CDN and Google Fonts) — or follow the offline instructions in Section 6.</li>
+        <li>A web server for hosting (Apache, Nginx, Caddy, GitHub Pages, Netlify, or similar). No server-side language is required.</li>
+      </ul>
+
+      <div class="callout callout-note">
+        <span class="callout-icon">✔</span>
+        <div class="callout-body">
+          <strong>No Node.js, PHP, or database is required.</strong> This is a pure static project.
+          You do not need to run <code>npm install</code> or any build command.
+        </div>
+      </div>
+
+      <h3>Option A — Local Quickstart (Double-Click)</h3>
+      <ol class="step-list">
+        <li>
+          <div class="step-body">
+            <strong>Download and extract the ZIP</strong>
+            <span>Unzip the downloaded archive to any folder on your computer.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Open index.html</strong>
+            <span>Double-click <code>index.html</code> or drag it into a browser window. The game will load immediately.</span>
+          </div>
+        </li>
+      </ol>
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠</span>
+        <div class="callout-body">
+          <strong>localStorage may not function correctly when opening files via <code>file://</code> in some browsers.</strong>
+          Balance and history persistence will work in Chrome and Edge but may be restricted in Firefox with strict privacy settings.
+          For full functionality, use a local server (Option B) or deploy to a web host (Option C).
+        </div>
+      </div>
+
+      <h3>Option B — Local Development Server</h3>
+      <p>The simplest way to serve the project locally with full <code>localStorage</code> support:</p>
+      <ol class="step-list">
+        <li>
+          <div class="step-body">
+            <strong>Install a simple HTTP server</strong>
+            <span>If you have Python installed: open a terminal in the project folder and run <code>python -m http.server 8080</code> (Python 3) or <code>python -m SimpleHTTPServer 8080</code> (Python 2).</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Open the game</strong>
+            <span>Navigate to <code>http://localhost:8080</code> in your browser.</span>
+          </div>
+        </li>
+      </ol>
+      <p>Alternatively, use the <strong>VS Code Live Server</strong> extension: right-click <code>index.html</code> and select "Open with Live Server."</p>
+
+      <h3>Option C — Web Host / Shared Hosting Deployment</h3>
+      <ol class="step-list">
+        <li>
+          <div class="step-body">
+            <strong>Log into your hosting control panel</strong>
+            <span>Access your cPanel, Plesk, or hosting file manager.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Upload the project files</strong>
+            <span>Upload the contents of the extracted folder to your web root (commonly <code>public_html/</code> or <code>www/</code>). Preserve the <code>css/</code> and <code>js/</code> subdirectory structure.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Verify file paths</strong>
+            <span><code>index.html</code> references <code>/css/style.css</code> and <code>/js/game-state.js</code> etc. via absolute paths. If you place the project in a subdirectory (e.g. <code>/games/dice/</code>), update those paths accordingly — see Section 6.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Open your domain</strong>
+            <span>Navigate to your domain or subdirectory URL in a browser. The game should load immediately.</span>
+          </div>
+        </li>
+      </ol>
+
+      <h3>Option D — Static Hosting Platforms</h3>
+      <p>For platforms such as <strong>Netlify</strong>, <strong>Vercel</strong>, or <strong>GitHub Pages</strong>:</p>
+      <ol class="step-list">
+        <li>
+          <div class="step-body">
+            <strong>Create a new site / repository</strong>
+            <span>Create a new repository or site and upload the project files.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Set the publish directory to the project root</strong>
+            <span>No build command is required. Point the publish/output directory to the folder containing <code>index.html</code>.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Deploy</strong>
+            <span>The platform will serve the files automatically.</span>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         06 · CONFIGURATION & CUSTOMIZATION
+    ──────────────────────────────────────────── -->
+    <section class="doc-section" id="s06">
+      <span class="section-anchor"></span>
+      <div class="section-header">
+        <span class="section-number">06</span>
+        <h2>Configuration &amp; Customization</h2>
+      </div>
+
+      <h3>Starting Balance</h3>
+      <p>Open <code>js/game-state.js</code> and change the value of <code>INITIAL_BALANCE</code>:</p>
+      <pre><code>const INITIAL_BALANCE = 1000; // Change to any positive number</code></pre>
+
+      <h3>Bet Multipliers</h3>
+      <p>Edit the <code>MULTIPLIERS</code> constant in <code>js/game-state.js</code>:</p>
+      <pre><code>const MULTIPLIERS = {
+    UNDER: 2.3,   // Payout multiplier for Under 7 bets
+    EQUAL: 5.8,   // Payout multiplier for Lucky Seven bets
+    OVER:  2.3    // Payout multiplier for Over 7 bets
+};</code></pre>
+
+      <h3>Chip Denominations</h3>
+      <p>Modify the <code>CHIP_VALUES</code> array in <code>js/game-state.js</code>. The order must match the chip buttons in <code>index.html</code> (by their <code>data-chip</code> attributes).</p>
+      <pre><code>const CHIP_VALUES = [5, 10, 25, 50, 100]; // Change any value</code></pre>
+      <p>After changing chip values, update the displayed labels in <code>index.html</code> by editing the text inside each <code>.chip-button</code> element.</p>
+
+      <h3>History Record Limit</h3>
+      <p>In <code>js/game-state.js</code>, change <code>HISTORY_MAX_ITEMS</code>:</p>
+      <pre><code>const HISTORY_MAX_ITEMS = 20; // Maximum rounds stored in history</code></pre>
+
+      <h3>Colors and Theme</h3>
+      <p>All color tokens are defined as CSS custom properties at the top of <code>css/style.css</code>:</p>
+      <pre><code>:root {
+    --gold-gradient: linear-gradient(135deg, #fde68a 0%, #d97706 50%, #b45309 100%);
+    --casino-felt:   #064e3b;   /* Game board background */
+    --amber-500:     #f59e0b;   /* Primary gold accent */
+    --amber-600:     #d97706;
+    /* ... other tokens ... */
+}</code></pre>
+      <p>Change <code>--casino-felt</code> to alter the felt color. Change the amber/gold values for a different accent palette. The body background gradient is set directly on the <code>body</code> selector.</p>
+
+      <h3>Splash Screen Duration</h3>
+      <p>In <code>js/ui-controller.js</code>, inside the <code>initSplashScreen()</code> method:</p>
+      <pre><code>setTimeout(() => { /* dismisses splash */ }, 2800); // Change 2800 (ms)</code></pre>
+
+      <h3>Dice Roll Animation Duration</h3>
+      <p>In <code>css/style.css</code>, locate the <code>.is-rolling</code> rule:</p>
+      <pre><code>.is-rolling {
+    animation: dice-rolling 0.4s linear infinite !important;
+}</code></pre>
+      <p>Change <code>0.4s</code> to adjust the speed of the rolling spin. The total roll duration (how long the animation plays before stopping) is controlled in <code>js/ui-controller.js</code> inside the <code>handleDeal()</code> method.</p>
+
+      <h3>Chip Colors</h3>
+      <p>Each chip denomination has a dedicated CSS class in <code>css/style.css</code>:</p>
+      <pre><code>.chip-5   { background-color: #dc2626; border-color: #7f1d1d; } /* Red    */
+.chip-10  { background-color: #2563eb; border-color: #1e40af; } /* Blue   */
+.chip-25  { background-color: #059669; border-color: #065f46; } /* Green  */
+.chip-50  { background-color: #1e293b; border-color: #020617; } /* Dark   */
+.chip-100 { background-color: #7c3aed; border-color: #5b21b6; } /* Purple */</code></pre>
+
+      <h3>Fonts</h3>
+      <p>
+        Two fonts are loaded from Google Fonts in <code>index.html</code>: <em>Cinzel</em> (decorative casino headings)
+        and <em>Inter</em> (UI body text). To replace them, edit the <code>&lt;link&gt;</code> tag in the
+        <code>&lt;head&gt;</code> of <code>index.html</code> and update the Tailwind font configuration in
+        the same file:
+      </p>
+      <pre><code>tailwind.config = {
+    theme: {
+        extend: {
+            fontFamily: {
+                sans:   ['Inter', 'sans-serif'],
+                cinzel: ['Cinzel', 'serif'],  // Replace font names here
+            }
+        }
+    }
+}</code></pre>
+
+      <h3>Running Fully Offline (No CDN)</h3>
+      <p>To eliminate the dependency on the Tailwind CDN and Google Fonts:</p>
+      <ol>
+        <li>Download a Tailwind CSS production build from <a href="https://tailwindcss.com" target="_blank" rel="noopener">tailwindcss.com</a> and replace the CDN <code>&lt;script&gt;</code> tag with a local reference.</li>
+        <li>Download the Cinzel and Inter font files from Google Fonts and host them locally. Use <code>@font-face</code> in <code>style.css</code> instead of the Google Fonts <code>&lt;link&gt;</code>.</li>
+      </ol>
+
+      <h3>Subdirectory Deployment — Fixing File Paths</h3>
+      <p>If the project is served from a subdirectory rather than the web root (e.g. <code>https://example.com/games/</code>), update the absolute paths in <code>index.html</code>:</p>
+      <pre><code>&lt;!-- Change from: --&gt;
+&lt;link rel="stylesheet" href="/css/style.css"&gt;
+&lt;script src="/js/game-state.js"&gt;&lt;/script&gt;
+
+&lt;!-- Change to: --&gt;
+&lt;link rel="stylesheet" href="css/style.css"&gt;
+&lt;script src="js/game-state.js"&gt;&lt;/script&gt;</code></pre>
+      <p>Use relative paths (without the leading <code>/</code>) for subdirectory deployments.</p>
+
+      <h3>localStorage Key Names</h3>
+      <p>If multiple instances of the game run on the same domain and share the same localStorage namespace, change the key constants in <code>js/game-state.js</code>:</p>
+      <pre><code>const HISTORY_STORAGE_KEY = 'royal_underover_history';
+const BALANCE_STORAGE_KEY = 'royal_underover_balance';</code></pre>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         07 · CODE ARCHITECTURE
+    ──────────────────────────────────────────── -->
+    <section class="doc-section" id="s07">
+      <span class="section-anchor"></span>
+      <div class="section-header">
+        <span class="section-number">07</span>
+        <h2>Code Architecture &amp; Logic Overview</h2>
+      </div>
+
+      <h3>High-Level System Design</h3>
+      <p>
+        The codebase follows a three-layer architecture: <strong>State → Logic → UI</strong>. Each layer is
+        isolated in its own file and communicates through shared global references
+        (<code>window.gameState</code>, <code>window.gameLogic</code>, <code>window.uiController</code>).
+        Each file is loaded in dependency order via <code>&lt;script&gt;</code> tags at the end of
+        <code>index.html</code>.
+      </p>
+
+      <pre><code>index.html (structure)
+    │
+    ├── game-state.js   ← Layer 1: Data &amp; persistence
+    │       GameStateManager (balance, bet, dice, history, localStorage)
+    │
+    ├── game-logic.js   ← Layer 2: Mechanics &amp; rendering
+    │       GameLogic (3D dice faces, rotations, animation, validation)
+    │       depends on: gameState
+    │
+    └── ui-controller.js ← Layer 3: Interface &amp; interaction
+            UIController (DOM queries, event listeners, display updates, modals)
+            depends on: gameState, gameLogic</code></pre>
+
+      <h3>GameStateManager (game-state.js)</h3>
+      <p>This is the single source of truth for all game data. It holds no DOM references whatsoever.</p>
+      <table class="doc-table">
+        <thead><tr><th>Method / Property</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>balance</code></td><td>Current player balance. Loaded from localStorage on startup.</td></tr>
+          <tr><td><code>betAmount</code></td><td>Accumulated value of all chips placed this round.</td></tr>
+          <tr><td><code>selectedOption</code></td><td>The active bet type: <code>'UNDER'</code>, <code>'EQUAL'</code>, or <code>'OVER'</code>. Null if none selected.</td></tr>
+          <tr><td><code>dice</code></td><td>Array of two integers [d1, d2] representing the last rolled values.</td></tr>
+          <tr><td><code>gameState</code></td><td>Enum string: <code>'IDLE'</code>, <code>'ROLLING'</code>, or <code>'RESULT'</code>.</td></tr>
+          <tr><td><code>history</code></td><td>Array of result objects, newest first. Max 20 entries.</td></tr>
+          <tr><td><code>addChip(value)</code></td><td>Adds a chip to the bet and creates a visual chip record. Returns <code>false</code> if the bet would exceed the balance.</td></tr>
+          <tr><td><code>calculateResult()</code></td><td>Rolls the dice, determines win/loss, calculates payout, updates balance, saves to history and localStorage.</td></tr>
+          <tr><td><code>startRoll()</code></td><td>Deducts the bet from balance and sets game state to <code>ROLLING</code>.</td></tr>
+          <tr><td><code>canRoll()</code></td><td>Returns true only when a sector is selected, a bet is placed, the bet does not exceed the balance, and no roll is currently in progress.</td></tr>
+          <tr><td><code>refillBalance(amount)</code></td><td>Adds the specified amount to the balance and saves it.</td></tr>
+          <tr><td><code>reset()</code></td><td>Resets all state to initial values and clears localStorage.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>GameLogic (game-logic.js)</h3>
+      <p>Manages the physical rendering of the 3D dice and validates roll eligibility.</p>
+      <table class="doc-table">
+        <thead><tr><th>Method</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>init()</code></td><td>Queries the two <code>#dice1</code> and <code>#dice2</code> DOM elements and calls <code>createDiceFaces()</code> on each. Runs once.</td></tr>
+          <tr><td><code>createDiceFaces(el)</code></td><td>Builds a six-faced CSS 3D cube inside the given element. Each face is populated with a 3×3 dot grid using the standard die pattern for values 1–6.</td></tr>
+          <tr><td><code>updateDiceDisplay()</code></td><td>Applies the correct CSS <code>rotateX/rotateY</code> transform to each die so that the face matching the current dice values faces forward. Also updates shadow scale and opacity.</td></tr>
+          <tr><td><code>startRollAnimation()</code></td><td>Adds the <code>is-rolling</code> CSS class to both dice, triggering the continuous spin keyframe animation.</td></tr>
+          <tr><td><code>stopRollAnimation()</code></td><td>Removes <code>is-rolling</code> and calls <code>updateDiceDisplay()</code> to snap to the final result rotation.</td></tr>
+          <tr><td><code>validateRoll()</code></td><td>Returns an object <code>{ valid: boolean, message: string }</code> used by the UI to enable/disable the Deal button and update the status bar.</td></tr>
+          <tr><td><code>getResultMessage(win, payout)</code></td><td>Returns the formatted status string shown after a roll: <code>"WINNER! +N"</code> or <code>"HOUSE WINS"</code>.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>UIController (ui-controller.js)</h3>
+      <p>
+        Bootstraps on <code>DOMContentLoaded</code>. Wires all user interactions to game state changes,
+        then re-renders the affected display elements. It never modifies game state directly — it calls
+        methods on <code>gameState</code> and <code>gameLogic</code>, then calls its own update methods.
+      </p>
+      <ul>
+        <li><strong>Event binding:</strong> bet option buttons, chip buttons, Deal, Clear Bet, Reset, and all modal open/close controls.</li>
+        <li><strong>handleDeal():</strong> The main game loop. Validates, starts the animation, waits ~900ms, calls <code>calculateResult()</code>, stops animation, and updates all displays.</li>
+        <li><strong>renderVisualChips():</strong> Reads <code>gameState.visualChips</code> and creates positioned chip DOM elements inside the betting zone with the chip-land animation.</li>
+        <li><strong>updateAllDisplays():</strong> Calls all individual update methods in a single sweep — used after any state change to keep the UI in sync.</li>
+        <li><strong>Modal management:</strong> <code>showModal(el)</code> / <code>hideModal(el)</code> toggle <code>display: flex</code> / <code>display: none</code> on overlay elements.</li>
+      </ul>
+
+      <h3>Data Flow for a Single Round</h3>
+      <pre><code>User taps sector button
+    → UIController.handleOptionSelect()
+        → gameState.selectOption('UNDER')
+        → UIController.updateOptionUI()         ← gold highlight
+
+User taps a chip button
+    → UIController.handleAddChip(value)
+        → gameState.addChip(value)              ← validates balance
+        → UIController.renderVisualChips()      ← chip animation
+        → UIController.updateBetDisplay()
+
+User taps DEAL
+    → UIController.handleDeal()
+        → gameLogic.validateRoll()              ← guard check
+        → gameState.startRoll()                 ← balance -= bet
+        → gameLogic.startRollAnimation()        ← dice spin
+        → setTimeout(~900ms)
+        → gameState.calculateResult()           ← roll dice, payout
+        → gameLogic.stopRollAnimation()         ← dice snap
+        → UIController.updateAllDisplays()      ← full UI refresh</code></pre>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         08 · PERFORMANCE
+    ──────────────────────────────────────────── -->
+    <section class="doc-section" id="s08">
+      <span class="section-anchor"></span>
+      <div class="section-header">
+        <span class="section-number">08</span>
+        <h2>Performance &amp; Optimization Notes</h2>
+      </div>
+
+      <h3>Rendering</h3>
+      <ul>
+        <li>All animations (dice rolling, chip landing, modal zoom) are implemented with CSS <code>@keyframes</code> and <code>transform</code>/<code>opacity</code>. These properties trigger GPU compositing and do not cause layout reflow.</li>
+        <li>The <code>backface-visibility: hidden</code> property is set on all dice faces, reducing overdraw during 3D rotation.</li>
+        <li>The <code>is-rolling</code> animation (<code>0.4s linear infinite</code>) is a lightweight single-axis keyframe that maintains a stable frame rate even on low-powered mobile hardware.</li>
+        <li><code>user-select: none</code> is applied globally, preventing unintended text selection events during rapid tapping.</li>
+      </ul>
+
+      <h3>Memory &amp; Storage</h3>
+      <ul>
+        <li>History is capped at 20 records. The array is trimmed on every write to prevent unbounded growth in <code>localStorage</code>.</li>
+        <li>Visual chip representations are cleared from the state array on each new round via <code>clearBet()</code>, preventing DOM and memory accumulation.</li>
+        <li>DOM element references are cached on initialization in <code>UIController.initializeElements()</code> — no repeated <code>querySelector</code> calls during the game loop.</li>
+      </ul>
+
+      <h3>Network</h3>
+      <ul>
+        <li>After the initial page load, the game generates zero network requests. All logic runs client-side.</li>
+        <li>Tailwind and Google Fonts are served from CDN with long cache lifetimes. Returning visitors will load the game instantly from cache.</li>
+      </ul>
+
+      <h3>Production Recommendations</h3>
+      <ul>
+        <li>Host all files on a server with GZIP or Brotli compression enabled to reduce transfer size.</li>
+        <li>For a production deployment, replace the Tailwind Play CDN with a pre-built, purged Tailwind CSS file to eliminate the browser-side JIT overhead.</li>
+        <li>Self-host fonts using <code>@font-face</code> and <code>font-display: swap</code> for faster perceived rendering in regions with slower CDN response times.</li>
+        <li>Add a <code>Cache-Control</code> header for <code>style.css</code> and the three JS files so that returning players are served from the browser cache.</li>
+      </ul>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         09 · COMPATIBILITY
+    ──────────────────────────────────────────── -->
+    <section class="doc-section" id="s09">
+      <span class="section-anchor"></span>
+      <div class="section-header">
+        <span class="section-number">09</span>
+        <h2>Compatibility &amp; Requirements</h2>
+      </div>
+
+      <div class="compat-grid">
+        <div class="compat-card">
+          <div class="cc-label">Desktop Browsers</div>
+          <ul>
+            <li>Chrome 90+</li>
+            <li>Firefox 88+</li>
+            <li>Edge 90+</li>
+            <li>Safari 14+</li>
+            <li>Opera 76+</li>
+          </ul>
+        </div>
+        <div class="compat-card">
+          <div class="cc-label">Mobile Browsers</div>
+          <ul>
+            <li>iOS Safari 14+</li>
+            <li>Android Chrome 90+</li>
+            <li>Samsung Internet 14+</li>
+          </ul>
+        </div>
+        <div class="compat-card">
+          <div class="cc-label">Hosting</div>
+          <ul>
+            <li>Any static host</li>
+            <li>Apache / Nginx</li>
+            <li>GitHub Pages</li>
+            <li>Netlify / Vercel</li>
+            <li>Local filesystem</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Minimum System Requirements</h3>
+      <ul>
+        <li>Browser with CSS 3D transform (<code>transform-style: preserve-3d</code>) support.</li>
+        <li>Browser with ES6 class syntax support (all browsers listed above).</li>
+        <li>Browser with <code>localStorage</code> support (standard in all modern browsers; may be disabled in private/incognito mode).</li>
+        <li>JavaScript must be enabled in the browser.</li>
+      </ul>
+
+      <h3>Known Limitations</h3>
+      <ul>
+        <li><strong>Private / Incognito Mode:</strong> <code>localStorage</code> is disabled or sandboxed in most browsers when in private mode. The game will still function fully, but balance and history will not persist between sessions.</li>
+        <li><strong>Internet Explorer:</strong> Not supported. IE does not support CSS 3D transforms or ES6 class syntax.</li>
+        <li><strong>Landscape orientation on small phones:</strong> The layout is designed for portrait orientation. Landscape on devices shorter than 600px may cause vertical overflow on the game board. This is a cosmetic constraint, not a functional one.</li>
+        <li><strong>No real-money functionality:</strong> The game uses simulated in-game currency only. It does not connect to any payment processor or back-end service.</li>
+      </ul>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         10 · TROUBLESHOOTING
+    ──────────────────────────────────────────── -->
+    <section class="doc-section" id="s10">
+      <span class="section-anchor"></span>
+      <div class="section-header">
+        <span class="section-number">10</span>
+        <h2>Common Issues &amp; Troubleshooting</h2>
+      </div>
+
+      <div class="faq-item">
+        <div class="fq">The game loads as a blank page or the styling is broken.</div>
+        <div class="fa">
+          Verify that the <code>css/</code> and <code>js/</code> directories are present alongside <code>index.html</code>
+          and that the files inside them have been uploaded. Confirm your internet connection can reach the Tailwind CDN
+          (<code>cdn.tailwindcss.com</code>). Open the browser developer console (F12) and check the Network tab for
+          any 404 (not found) errors.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="fq">The dice appear as flat squares, not 3D cubes.</div>
+        <div class="fa">
+          Ensure that <code>css/style.css</code> is loading correctly. The 3D perspective, <code>transform-style: preserve-3d</code>,
+          and face translations are defined there. Check the Network tab for a failed CSS request.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="fq">Balance and history are not saved between browser refreshes.</div>
+        <div class="fa">
+          This occurs when: (a) the page is opened via <code>file://</code> in Firefox, which may block
+          <code>localStorage</code> access; (b) the browser is in private/incognito mode; or (c) the browser's
+          storage quota is exceeded. Serve the game via a local HTTP server or a hosted URL to resolve case (a).
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="fq">The DEAL button does not respond when tapped.</div>
+        <div class="fa">
+          The button is intentionally disabled when: no betting sector is selected, no chips have been added, or
+          the bet exceeds the current balance. Select a sector and place at least one chip before tapping DEAL.
+          Also check the browser console for JavaScript errors that may indicate a missing DOM element.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="fq">The game is deployed but the fonts or styles do not load.</div>
+        <div class="fa">
+          If deployed to a subdirectory (not the web root), the absolute paths in <code>index.html</code>
+          (<code>/css/style.css</code>, <code>/js/game-state.js</code>, etc.) will break. Remove the leading
+          slash from these paths to make them relative (e.g. <code>css/style.css</code>).
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="fq">The dice animation is laggy or stuttering on my device.</div>
+        <div class="fa">
+          Reduce the animation complexity by lowering the rotation degree values in the
+          <code>dice-rolling</code> keyframe in <code>css/style.css</code>. Alternatively, increase the animation
+          duration from <code>0.4s</code> to <code>0.6s</code> to reduce CPU load per frame.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="fq">How do I reset the game entirely, including balance and history?</div>
+        <div class="fa">
+          Use the Reset button (circular arrow icon) in the game's control row. This calls
+          <code>gameState.reset()</code>, which clears all <code>localStorage</code> keys and returns the
+          game to its initial state. Alternatively, clear the browser's <code>localStorage</code> manually via
+          developer tools (Application → Storage → Local Storage).
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="fq">The console shows "Dice elements not found!"</div>
+        <div class="fa">
+          This error means the JavaScript is executing before the DOM is fully loaded, or the
+          <code>id="dice1"</code> / <code>id="dice2"</code> elements are missing from <code>index.html</code>.
+          Ensure the HTML has not been modified in a way that removes or renames those elements.
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         11 · SECURITY
+    ──────────────────────────────────────────── -->
+    <section class="doc-section" id="s11">
+      <span class="section-anchor"></span>
+      <div class="section-header">
+        <span class="section-number">11</span>
+        <h2>Security &amp; Best Practices</h2>
+      </div>
+
+      <h3>Client-Side Game Logic</h3>
+      <p>
+        All randomness, balance calculations, and payout logic execute entirely in the browser. There is no
+        server to validate results. This is appropriate for a demonstration or entertainment product, but buyers
+        should be aware of the following implications for any commercial deployment:
+      </p>
+      <ul>
+        <li>A technically proficient user can open the browser developer tools, inspect <code>window.gameState</code>, and modify their balance or game state directly from the console.</li>
+        <li>The <code>localStorage</code> values (balance and history) can be edited or forged by the user.</li>
+        <li>The random number generator is JavaScript's native <code>Math.random()</code>, which is not a cryptographically secure RNG.</li>
+      </ul>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠</span>
+        <div class="callout-body">
+          <strong>This product is not suitable for real-money gambling without a secure server-side implementation.</strong>
+          All game logic must be moved to the server and the client must only receive outcomes, never perform them.
+        </div>
+      </div>
+
+      <h3>Safe Deployment Practices</h3>
+      <ul>
+        <li>Serve all files over HTTPS. Modern browsers require a secure context for certain features and users will see browser security warnings on plain HTTP connections.</li>
+        <li>Do not store sensitive personal information in <code>localStorage</code>. The project stores only numeric balance and round history, which is appropriate.</li>
+        <li>If embedding the game inside an <code>&lt;iframe&gt;</code>, set appropriate <code>sandbox</code> attributes and Content Security Policy headers to limit JavaScript execution scope.</li>
+        <li>When deploying on a shared domain, use unique <code>localStorage</code> key names (see Section 6) to prevent state collisions with other applications on the same origin.</li>
+      </ul>
+
+      <h3>Input Validation</h3>
+      <p>
+        The custom refill input (<code>#customRefillInput</code>) accepts only numeric values. The
+        <code>UIController</code> parses it with <code>parseFloat()</code> and validates that the result is
+        a positive, finite number before calling <code>gameState.refillBalance()</code>. Non-numeric input
+        is silently discarded.
+      </p>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         12 · UPDATES & MAINTENANCE
+    ──────────────────────────────────────────── -->
+    <section class="doc-section" id="s12">
+      <span class="section-anchor"></span>
+      <div class="section-header">
+        <span class="section-number">12</span>
+        <h2>Update &amp; Maintenance Guide</h2>
+      </div>
+
+      <h3>Updating to a New Version</h3>
+      <ol>
+        <li>Download the updated ZIP from your CodeCanyon purchase downloads page.</li>
+        <li>Back up your current deployment, particularly any customizations made to <code>style.css</code>, <code>game-state.js</code>, or <code>index.html</code>.</li>
+        <li>Compare the new files against your customized copies to identify what has changed. A diff tool (such as VS Code's built-in comparison or <code>diff</code> on Linux/macOS) is recommended.</li>
+        <li>Upload only the files that have changed, preserving your customized values where appropriate.</li>
+      </ol>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠</span>
+        <div class="callout-body">
+          <strong>Do not overwrite your customized files blindly.</strong> If you have changed
+          multipliers, chip values, or colors, those changes will be lost if you replace the files
+          without merging first.
+        </div>
+      </div>
+
+      <h3>Versioning Recommendation</h3>
+      <p>
+        Maintain your customized files in a version control system such as Git. This makes it straightforward
+        to merge upstream updates with your local changes and to roll back to a previous state if a new
+        version introduces issues.
+      </p>
+
+      <h3>localStorage Compatibility Across Updates</h3>
+      <p>
+        The localStorage keys (<code>royal_underover_history</code> and <code>royal_underover_balance</code>)
+        are stable. Upgrading the game files will not clear existing player balances or history. If a future
+        update changes the data schema stored in history entries, old entries may be silently discarded or
+        may display incorrectly — this will be noted in the update release notes.
+      </p>
+
+      <h3>Clearing a Player's Data</h3>
+      <p>To fully reset the game for a user (e.g. during testing), clear the two localStorage entries:</p>
+      <pre><code>// Run in the browser console on the game's origin
+localStorage.removeItem('royal_underover_history');
+localStorage.removeItem('royal_underover_balance');</code></pre>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         13 · LICENSE
+    ──────────────────────────────────────────── -->
+    <section class="doc-section" id="s13">
+      <span class="section-anchor"></span>
+      <div class="section-header">
+        <span class="section-number">13</span>
+        <h2>License &amp; Usage Information</h2>
+      </div>
+
+      <h3>Envato Regular License</h3>
+      <p>This product is sold under the <strong>Envato Regular License</strong>. The following summarizes your rights and responsibilities as a buyer. For the full, legally binding license terms, refer to the Envato Market License agreement.</p>
+
+      <h3>You Are Permitted To</h3>
+      <ul>
+        <li>Use the product for a single end project or application — this includes one publicly accessible website, platform, or app.</li>
+        <li>Modify the source code (HTML, CSS, JavaScript) to suit your project's requirements.</li>
+        <li>Deploy the product for a client on their behalf, provided only one end project is created per license.</li>
+      </ul>
+
+      <h3>You Are Not Permitted To</h3>
+      <ul>
+        <li>Resell, redistribute, or sublicense the original or a minimally modified version of the product.</li>
+        <li>Include the product in a "bundle" or "pack" sold to third parties.</li>
+        <li>Use the product in more than one end project without purchasing an additional license for each.</li>
+        <li>Make the source files themselves available for download as a standalone product.</li>
+      </ul>
+
+      <h3>Third-Party Resources</h3>
+      <p>This product loads the following third-party resources at runtime. Their use is governed by their respective licenses:</p>
+      <ul>
+        <li><strong>Tailwind CSS</strong> — MIT License (<a href="https://tailwindcss.com" target="_blank" rel="noopener">tailwindcss.com</a>)</li>
+        <li><strong>Google Fonts (Cinzel, Inter)</strong> — Open Font License (<a href="https://fonts.google.com" target="_blank" rel="noopener">fonts.google.com</a>)</li>
+      </ul>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         14 · SUPPORT
+    ──────────────────────────────────────────── -->
+    <section class="doc-section" id="s14">
+      <span class="section-anchor"></span>
+      <div class="section-header">
+        <span class="section-number">14</span>
+        <h2>Support Information</h2>
+      </div>
+
+      <h3>How to Request Support</h3>
+      <p>
+        Support is provided exclusively through the <strong>CodeCanyon item comments section</strong>
+        and the <strong>Envato support system</strong>. Please do not send support requests via personal
+        email or social media channels, as these cannot be tracked or guaranteed a response.
+      </p>
+
+      <h3>Before Submitting a Support Request</h3>
+      <ul>
+        <li>Read this documentation carefully, particularly Sections 5 (Installation) and 10 (Troubleshooting).</li>
+        <li>Check the item's comment section on CodeCanyon — your question may already have been answered.</li>
+        <li>Test in a second browser to confirm the issue is not browser-specific.</li>
+        <li>Open the browser developer console (F12 → Console tab) and note any error messages.</li>
+      </ul>
+
+      <h3>Information to Include in Your Support Request</h3>
+      <ul>
+        <li>A clear description of the issue and the steps to reproduce it.</li>
+        <li>The browser name and version (e.g. Chrome 124 on Windows 11).</li>
+        <li>The device type (desktop, tablet, or phone).</li>
+        <li>Whether you are running the game locally or on a hosted server, and if hosted, the URL.</li>
+        <li>Any error messages from the browser console (copy and paste the full text).</li>
+        <li>A list of any customizations you have made to the source files.</li>
+      </ul>
+
+      <h3>Support Policy</h3>
+      <ul>
+        <li>Support covers installation assistance, bug reports in the original unmodified code, and clarification of documentation.</li>
+        <li>Support does not cover custom feature development, modifications to the source code on your behalf, or third-party integration assistance.</li>
+        <li>Responses are typically provided within 1–3 business days.</li>
+        <li>Support is available for the duration of the Envato support period included with your purchase. Extended support may be available for purchase via your CodeCanyon account.</li>
+      </ul>
+
+      <!-- FOOTER -->
+      <div class="doc-footer">
+        <div><strong>Royal Under-Over 7</strong> &nbsp;·&nbsp; Grand Casino Edition &nbsp;·&nbsp; v1.0</div>
+        <div>CodeCanyon / Envato Market &nbsp;·&nbsp; Envato Regular License</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>
