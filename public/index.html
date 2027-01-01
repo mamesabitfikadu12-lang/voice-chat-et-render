@@ -472,48 +472,43 @@ body {
 
 
 
-<style id="v203-clean-shell-style">
+
+
+
+
+
+
+<style id="v205-rock-solid-layout">
   html, body {
-    margin: 0;
-    padding: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-height: 100vh !important;
     overflow-x: hidden !important;
-    background: #0f172a;
+    background: #0f172a !important;
   }
-  @media (min-width: 600px) {
-    #app {
-      max-width: 460px !important;
-      margin: 0 auto !important;
-      min-height: 100vh;
-      box-shadow: 0 0 40px rgba(0,0,0,0.65);
-      position: relative;
-      background: #f8fafc;
-    }
-    /* Keep bottom nav and modals centered over #app on wide PC screens */
-    #app > div[style*="bottom:0"], #app > nav, .bottom-nav {
-      max-width: 460px !important;
-      left: 50% !important;
-      transform: translateX(-50%) !important;
-    }
+  #app {
+    width: 100% !important;
+    max-width: 480px !important;
+    margin: 0 auto !important;
+    min-height: 100vh !important;
+    background: #fff7ed !important;
+    position: relative !important;
+    overflow-x: hidden !important;
+    box-shadow: 0 0 36px rgba(0,0,0,0.6) !important;
   }
-</style>
-
-
-<style id="v204-zero-shake-lock">
-  /* Lock main app containers & cards so NO keyframe animation or interval reflow shakes the screen */
+  /* Lock all main containers against keyframe shake/reflow */
   html, body, #app, #app > div {
     animation: none !important;
     transition: none !important;
   }
-  /* Keep bottom navigation bar fixed cleanly to the bottom without jumping */
-  nav, .bottom-nav, div[style*="position:fixed"][style*="bottom:0"] {
-    position: fixed !important;
-    bottom: 0 !important;
+  /* Keep bottom nav pinned neatly inside the 480px app frame on both PC & Mobile */
+  #app nav, #app .bottom-nav, #app > div[style*="bottom:0"], #app > div[style*="bottom: 0"] {
+    max-width: 480px !important;
     left: 0 !important;
     right: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
+    margin: 0 auto !important;
     transform: none !important;
-    animation: none !important;
   }
 </style>
 
@@ -10504,6 +10499,27 @@ if (typeof window.render === "function" && !window.__v203RenderGuarded) {
     }
   };
 }
+
+
+// === V205.0 TAB-ISOLATION & ANTI-SHAKE GUARD (STOPS ROOM BANNERS FROM LEAKING INTO MOMENT/MESSAGE) ===
+setInterval(function() {
+  var appEl = document.getElementById("app");
+  if (!appEl) return;
+  var txt = appEl.textContent || "";
+  var isMomentOrMsg = (txt.indexOf("World Cup 2026") !== -1 && txt.indexOf("Make new friends") !== -1) ||
+                      (txt.indexOf("ONLINE USERS (") !== -1 && txt.indexOf("System Message") !== -1);
+
+  // If user is on Moment or Message tab, hide any leaked Room-only strips so zero overlap or shake happens!
+  if (isMomentOrMsg) {
+    appEl.querySelectorAll("div").forEach(function(d) {
+      var t = (d.textContent || "").trim();
+      if ((t.indexOf("ACTIVE VOICE STARS") === 0 || t.indexOf("GAME BETTING RANK") !== -1 || t.indexOf("MAME VIP Party & Coffee") === 0) &&
+          d.getBoundingClientRect().height < 220) {
+        d.style.display = "none";
+      }
+    });
+  }
+}, 200);
 
 </script>
 <div id="modal-root"></div>
