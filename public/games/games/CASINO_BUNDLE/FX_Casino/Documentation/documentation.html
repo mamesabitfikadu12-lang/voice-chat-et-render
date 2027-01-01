@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FX Casino — Documentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* ─── Reset & Base ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0d1117;
+      --surface:     #161b22;
+      --surface-2:   #1c2330;
+      --border:      #2a3340;
+      --accent:      #10b981;
+      --accent-dim:  rgba(16,185,129,0.12);
+      --accent-glow: rgba(16,185,129,0.35);
+      --gold:        #d4af37;
+      --red:         #ef4444;
+      --text-1:      #e6edf3;
+      --text-2:      #8b949e;
+      --text-3:      #57606a;
+      --mono:        "JetBrains Mono", monospace;
+      --sans:        "Inter", sans-serif;
+      --radius:      8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text-1);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Layout ────────────────────────────────────────────── */
+    .page-wrap {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ─── Sidebar ───────────────────────────────────────────── */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 32px 0 40px;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 24px 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .brand-chip {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+      letter-spacing: 0.5px;
+      box-shadow: 0 0 16px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-1);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--text-2);
+      font-family: var(--mono);
+    }
+
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      padding: 0 24px 8px;
+      margin-top: 8px;
+    }
+
+    .sidebar nav a {
+      display: block;
+      padding: 7px 24px;
+      font-size: 13px;
+      color: var(--text-2);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .sidebar nav a:hover {
+      color: var(--text-1);
+      background: rgba(16,185,129,0.06);
+      border-left-color: var(--accent);
+    }
+
+    /* ─── Main Content ──────────────────────────────────────── */
+    .content {
+      padding: 56px 72px 80px 64px;
+      max-width: 900px;
+    }
+
+    /* ─── Hero Header ───────────────────────────────────────── */
+    .doc-hero {
+      margin-bottom: 56px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-hero .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .doc-hero h1 {
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1.15;
+      color: var(--text-1);
+      margin-bottom: 16px;
+    }
+
+    .doc-hero .subtitle {
+      font-size: 17px;
+      color: var(--text-2);
+      max-width: 560px;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 12px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      background: var(--surface);
+    }
+
+    .pill.green {
+      border-color: rgba(16,185,129,0.4);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* ─── Sections ──────────────────────────────────────────── */
+    .doc-section {
+      margin-bottom: 64px;
+    }
+
+    .section-anchor {
+      display: block;
+      height: 80px;
+      margin-top: -80px;
+      pointer-events: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .section-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid rgba(16,185,129,0.25);
+      border-radius: 6px;
+      padding: 3px 9px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .doc-section h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-1);
+      letter-spacing: -0.4px;
+    }
+
+    .doc-section h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-1);
+      margin: 24px 0 10px;
+      letter-spacing: -0.2px;
+    }
+
+    .doc-section p {
+      color: var(--text-2);
+      margin-bottom: 16px;
+    }
+
+    .doc-section p:last-child { margin-bottom: 0; }
+
+    /* ─── Lists ─────────────────────────────────────────────── */
+    .doc-list {
+      list-style: none;
+      margin: 0 0 20px;
+      padding: 0;
+    }
+
+    .doc-list li {
+      position: relative;
+      padding: 7px 0 7px 22px;
+      color: var(--text-2);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .doc-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 17px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.7;
+    }
+
+    .doc-list li strong {
+      color: var(--text-1);
+      font-weight: 600;
+    }
+
+    /* Ordered list variant */
+    .doc-list.ordered { counter-reset: steps; }
+    .doc-list.ordered li { padding-left: 32px; }
+    .doc-list.ordered li::before {
+      content: counter(steps);
+      counter-increment: steps;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      border: 1px solid rgba(16,185,129,0.3);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1;
+    }
+
+    /* ─── Code Blocks ───────────────────────────────────────── */
+    pre {
+      background: #0a0e13;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      overflow-x: auto;
+      margin: 16px 0 24px;
+      position: relative;
+    }
+
+    pre code, code {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: #a8d5b5;
+      line-height: 1.7;
+    }
+
+    p code, li code {
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.2);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 12.5px;
+      color: #6ee7b7;
+    }
+
+    .code-label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 4px;
+    }
+
+    /* ─── File Tree ─────────────────────────────────────────── */
+    .file-tree {
+      background: #0a0e13;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 16px 0 24px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 2;
+    }
+
+    .file-tree .dir  { color: #79c0ff; }
+    .file-tree .file { color: #a8d5b5; }
+    .file-tree .note { color: var(--text-3); font-style: italic; margin-left: 8px; font-size: 12px; }
+
+    /* ─── Info / Warning Cards ──────────────────────────────── */
+    .callout {
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin: 20px 0;
+      border-left: 3px solid;
+      font-size: 14px;
+    }
+
+    .callout.info {
+      background: rgba(16,185,129,0.06);
+      border-color: var(--accent);
+      color: #a7f3d0;
+    }
+
+    .callout.warn {
+      background: rgba(212,175,55,0.06);
+      border-color: var(--gold);
+      color: #fde68a;
+    }
+
+    .callout.danger {
+      background: rgba(239,68,68,0.06);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    /* ─── Config Table ──────────────────────────────────────── */
+    .config-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 13.5px;
+    }
+
+    .config-table thead th {
+      text-align: left;
+      padding: 10px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .config-table tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      transition: background 0.1s;
+    }
+
+    .config-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+    .config-table tbody td {
+      padding: 11px 16px;
+      color: var(--text-2);
+      vertical-align: top;
+    }
+
+    .config-table tbody td:first-child {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #6ee7b7;
+    }
+
+    .config-table tbody td:nth-child(2) {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--gold);
+    }
+
+    /* ─── FAQ ───────────────────────────────────────────────── */
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .faq-q {
+      padding: 14px 20px;
+      background: var(--surface);
+      font-weight: 600;
+      color: var(--text-1);
+      font-size: 14px;
+    }
+
+    .faq-a {
+      padding: 14px 20px;
+      color: var(--text-2);
+      font-size: 14px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ─── Divider ───────────────────────────────────────────── */
+    .doc-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 56px 0;
+    }
+
+    /* ─── Footer ────────────────────────────────────────────── */
+    .doc-footer {
+      margin-top: 72px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .doc-footer p {
+      font-size: 13px;
+      color: var(--text-3);
+      margin: 0;
+    }
+
+    .doc-footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* ─── Responsive ────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .content { padding: 32px 24px 64px; max-width: 100%; }
+      .doc-hero h1 { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- ── Sidebar Navigation ─────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-chip">FX</div>
+      <div class="brand-text">
+        <strong>FX CASINO</strong>
+        <span>Documentation v1.5</span>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-section-label">Getting Started</div>
+      <a href="#overview">Product Overview</a>
+      <a href="#features">Key Features</a>
+      <a href="#demo">Demo &amp; Preview</a>
+
+      <div class="nav-section-label" style="margin-top:16px">Setup</div>
+      <a href="#structure">File Structure</a>
+      <a href="#installation">Installation Guide</a>
+      <a href="#configuration">Configuration</a>
+
+      <div class="nav-section-label" style="margin-top:16px">Technical</div>
+      <a href="#architecture">Code Architecture</a>
+      <a href="#performance">Performance</a>
+      <a href="#compatibility">Compatibility</a>
+
+      <div class="nav-section-label" style="margin-top:16px">Support</div>
+      <a href="#troubleshooting">Troubleshooting</a>
+      <a href="#security">Security</a>
+      <a href="#updates">Updates &amp; Maintenance</a>
+      <a href="#license">License</a>
+      <a href="#support">Support</a>
+    </nav>
+  </aside>
+
+  <!-- ── Main Content ────────────────────────────────────── -->
+  <main class="content">
+
+    <!-- Hero -->
+    <header class="doc-hero">
+      <p class="eyebrow">CodeCanyon — Official Documentation</p>
+      <h1>FX Casino<br>Candlestick Trading Simulator</h1>
+      <p class="subtitle">
+        A browser-based Forex simulation game featuring a live candlestick chart, 
+        trend-aware trading mechanics, real-time audio feedback, and a polished 
+        claymorphic UI. Zero server requirements — open the file and play.
+      </p>
+      <div class="meta-pills">
+        <span class="pill green">HTML5 / Vanilla JS</span>
+        <span class="pill">ES Modules</span>
+        <span class="pill">No Dependencies to Install</span>
+        <span class="pill">Version 1.5</span>
+        <span class="pill">CodeCanyon Ready</span>
+      </div>
+    </header>
+
+
+    <!-- ①  Product Overview ─────────────────────────────── -->
+    <span class="section-anchor" id="overview"></span>
+    <section class="doc-section">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2>Product Overview</h2>
+      </div>
+
+      <p>
+        <strong>FX Casino</strong> is a feature-complete, browser-based Forex candlestick trading simulator
+        packaged as a single HTML5 application. It models a live Forex exchange interface — complete with a 
+        real-time candlestick chart, animated EMA ribbon, BUY/SELL order flow, and probabilistic trade 
+        settlement — without requiring any back-end server, database, or build process.
+      </p>
+      <p>
+        The project is authored by <strong>ImpressDev</strong> and designed for immediate deployment: 
+        upload the files to any static web host (or simply open <code>index.html</code> locally) and the 
+        simulator runs fully in the browser.
+      </p>
+
+      <h3>Target Users</h3>
+      <ul class="doc-list">
+        <li><strong>Developers &amp; agencies</strong> seeking a premium, customisable HTML5 game asset to embed in a web property.</li>
+        <li><strong>Educational platforms</strong> that want to demonstrate Forex concepts and candlestick patterns interactively.</li>
+        <li><strong>Online casino / gaming portals</strong> looking to diversify their game catalogue with a trading-themed title.</li>
+        <li><strong>Non-developers</strong> who need a self-contained, drag-and-drop ready game with no server requirements.</li>
+      </ul>
+
+      <h3>Use Cases</h3>
+      <ul class="doc-list">
+        <li>Embedded trading-game on a Forex education website or blog.</li>
+        <li>Standalone mini-game on a gaming portal or casino platform (Extended License).</li>
+        <li>Promotional interactive experience for a fintech or brokerage brand.</li>
+        <li>Classroom demonstration tool for candlestick chart literacy.</li>
+      </ul>
+
+      <h3>Platform Compatibility</h3>
+      <ul class="doc-list">
+        <li><strong>Browsers:</strong> All modern desktop and mobile browsers that support ES Modules and the Canvas API (Chrome 80+, Firefox 75+, Safari 13.1+, Edge 80+).</li>
+        <li><strong>Devices:</strong> Desktop, laptop, tablet, and mobile (responsive layout adapts automatically).</li>
+        <li><strong>OS:</strong> Windows, macOS, Linux, Android, iOS.</li>
+        <li><strong>Hosting:</strong> Any static file server, CDN, or local file system.</li>
+      </ul>
+    </section>
+
+    <hr class="doc-divider">
+
+
+    <!-- ②  Key Features ────────────────────────────────── -->
+    <span class="section-anchor" id="features"></span>
+    <section class="doc-section">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2>Key Features</h2>
+      </div>
+
+      <h3>Chart &amp; Market Engine</h3>
+      <ul class="doc-list">
+        <li><strong>Live candlestick rendering</strong> on an HTML5 Canvas element — 45 ticks per candle at 50 ms intervals, producing smooth real-time price movement.</li>
+        <li><strong>Five realistic candlestick types</strong> generated procedurally: Standard, Momentum/Marubozu, Hammer/Shooting Star, Doji, and Spinning Top.</li>
+        <li><strong>EMA (12-period) ribbon</strong> overlaid on the chart with an emerald glow, providing visual trend context.</li>
+        <li><strong>Guided settlement path</strong> — when a trade is open, the subsequent 7 candles follow a mathematically pre-computed trajectory toward the take-profit or stop-loss level with organic noise applied.</li>
+        <li><strong>Trend cycle engine</strong> — the market rotates through UPTREND, DOWNTREND, and RANGING states; each phase persists for a randomised duration of 12–27 candles.</li>
+        <li><strong>75-candle pre-seeded history</strong> generated at startup for an immediately populated chart.</li>
+        <li><strong>Smooth auto-scrolling</strong> and manual chart panning via mouse drag, with crosshair price tooltip.</li>
+        <li><strong>Device Pixel Ratio (DPR) awareness</strong> — the canvas scales correctly on HiDPI / Retina displays.</li>
+      </ul>
+
+      <h3>Trading Mechanics</h3>
+      <ul class="doc-list">
+        <li><strong>BUY / SELL order placement</strong> with a single click; only one position can be held at a time.</li>
+        <li><strong>Symmetric 45-pip targets</strong> — each trade has a take-profit and stop-loss equidistant from entry (45 pips), providing a 1:1 risk-reward ratio.</li>
+        <li><strong>Trend-aligned probability system:</strong> winning probability rises to <strong>70%</strong> when trading in the direction of the active trend, drops to <strong>30%</strong> counter-trend, and sits at a mild baseline of <strong>52%</strong> when no strong trend is detected.</li>
+        <li><strong>Live P&amp;L widget</strong> updates in real-time while a position is open, displaying current profit or loss in dollars.</li>
+        <li><strong>Trade settlement at candle close</strong> — outcomes resolve after exactly 7 completed candles.</li>
+        <li><strong>Win/loss payout</strong> — a winning trade returns the stake amount (1:1); a loss deducts the stake.</li>
+      </ul>
+
+      <h3>Stake Management</h3>
+      <ul class="doc-list">
+        <li><strong>Configurable stake range:</strong> $10 minimum to $10,000 maximum.</li>
+        <li><strong>Eight preset stake buttons:</strong> $10, $50, $100, $250, $500, $1,000, $2,000, $5,000 — cycling through them with a single click.</li>
+        <li><strong>Custom stake input</strong> via a Promise-driven modal prompt, accessible on double-click of the stake selector.</li>
+        <li><strong>MAX stake button</strong> automatically caps at account balance or the configured maximum.</li>
+      </ul>
+
+      <h3>Account &amp; UI</h3>
+      <ul class="doc-list">
+        <li><strong>Simulated $1,000 starting balance</strong> tracked across trades with real-time header display on both mobile and desktop layouts.</li>
+        <li><strong>One-click balance reset</strong> to $1,000 available from the wallet card (mobile &amp; desktop).</li>
+        <li><strong>Claymorphic splash screen</strong> with animated progress bar and a glassmorphic entry button.</li>
+        <li><strong>Four-step interactive tutorial</strong> (Masterclass) with live mock-trade simulation in step 3, re-accessible from the toolbar at any time.</li>
+        <li><strong>Trading rules modal</strong> with full game mechanics explanation, accessible via the Rules button.</li>
+        <li><strong>Responsive dual-column layout</strong> (stacked on mobile, side-by-side on desktop).</li>
+        <li><strong>Custom alert and prompt modals</strong> — native browser dialogs are never used, ensuring consistent theming.</li>
+        <li><strong>Easter egg engine metrics overlay</strong> (triple-click the FX Casino logo) showing live trend force, volatility, and stake data.</li>
+      </ul>
+
+      <h3>Audio</h3>
+      <ul class="doc-list">
+        <li><strong>Procedural Web Audio API synth engine</strong> — no external audio files required.</li>
+        <li>Four distinct sound events: <strong>tap</strong> (UI clicks), <strong>order placed</strong>, <strong>win</strong> (ascending arpeggio), <strong>loss</strong> (descending sawtooth).</li>
+        <li><strong>Sound toggle button</strong> in the chart header; preference persists in the session.</li>
+      </ul>
+    </section>
+
+    <hr class="doc-divider">
+
+
+    <!-- ③  Demo & Preview ──────────────────────────────── -->
+    <span class="section-anchor" id="demo"></span>
+    <section class="doc-section">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2>Demo &amp; Preview</h2>
+      </div>
+
+      <p>
+        The project is fully self-contained and does not require a live server to preview. You can open 
+        <code>index.html</code> directly in a modern browser. Because the JavaScript uses ES Modules 
+        (<code>type="module"</code>), browsers that enforce a strict module origin policy may require 
+        the file to be served over HTTP (see the Installation section for a simple local server setup).
+      </p>
+
+      <h3>Expected Launch Behaviour</h3>
+      <ul class="doc-list ordered">
+        <li>A fullscreen <strong>claymorphic splash screen</strong> appears and animates a progress bar from 0% to 100% over approximately 1.8 seconds.</li>
+        <li>The progress bar fades out and a <strong>BEGIN MASTERCLASS</strong> button fades in.</li>
+        <li>Clicking the button dismisses the splash and opens the <strong>four-step tutorial modal</strong>. The tutorial can be skipped at any step.</li>
+        <li>After the tutorial, the <strong>main trading interface</strong> is fully active: the chart is animating with live candlestick data, the BUY/SELL buttons are enabled, and audio is live.</li>
+        <li>The user selects a stake amount, clicks <strong>BUY</strong> or <strong>SELL</strong>, and the position resolves over 7 candle intervals with a win or loss result and balance update.</li>
+      </ul>
+
+      <h3>Interactive Elements</h3>
+      <ul class="doc-list">
+        <li><strong>Chart area:</strong> hover for crosshair + price tooltip; click-drag to pan the chart history.</li>
+        <li><strong>Sound icon:</strong> toggles audio feedback on/off.</li>
+        <li><strong>RULES button:</strong> opens the trading rules modal.</li>
+        <li><strong>TUTORIAL button:</strong> re-opens the masterclass onboarding flow.</li>
+        <li><strong>Wallet card:</strong> click to instantly reset balance to $1,000.</li>
+        <li><strong>Stake selector:</strong> single-click cycles through presets; double-click opens a custom amount prompt.</li>
+      </ul>
+    </section>
+
+    <hr class="doc-divider">
+
+
+    <!-- ④  File Structure ──────────────────────────────── -->
+    <span class="section-anchor" id="structure"></span>
+    <section class="doc-section">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2>Folder &amp; File Structure</h2>
+      </div>
+
+      <p>
+        The project ships as a flat static web application. All JavaScript is modular (ES Modules) and all 
+        styling is split into two CSS files. There are no build steps, no package managers, and no server-side code.
+      </p>
+
+      <div class="file-tree">
+        <div><span class="dir">fx-casino/</span></div>
+        <div>&nbsp;&nbsp;├── <span class="file">index.html</span><span class="note">Entry point — application shell &amp; all markup</span></div>
+        <div>&nbsp;&nbsp;│</div>
+        <div>&nbsp;&nbsp;├── <span class="dir">css/</span></div>
+        <div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="file">style.css</span><span class="note">Component &amp; layout styles (main stylesheet)</span></div>
+        <div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── <span class="file">theme.css</span><span class="note">Color tokens, typography, and design-system variables</span></div>
+        <div>&nbsp;&nbsp;│</div>
+        <div>&nbsp;&nbsp;├── <span class="dir">js/</span></div>
+        <div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="file">app.js</span><span class="note">Bootstrap &amp; application orchestrator (entry module)</span></div>
+        <div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="file">config.js</span><span class="note">All configurable constants &amp; game parameters</span></div>
+        <div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="file">state.js</span><span class="note">Centralised mutable application state object</span></div>
+        <div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="file">market.js</span><span class="note">Market simulation, candle generation, EMA calculation</span></div>
+        <div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="file">chart.js</span><span class="note">Canvas rendering class (ForexChart)</span></div>
+        <div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="file">ui.js</span><span class="note">HUD updates, modal logic, stake &amp; balance UI</span></div>
+        <div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── <span class="file">synth.js</span><span class="note">Web Audio API synth engine (sound effects)</span></div>
+        <div>&nbsp;&nbsp;│</div>
+        <div>&nbsp;&nbsp;├── <span class="dir">js/vendor/</span></div>
+        <div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── <span class="file">lucide.min.js</span><span class="note">Lucide icon library (bundled, no CDN required)</span></div>
+        <div>&nbsp;&nbsp;│</div>
+        <div>&nbsp;&nbsp;└── <span class="file">LICENSE.txt</span><span class="note">Envato CodeCanyon license terms</span></div>
+      </div>
+
+      <h3>File Descriptions</h3>
+
+      <p><strong>index.html</strong> — The single HTML page that contains all markup: the splash overlay, main trading workspace, chart panel, controls column, rules modal, tutorial overlay, and custom alert/prompt modals. The only script tag points to <code>js/app.js</code> as a module.</p>
+
+      <p><strong>config.js</strong> — The single source of truth for all tunable parameters (asset definitions, stake limits, probability values, candle timing, chart padding). Buyers who want to customise gameplay should start here.</p>
+
+      <p><strong>state.js</strong> — Exports a single reactive <code>state</code> object shared across all modules. Contains the candle history array, active trade record, account balance, chart viewport state (zoom, pan, crosshair), and market structure.</p>
+
+      <p><strong>market.js</strong> — Contains four exported functions: <code>generateInitialHistory()</code>, <code>generateUnguidedNextCandle()</code>, <code>generateGuidedPath()</code>, and <code>generateTickPath()</code>. These functions produce all simulated price data and candle sequences.</p>
+
+      <p><strong>chart.js</strong> — The <code>ForexChart</code> class handles all Canvas 2D drawing: grid lines, EMA ribbon, take-profit/stop-loss fill zones, candlestick bodies and wicks, live price ticker, crosshair, and axis labels.</p>
+
+      <p><strong>ui.js</strong> — All DOM interactions outside the chart: balance display, stake display, sound toggle, rules modal, tutorial system, custom alert/prompt dialogs, wallet reset, and stake preset cycling.</p>
+
+      <p><strong>synth.js</strong> — The <code>PremiumSynthEngine</code> class wraps the Web Audio API and exposes four named sound methods: <code>playTap()</code>, <code>playOrder()</code>, <code>playWin()</code>, and <code>playLoss()</code>. The audio context is lazily initialised on first user interaction.</p>
+    </section>
+
+    <hr class="doc-divider">
+
+
+    <!-- ⑤  Installation ────────────────────────────────── -->
+    <span class="section-anchor" id="installation"></span>
+    <section class="doc-section">
+      <div class="section-header">
+        <span class="section-num">05</span>
+        <h2>Installation Guide</h2>
+      </div>
+
+      <h3>Requirements</h3>
+      <ul class="doc-list">
+        <li>A modern web browser (Chrome, Firefox, Safari, or Edge — see the Compatibility section for exact versions).</li>
+        <li>No Node.js, PHP, or server-side runtime is required.</li>
+        <li>No npm install or build step is required.</li>
+      </ul>
+
+      <h3>Option A — Upload to a Web Host (Recommended)</h3>
+      <ul class="doc-list ordered">
+        <li>Download and unzip the purchased archive from CodeCanyon.</li>
+        <li>Connect to your hosting account via FTP (e.g., FileZilla) or use the file manager in your hosting control panel.</li>
+        <li>Upload the entire project folder (preserving the <code>css/</code>, <code>js/</code>, and <code>js/vendor/</code> sub-directories) to the desired location on your server — for example, the domain root or a sub-folder such as <code>/games/fx-casino/</code>.</li>
+        <li>In a browser, navigate to the uploaded URL: <code>https://yourdomain.com/fx-casino/</code>.</li>
+        <li>The simulator loads immediately. No database configuration or server-side setup is needed.</li>
+      </ul>
+
+      <h3>Option B — Run Locally (Development)</h3>
+      <p>
+        Because the project uses ES Modules, browsers enforce a same-origin policy and will block 
+        <code>import</code> statements when the page is opened as a local <code>file://</code> URL in some 
+        browsers (notably Chrome). The simplest solution is to run a minimal local HTTP server.
+      </p>
+      <ul class="doc-list ordered">
+        <li>Install <strong>Node.js</strong> (version 16 or later) from <a href="https://nodejs.org" style="color:var(--accent)">nodejs.org</a> if not already installed.</li>
+        <li>Open a terminal and navigate to the unzipped project folder:
+          <pre><code>cd /path/to/fx-casino</code></pre>
+        </li>
+        <li>Start a one-line static server:
+          <pre><code>npx serve .</code></pre>
+          Alternatively, use Python (no install needed on macOS/Linux):
+          <pre><code>python3 -m http.server 8080</code></pre>
+        </li>
+        <li>Open <code>http://localhost:8080</code> (or the port shown in the terminal) in your browser.</li>
+      </ul>
+
+      <div class="callout info">
+        <strong>Firefox Exception</strong>
+        Firefox does allow ES Modules over <code>file://</code> in most versions. If you open 
+        <code>index.html</code> directly in Firefox and the simulator loads correctly, no local server is needed.
+      </div>
+
+      <h3>Option C — Embed in an Existing Page (iframe)</h3>
+      <p>
+        The simulator can be embedded inside an existing webpage using a standard <code>&lt;iframe&gt;</code> tag. 
+        Point the <code>src</code> attribute at the hosted location of <code>index.html</code>:
+      </p>
+      <pre><code>&lt;iframe
+  src="https://yourdomain.com/fx-casino/"
+  width="100%"
+  height="700"
+  frameborder="0"
+  allow="autoplay"
+&gt;&lt;/iframe&gt;</code></pre>
+
+      <div class="callout warn">
+        <strong>Audio Note</strong>
+        Some browsers require the <code>allow="autoplay"</code> attribute on the iframe for Web Audio API 
+        sounds to function correctly inside an embedded context.
+      </div>
+    </section>
+
+    <hr class="doc-divider">
+
+
+    <!-- ⑥  Configuration ───────────────────────────────── -->
+    <span class="section-anchor" id="configuration"></span>
+    <section class="doc-section">
+      <div class="section-header">
+        <span class="section-num">06</span>
+        <h2>Configuration &amp; Customisation</h2>
+      </div>
+
+      <p>
+        All core game parameters are located in a single file: <code>js/config.js</code>. 
+        Open this file in any text editor to adjust gameplay without touching any other module.
+      </p>
+
+      <h3>Game Parameters — <code>js/config.js</code></h3>
+
+      <table class="config-table">
+        <thead>
+          <tr>
+            <th>Constant</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>TICKS_PER_CANDLE</td><td>45</td><td>Number of price ticks inside each candlestick. Increasing this value slows down the candle progression; decreasing speeds it up.</td></tr>
+          <tr><td>TICK_INTERVAL_MS</td><td>50</td><td>Milliseconds between each tick. Lower values run the simulator faster; higher values run it slower. Minimum recommended value: 16 ms.</td></tr>
+          <tr><td>DEFAULT_STAKE</td><td>100.00</td><td>The starting stake amount when the page first loads.</td></tr>
+          <tr><td>MIN_STAKE</td><td>10.00</td><td>Minimum allowed stake. Enforced in both the preset cycling and the custom prompt validator.</td></tr>
+          <tr><td>MAX_STAKE</td><td>10000.00</td><td>Maximum allowed stake.</td></tr>
+          <tr><td>STAKE_PRESETS</td><td>[10,50,100,250,500,1000,2000,5000]</td><td>Array of preset stake values cycled by clicking the stake button once.</td></tr>
+          <tr><td>BASE_BALANCE</td><td>1000.00</td><td>Starting account balance and the value restored on wallet reset.</td></tr>
+          <tr><td>TRADE_DURATION_CANDLES</td><td>7</td><td>Number of candles before a trade settles.</td></tr>
+          <tr><td>WIN_BIAS_TREND</td><td>0.70</td><td>Win probability when trading in the direction of the active trend (UPTREND with BUY, or DOWNTREND with SELL).</td></tr>
+          <tr><td>WIN_BIAS_COUNTER_TREND</td><td>0.30</td><td>Win probability when trading against the active trend.</td></tr>
+          <tr><td>WIN_BIAS_NORMAL</td><td>0.52</td><td>Win probability during a RANGING market with no strong trend.</td></tr>
+          <tr><td>DEFAULT_ZOOM</td><td>11</td><td>Default candlestick width in pixels. Increase for wider candles.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Changing the Asset Symbol Name</h3>
+      <p>
+        The displayed pair name and base price are set in the <code>FOREX_ASSETS</code> array inside 
+        <code>config.js</code>. To change EUR/USD to a different label (for example, BTC/USD as a cosmetic 
+        change — this is a simulator, not connected to a live feed):
+      </p>
+      <pre><code>FOREX_ASSETS: [
+  {
+    symbol: 'BTC/USD',       // ← change label here
+    name: 'Bitcoin / US Dollar',
+    pipsDecimal: 2,          // ← 2 for crypto-style display
+    basePrice: 68000.00,     // ← adjust starting price
+    pipValueUSD: 10.0,
+    spread: 1.0
+  }
+],</code></pre>
+
+      <h3>Adjusting the Trend Probability</h3>
+      <p>
+        To make the game easier, increase <code>WIN_BIAS_TREND</code> toward <code>1.0</code>. 
+        To make it harder, lower it and raise <code>WIN_BIAS_COUNTER_TREND</code>:
+      </p>
+      <pre><code>WIN_BIAS_TREND:         0.80,  // ← easier: 80% win rate with trend
+WIN_BIAS_COUNTER_TREND: 0.20,  // ← harder: 20% win rate against trend
+WIN_BIAS_NORMAL:        0.50,  // ← neutral baseline</code></pre>
+
+      <h3>Changing the Visual Theme</h3>
+      <p>
+        The design system tokens (colors, font families, border radii, glow effects) are defined in 
+        <code>css/theme.css</code>. Component-level layout, spacing, and responsive rules are in 
+        <code>css/style.css</code>. To swap the primary accent color from emerald to blue, locate and 
+        change the relevant color variables in <code>theme.css</code>.
+      </p>
+
+      <h3>Chart Colours</h3>
+      <p>
+        Candlestick fill and stroke colors are hardcoded in <code>js/chart.js</code> inside the 
+        <code>render()</code> method. Locate the following lines to change bull and bear candle colors:
+      </p>
+      <pre><code>ctx.fillStyle = isUp ? '#24b245' : '#cf2e2e';   // body fill
+ctx.strokeStyle = isUp ? '#177a2d' : '#911d1d';  // body outline
+ctx.strokeStyle = isUp ? '#37ba56' : '#bf2e2e';  // wick line</code></pre>
+
+      <h3>Replacing Fonts</h3>
+      <p>
+        Fonts are loaded from Google Fonts in the <code>&lt;head&gt;</code> of <code>index.html</code>. 
+        Replace or remove the <code>&lt;link&gt;</code> tag for Google Fonts and update the 
+        <code>font-family</code> declarations in <code>css/style.css</code> and <code>css/theme.css</code> 
+        to use any font of your choice, including system fonts.
+      </p>
+
+      <h3>Audio</h3>
+      <p>
+        All audio is synthesised at runtime via the Web Audio API. Waveform types, frequencies, and envelope 
+        parameters are defined in <code>js/synth.js</code>. To silence a specific event, remove the relevant 
+        <code>synth.play*()</code> call from <code>js/app.js</code> or <code>js/ui.js</code>.
+      </p>
+    </section>
+
+    <hr class="doc-divider">
+
+
+    <!-- ⑦  Architecture ────────────────────────────────── -->
+    <span class="section-anchor" id="architecture"></span>
+    <section class="doc-section">
+      <div class="section-header">
+        <span class="section-num">07</span>
+        <h2>Code Architecture &amp; Logic Overview</h2>
+      </div>
+
+      <p>
+        FX Casino is a modular, single-page application built with vanilla ES Modules — no framework, no 
+        bundler, no external runtime. The six JavaScript modules communicate through a shared mutable state 
+        object rather than a pub/sub or reactive system, which keeps the architecture simple and easy to modify.
+      </p>
+
+      <h3>Module Dependency Map</h3>
+      <pre><code>index.html
+  └── js/app.js  (bootstrap &amp; game loop)
+        ├── js/config.js   (constants — no imports)
+        ├── js/state.js    (shared state — imports config)
+        ├── js/market.js   (price engine — imports config)
+        ├── js/chart.js    (canvas renderer — imports config, state, market)
+        ├── js/ui.js       (dom / modals — imports config, state, synth)
+        └── js/synth.js    (audio — imports state)</code></pre>
+
+      <h3>Application Bootstrap Sequence</h3>
+      <p>
+        When the page loads, the <code>DOMContentLoaded</code> event fires the <code>bootstrap()</code> 
+        function in <code>app.js</code>. This function:
+      </p>
+      <ul class="doc-list ordered">
+        <li>Creates an instance of <code>ForexChart</code> bound to the canvas element and calls <code>handleResize()</code> to set correct dimensions.</li>
+        <li>Calls <code>updateStakeUI()</code> and <code>updateBalancesUI()</code> to populate the HUD with initial values from <code>state.js</code>.</li>
+        <li>Calls <code>setupTradingRulesModal()</code>, <code>setupTutorialSystem()</code>, and <code>setupUIInteractions()</code> to bind all event listeners.</li>
+        <li>Attaches click handlers to the BUY and SELL buttons.</li>
+        <li>Calls <code>initAssetMarket()</code> to generate the initial 75-candle history and prime the first live candle.</li>
+        <li>Calls <code>window.lucide.createIcons()</code> to render SVG icons from data attributes.</li>
+        <li>Calls <code>runClaySplashScreen()</code> to start the loading animation.</li>
+        <li>Calls <code>startSimulatorHeartbeat()</code> to begin the 50 ms tick loop.</li>
+      </ul>
+
+      <h3>Market Simulation — How Candles Are Generated</h3>
+      <p>
+        Each candle's OHLC values are generated by <code>generateUnguidedNextCandle()</code> in 
+        <code>market.js</code>. The function selects from five candlestick archetypes (standard, 
+        momentum, hammer, doji, spinning top) weighted by a random roll, then applies a directional bias 
+        based on the active trend state (UPTREND, DOWNTREND, or RANGING).
+      </p>
+      <p>
+        Within each candle, <code>generateTickPath()</code> interpolates 45 sub-candle price ticks using 
+        a sinusoidal curve from open, through the wick extremes, and back to close — with a small amount 
+        of random noise added for realism. These ticks are consumed one per heartbeat interval.
+      </p>
+
+      <h3>Trade Settlement — Guided Candle Path</h3>
+      <p>
+        When the player opens a position, <code>handleOpenPosition()</code> immediately determines the 
+        trade outcome (WIN or LOSS) using a biased random roll based on the current trend alignment. It 
+        then calls <code>generateGuidedPath()</code> to pre-compute a realistic 7-candle price trajectory 
+        that steers the market toward the take-profit or stop-loss level. The resulting candle array 
+        (<code>state.guidedCandles</code>) replaces the normal unguided candles one by one until the trade 
+        settles.
+      </p>
+
+      <h3>Shared State</h3>
+      <p>
+        All modules import the same <code>state</code> object from <code>state.js</code>. Because 
+        JavaScript objects are passed by reference, any module that mutates a property of <code>state</code> 
+        is immediately visible to all other modules without any event emission or subscription. The 
+        <code>ForexChart.render()</code> method reads state on every call and draws accordingly.
+      </p>
+
+      <h3>Rendering Loop</h3>
+      <p>
+        The chart does not use <code>requestAnimationFrame</code> as its primary driver. Instead, 
+        <code>chart.render()</code> is called explicitly at two points: once per tick inside the 
+        <code>setInterval</code> heartbeat (every 50 ms), and once on every <code>mousemove</code> event 
+        on the canvas for crosshair responsiveness. This synchronous model avoids unnecessary redraws 
+        when the user is not interacting.
+      </p>
+    </section>
+
+    <hr class="doc-divider">
+
+
+    <!-- ⑧  Performance ─────────────────────────────────── -->
+    <span class="section-anchor" id="performance"></span>
+    <section class="doc-section">
+      <div class="section-header">
+        <span class="section-num">08</span>
+        <h2>Performance &amp; Optimisation Notes</h2>
+      </div>
+
+      <h3>Implemented Optimisations</h3>
+      <ul class="doc-list">
+        <li><strong>Viewport culling:</strong> Only the candles visible in the current chart viewport are drawn on each render call. The full candle history array is sliced to a visible segment before any drawing occurs.</li>
+        <li><strong>Canvas clip region:</strong> A <code>ctx.save()</code> / <code>ctx.clip()</code> / <code>ctx.restore()</code> guard prevents candlestick drawing from bleeding into the price axis area, eliminating the need for manual bounds checking on every candle.</li>
+        <li><strong>Smoothed price range interpolation:</strong> The chart's Y-axis min/max values are eased toward their targets at 8% per frame rather than jumping instantly, preventing jarring rescaling on large candles.</li>
+        <li><strong>DPR-aware canvas scaling:</strong> The canvas is scaled by the device pixel ratio on resize, preventing blurry rendering on HiDPI screens without doubling the draw calls.</li>
+        <li><strong>Lazy audio context:</strong> The Web Audio API context is not created until the first user gesture, complying with browser autoplay policy and avoiding unnecessary resource allocation on page load.</li>
+        <li><strong>Pre-computed guided paths:</strong> Trade settlement candles are computed once when the order is placed, not on every tick, keeping the heartbeat loop lightweight.</li>
+        <li><strong>No external runtime dependencies:</strong> The Lucide icon library is vendored locally. No CDN, no npm, no bundler overhead.</li>
+      </ul>
+
+      <h3>Recommended Tick Settings for Production</h3>
+      <p>
+        The default configuration (<code>TICKS_PER_CANDLE: 45</code>, <code>TICK_INTERVAL_MS: 50</code>) 
+        produces approximately 20 renders per second, well within the capability of all modern devices. 
+        If you observe frame drops on very low-end hardware, try increasing <code>TICK_INTERVAL_MS</code> 
+        to <code>80</code> or <code>100</code> to reduce CPU usage.
+      </p>
+
+      <h3>Production Deployment Recommendations</h3>
+      <ul class="doc-list">
+        <li>Serve the project from a CDN-backed static host (e.g., Netlify, Vercel, Cloudflare Pages, or AWS CloudFront) for low-latency global delivery.</li>
+        <li>Enable Gzip or Brotli compression on your server for the CSS and JS files.</li>
+        <li>Set long-lived cache headers (<code>Cache-Control: max-age=31536000, immutable</code>) on versioned assets to maximise repeat-visit performance.</li>
+        <li>The project does not make any external HTTP requests at runtime (all fonts are loaded from Google Fonts only at initial page load). Self-host the fonts if offline or intranet use is required.</li>
+      </ul>
+    </section>
+
+    <hr class="doc-divider">
+
+
+    <!-- ⑨  Compatibility ───────────────────────────────── -->
+    <span class="section-anchor" id="compatibility"></span>
+    <section class="doc-section">
+      <div class="section-header">
+        <span class="section-num">09</span>
+        <h2>Compatibility &amp; Requirements</h2>
+      </div>
+
+      <h3>Supported Browsers (Desktop)</h3>
+      <table class="config-table">
+        <thead><tr><th>Browser</th><th>Minimum Version</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Google Chrome</td><td>80+</td><td>Full support; recommended browser.</td></tr>
+          <tr><td>Mozilla Firefox</td><td>75+</td><td>Full support; allows ES Modules over file://.</td></tr>
+          <tr><td>Microsoft Edge</td><td>80+</td><td>Full support (Chromium-based).</td></tr>
+          <tr><td>Apple Safari</td><td>13.1+</td><td>Full support; requires HTTPS or localhost for audio.</td></tr>
+          <tr><td>Opera</td><td>67+</td><td>Full support.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Supported Browsers (Mobile)</h3>
+      <table class="config-table">
+        <thead><tr><th>Browser</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Chrome for Android</td><td>Full support.</td></tr>
+          <tr><td>Safari on iOS 13.4+</td><td>Full support; audio requires a user gesture to initialise (handled by the splash screen button).</td></tr>
+          <tr><td>Samsung Internet 12+</td><td>Full support.</td></tr>
+          <tr><td>Firefox for Android</td><td>Full support.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Minimum System Requirements</h3>
+      <ul class="doc-list">
+        <li>Any device capable of running a modern browser (2015 or later hardware is sufficient).</li>
+        <li>JavaScript must be enabled.</li>
+        <li>Web Audio API support is required for sound. On devices without it, the game runs silently without errors.</li>
+        <li>Canvas 2D API support is required for the chart — present in all browsers listed above.</li>
+      </ul>
+
+      <h3>Known Limitations</h3>
+      <ul class="doc-list">
+        <li>Only one asset pair (EUR/USD) is pre-configured. Adding additional live-switching pairs requires code changes in <code>app.js</code> and <code>state.js</code>.</li>
+        <li>Chart pan is mouse-only; touch-based panning is not implemented in this version.</li>
+        <li>No persistent storage — account balance and trade history are reset on page reload.</li>
+        <li>Internet Explorer is not supported.</li>
+      </ul>
+    </section>
+
+    <hr class="doc-divider">
+
+
+    <!-- ⑩  Troubleshooting ──────────────────────────────── -->
+    <span class="section-anchor" id="troubleshooting"></span>
+    <section class="doc-section">
+      <div class="section-header">
+        <span class="section-num">10</span>
+        <h2>Common Issues &amp; Troubleshooting</h2>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">The page is blank or the chart does not appear when opening index.html directly.</div>
+        <div class="faq-a">This is caused by the browser blocking ES Module imports over a <code>file://</code> URL (most common in Chrome). Solution: run a local HTTP server. See <em>Installation — Option B</em> for a one-line server command using Node.js or Python.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">There is no sound when I click BUY or SELL.</div>
+        <div class="faq-a">Web Audio requires a user gesture to initialise in modern browsers. The sound context is initialised when the user clicks <strong>BEGIN MASTERCLASS</strong> on the splash screen. If the splash was bypassed programmatically, call <code>synth.init()</code> after any user click event. Also confirm the sound icon in the chart header shows the active (green) state and is not muted.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Icons are missing — I see blank spaces where buttons should have icons.</div>
+        <div class="faq-a">The Lucide icon library is loaded from <code>js/vendor/lucide.min.js</code>. Verify the <code>js/vendor/</code> folder was included in the upload and that the file path is intact. Icons are initialised by the <code>window.lucide.createIcons()</code> call in <code>app.js</code>.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">The chart renders blurry on my monitor.</div>
+        <div class="faq-a">The <code>handleResize()</code> method in <code>chart.js</code> scales the canvas by <code>window.devicePixelRatio</code>. This only fires on load and window resize. If the page loaded before the layout was stable, trigger a resize by resizing the browser window once to force a redraw at the correct resolution.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">The BUY and SELL buttons remain greyed out after a trade resolves.</div>
+        <div class="faq-a">The buttons are disabled while <code>state.activeTrade.status === 'OPEN'</code>. If they remain disabled after 7 candles, open the browser Developer Tools console (F12) and check for JavaScript errors that may have interrupted the heartbeat loop. A hard page refresh will reset the state.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Google Fonts are not loading — text appears in a fallback font.</div>
+        <div class="faq-a">Google Fonts requires an internet connection. If you are deploying in an environment without internet access, download the required font files (Space Grotesk, JetBrains Mono, Outfit) and host them locally, updating the <code>&lt;link&gt;</code> tags in <code>index.html</code> accordingly.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">How do I open the browser console to debug issues?</div>
+        <div class="faq-a">Press <strong>F12</strong> (Windows/Linux) or <strong>Cmd + Option + I</strong> (macOS) to open Developer Tools. Navigate to the <strong>Console</strong> tab. Any JavaScript errors will appear there with a file name and line number to help diagnose the issue.</div>
+      </div>
+    </section>
+
+    <hr class="doc-divider">
+
+
+    <!-- ⑪  Security ────────────────────────────────────── -->
+    <span class="section-anchor" id="security"></span>
+    <section class="doc-section">
+      <div class="section-header">
+        <span class="section-num">11</span>
+        <h2>Security &amp; Best Practices</h2>
+      </div>
+
+      <h3>Client-Side Only</h3>
+      <p>
+        FX Casino is a fully client-side application. There is no server, no API, no database, and no user 
+        authentication. All game logic runs in the visitor's browser. No data is transmitted to any remote server 
+        by the simulator itself.
+      </p>
+
+      <h3>Input Validation</h3>
+      <p>
+        All user-supplied stake values entered through the custom prompt modal are validated in <code>ui.js</code> 
+        using <code>parseFloat()</code> combined with a range check against <code>CONFIG.MIN_STAKE</code> and 
+        <code>CONFIG.MAX_STAKE</code>. Invalid inputs display an inline error message and are never applied to 
+        the game state.
+      </p>
+
+      <h3>No External Data Requests at Runtime</h3>
+      <p>
+        The simulator makes no AJAX, fetch, or WebSocket calls after the initial page load (Google Fonts is 
+        loaded via a standard stylesheet link). There is no risk of data exfiltration through the game logic itself.
+      </p>
+
+      <h3>Outcome Integrity</h3>
+      <p>
+        Because all probability calculations run in the browser, a technically skilled user could inspect 
+        the JavaScript source to observe that outcomes are pre-determined at order placement. This is 
+        inherent to any client-side implementation. If the product is being deployed as a real-money 
+        game, all outcome determination must be moved to a secure server-side component, which is beyond 
+        the scope of this product.
+      </p>
+
+      <div class="callout danger">
+        <strong>Important Disclaimer</strong>
+        This product is a simulation and entertainment tool only. It is not connected to any real Forex 
+        market. It must not be used as a real-money gambling or trading instrument without appropriate 
+        regulatory compliance in your jurisdiction.
+      </div>
+
+      <h3>Deployment Best Practices</h3>
+      <ul class="doc-list">
+        <li>Serve the application over <strong>HTTPS</strong> in production to ensure Web Audio API and modern browser security features work correctly.</li>
+        <li>Set appropriate <code>Content-Security-Policy</code> headers on your server to restrict resource loading to trusted origins.</li>
+        <li>If embedding in a third-party site via iframe, use <code>sandbox="allow-scripts allow-same-origin"</code> for additional isolation.</li>
+      </ul>
+    </section>
+
+    <hr class="doc-divider">
+
+
+    <!-- ⑫  Updates ─────────────────────────────────────── -->
+    <span class="section-anchor" id="updates"></span>
+    <section class="doc-section">
+      <div class="section-header">
+        <span class="section-num">12</span>
+        <h2>Update &amp; Maintenance Guide</h2>
+      </div>
+
+      <h3>Applying an Update</h3>
+      <ul class="doc-list ordered">
+        <li>Download the new version archive from your CodeCanyon account downloads page.</li>
+        <li>Make a backup of your existing deployed files, particularly any customisations you have made to <code>config.js</code>, <code>css/theme.css</code>, or <code>css/style.css</code>.</li>
+        <li>Upload the new files from the archive to your server, overwriting the existing files.</li>
+        <li>Re-apply any customisations from your backup by comparing your saved copies against the new files.</li>
+        <li>Clear your browser cache and verify the update is live.</li>
+      </ul>
+
+      <h3>Isolating Customisations for Easy Updates</h3>
+      <p>
+        To minimise the effort required when applying future updates, confine all customisations to 
+        the following files, which are the least likely to change between versions:
+      </p>
+      <ul class="doc-list">
+        <li><code>js/config.js</code> — for all game parameter changes.</li>
+        <li><code>css/theme.css</code> — for color and font changes.</li>
+        <li>A new, separate CSS file linked after <code>style.css</code> in <code>index.html</code> — for any layout overrides.</li>
+      </ul>
+
+      <h3>Versioning</h3>
+      <p>
+        The current version is <strong>v1.5</strong>. The version is documented in the easter-egg engine 
+        metrics overlay (triple-click the FX Casino logo). When contacting support, always state the 
+        version number.
+      </p>
+    </section>
+
+    <hr class="doc-divider">
+
+
+    <!-- ⑬  License ─────────────────────────────────────── -->
+    <span class="section-anchor" id="license"></span>
+    <section class="doc-section">
+      <div class="section-header">
+        <span class="section-num">13</span>
+        <h2>License &amp; Usage Information</h2>
+      </div>
+
+      <p>
+        This product is sold on <strong>Envato CodeCanyon</strong> under the standard Envato licensing terms. 
+        Please read the following carefully to understand what your purchase allows.
+      </p>
+
+      <h3>Regular License</h3>
+      <ul class="doc-list">
+        <li>You may use this item in <strong>one end product</strong> that is <strong>free for end users</strong> (personal project, client project, or educational use).</li>
+        <li>You may customise and modify the source code for use in that one project.</li>
+        <li>You may <strong>not</strong> use this item in a product that charges end users access fees, subscriptions, or otherwise monetises the item directly.</li>
+        <li>You may <strong>not</strong> sell, share, or distribute the source code, modified or unmodified.</li>
+      </ul>
+
+      <h3>Extended License</h3>
+      <ul class="doc-list">
+        <li>You may use this item in <strong>one end product</strong> that is sold to or accessed by end users — including paid apps, SaaS platforms, or subscription services.</li>
+        <li>You may modify and integrate the source code into a commercial product.</li>
+        <li>You may <strong>not</strong> resell or redistribute the source code itself.</li>
+      </ul>
+
+      <h3>Not Permitted Under Any License</h3>
+      <ul class="doc-list">
+        <li>Reselling, gifting, or publicly sharing the source code in any form.</li>
+        <li>Using the same license for more than one project (one purchase = one project).</li>
+        <li>Claiming authorship or ownership of the original source code.</li>
+        <li>Removing or altering the copyright notice in <code>LICENSE.txt</code>.</li>
+      </ul>
+
+      <p>
+        For the full, legally binding license terms, refer to the official Envato documentation:<br>
+        <a href="https://codecanyon.net/licenses" style="color:var(--accent)">https://codecanyon.net/licenses</a>
+      </p>
+    </section>
+
+    <hr class="doc-divider">
+
+
+    <!-- ⑭  Support ─────────────────────────────────────── -->
+    <span class="section-anchor" id="support"></span>
+    <section class="doc-section">
+      <div class="section-header">
+        <span class="section-num">14</span>
+        <h2>Support Information</h2>
+      </div>
+
+      <h3>How to Request Support</h3>
+      <p>
+        Support is provided by the author through the CodeCanyon item comments page and by direct email. 
+        Before submitting a support request, please review this documentation thoroughly, as the most 
+        common questions are addressed in the <em>Troubleshooting</em> section above.
+      </p>
+
+      <h3>Contact</h3>
+      <ul class="doc-list">
+        <li><strong>Email:</strong> <a href="mailto:khondokarragib@gmail.com" style="color:var(--accent)">khondokarragib@gmail.com</a></li>
+        <li><strong>CodeCanyon comments:</strong> Post a comment on the item page (faster for general questions visible to the community).</li>
+      </ul>
+
+      <h3>Information to Include With Your Request</h3>
+      <p>
+        To enable a fast and accurate response, please provide all of the following when contacting support:
+      </p>
+      <ul class="doc-list">
+        <li>Your <strong>CodeCanyon purchase code</strong> (available in your Envato account under Licenses).</li>
+        <li>The <strong>version number</strong> of the item you are using (visible in <code>LICENSE.txt</code> or the engine metrics overlay).</li>
+        <li>Your <strong>browser</strong> name and version, and whether you are on desktop or mobile.</li>
+        <li>A <strong>clear description</strong> of the issue and the steps to reproduce it.</li>
+        <li>Any <strong>error messages</strong> shown in the browser console (press F12 to open, then paste the text from the Console tab).</li>
+        <li>A <strong>screenshot or screen recording</strong> if the issue is visual.</li>
+      </ul>
+
+      <h3>Support Policy</h3>
+      <ul class="doc-list">
+        <li>Support covers the item as it is delivered: installation assistance, configuration questions, and confirmed bugs.</li>
+        <li>Support does not include custom feature development, third-party plugin integration, or modifications beyond what is described in this documentation.</li>
+        <li>Support is provided in English only.</li>
+        <li>Response times are typically within 1–3 business days.</li>
+      </ul>
+
+      <div class="callout info">
+        <strong>Thank you for your purchase.</strong>
+        Your support helps fund ongoing development and improvements to FX Casino. 
+        If you find the product useful, a review on the CodeCanyon item page is greatly appreciated.
+      </div>
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="doc-footer">
+      <p>FX Casino &mdash; HTML5 Forex Simulation Game &mdash; v1.5</p>
+      <p>Copyright &copy; 2026 ImpressDev. Licensed via <a href="https://codecanyon.net/licenses">Envato CodeCanyon</a>.</p>
+    </footer>
+
+  </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Wheel HTML5 Casino Game - Complete Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a0202 0%, #38165c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-family: 'Cinzel', serif;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .meta-info {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .meta-item {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+        
+        nav {
+            background-color: #2a0845;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            list-style: none;
+            justify-content: center;
+        }
+        
+        .nav-links li {
+            margin: 0 10px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-links a.active {
+            background-color: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+        }
+        
+        main {
+            padding: 30px;
+        }
+        
+        section {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        section:last-child {
+            border-bottom: none;
+        }
+        
+        h2 {
+            color: #1a0202;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ffd700;
+            font-family: 'Cinzel', serif;
+        }
+        
+        h3 {
+            color: #38165c;
+            font-size: 1.4rem;
+            margin: 25px 0 15px 0;
+        }
+        
+        h4 {
+            color: #555;
+            font-size: 1.1rem;
+            margin: 20px 0 10px 0;
+        }
+        
+        p {
+            margin-bottom: 15px;
+        }
+        
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        code {
+            background-color: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #d63384; /* Added color for inline code */
+        }
+        
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2; /* Light text color for dark background */
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        /* Syntax highlighting for code blocks */
+        pre .keyword { color: #cc99cd; font-weight: bold; }
+        pre .string { color: #7ec699; }
+        pre .comment { color: #999; font-style: italic; }
+        pre .function { color: #f08d49; }
+        pre .number { color: #f08d49; }
+        pre .operator { color: #67cdcc; }
+        
+        .info-box {
+            background-color: #e8f4fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .warning-box {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .folder-structure {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            color: #333; /* Added text color */
+        }
+        
+        .faq-item {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .faq-question {
+            font-weight: bold;
+            color: #1a0202;
+            margin-bottom: 8px;
+        }
+        
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #38165c;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: none; /* Hidden by default */
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        
+        .back-to-top:hover {
+            background-color: #1a0202;
+            transform: translateY(-3px);
+        }
+        
+        footer {
+            background-color: #1a0202;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            main {
+                padding: 20px;
+            }
+            
+            .nav-links {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-links li {
+                margin: 5px 0;
+            }
+            
+            .back-to-top {
+                bottom: 20px;
+                right: 20px;
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Money Wheel HTML5 Casino Game</h1>
+            <p class="subtitle">Complete Documentation & Implementation Guide</p>
+            <div class="meta-info">
+                <div class="meta-item">Version: 1.0</div>
+                <div class="meta-item">Last Updated: 10-02-2026</div>
+                <div class="meta-item">Author: ImpressDev</div>
+            </div>
+        </header>
+        
+        <nav>
+            <div class="nav-container">
+                <ul class="nav-links">
+                    <li><a href="#overview">Overview</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#demo">Demo</a></li>
+                    <li><a href="#structure">Structure</a></li>
+                    <li><a href="#installation">Installation</a></li>
+                    <li><a href="#customization">Customization</a></li>
+                    <li><a href="#architecture">Architecture</a></li>
+                    <li><a href="#faq">FAQ</a></li>
+                    <li><a href="#support">Support</a></li>
+                </ul>
+            </div>
+        </nav>
+        
+        <main>
+            <section id="overview">
+                <h2>1. Product Overview</h2>
+                <p><strong>Product Name:</strong> Money Wheel HTML5 Casino Game</p>
+                <p><strong>Description:</strong> Money Wheel is a professional, mobile-responsive HTML5 casino game featuring a realistic spinning wheel with multiple multiplier segments. Built with pure JavaScript and Canvas API, this game delivers authentic casino-style gameplay with smooth animations, professional audio feedback, and a visually rich royal-themed interface.</p>
+                
+                <h3>Target Users</h3>
+                <ul>
+                    <li>Web developers creating casino or gaming websites</li>
+                    <li>Game developers needing a ready-made wheel game component</li>
+                    <li>Digital agencies building entertainment platforms</li>
+                    <li>Beginners learning HTML5 game development</li>
+                    <li>Educational institutions teaching game programming concepts</li>
+                </ul>
+                
+                <h3>Use Cases</h3>
+                <ul>
+                    <li>Online casino websites</li>
+                    <li>Social gaming platforms</li>
+                    <li>Mobile gaming applications</li>
+                    <li>Promotional marketing campaigns</li>
+                    <li>Educational gaming demonstrations</li>
+                    <li>Entertainment portals</li>
+                </ul>
+                
+                <h3>Platform Compatibility</h3>
+                <ul>
+                    <li><strong>Web Browsers:</strong> Chrome 60+, Firefox 55+, Safari 12+, Edge 79+</li>
+                    <li><strong>Mobile:</strong> iOS Safari 12+, Android Chrome 60+</li>
+                    <li><strong>Desktop:</strong> Windows, macOS, Linux</li>
+                    <li><strong>Responsive:</strong> Full mobile and desktop support</li>
+                    <li><strong>Offline Capable:</strong> Works without internet connection after loading</li>
+                </ul>
+            </section>
+            
+            <section id="features">
+                <h2>2. Key Features</h2>
+                
+                <h3>Core Gameplay Features</h3>
+                <ul>
+                    <li>Professional spinning wheel with 24 weighted segments</li>
+                    <li>Cryptographically secure random number generation (Crypto API)</li>
+                    <li>Realistic wheel physics with smooth acceleration/deceleration</li>
+                    <li>Multiple multiplier values (x0, x1, x2, x5, x10, x25, x50, x100, x250, x500, x1000)</li>
+                    <li>Weighted probability system for authentic casino mechanics</li>
+                    <li>Auto-play functionality with customizable rounds (5, 10, 25, 50, infinite)</li>
+                    <li>Real-time balance management system</li>
+                </ul>
+                
+                <h3>Visual & UI Features</h3>
+                <ul>
+                    <li>High-resolution Canvas-based wheel rendering</li>
+                    <li>Royal-themed design with gold accents and purple gradients</li>
+                    <li>Responsive design that scales perfectly on all screen sizes</li>
+                    <li>Animated LED bulbs around the wheel perimeter</li>
+                    <li>Dynamic win glow effects with pulse animations</li>
+                    <li>Professional modal dialogs for settings and information</li>
+                    <li>Touch-optimized controls for mobile devices</li>
+                    <li>Fullscreen mode support</li>
+                </ul>
+                
+                <h3>Audio Features</h3>
+                <ul>
+                    <li>Web Audio API integration for high-performance sound</li>
+                    <li>Dynamic spin sound effects with pitch modulation</li>
+                    <li>Segment tick sounds during wheel rotation</li>
+                    <li>Audio context management with browser compatibility</li>
+                </ul>
+                
+                <h3>Technical Features</h3>
+                <ul>
+                    <li>Pure JavaScript implementation (no external dependencies)</li>
+                    <li>Optimized Canvas rendering for 60 FPS performance</li>
+                    <li>Modular code architecture with clear separation of concerns</li>
+                    <li>Comprehensive state management system</li>
+                    <li>Event-driven design pattern</li>
+                    <li>Mobile-first responsive scaling</li>
+                    <li>Cross-browser compatibility</li>
+                    <li>Clean, documented source code</li>
+                </ul>
+            </section>
+            
+            <section id="demo">
+                <h2>3. Demo & Preview Information</h2>
+                
+                <h3>Live Demo Experience</h3>
+                <ol>
+                    <li>The game opens with a branded splash screen showing loading progress</li>
+                    <li>After loading completes, users tap "Tap to Continue" to enter fullscreen mode</li>
+                    <li>The main game interface displays with:
+                        <ul>
+                            <li>Central spinning wheel with decorative elements</li>
+                            <li>Status bar showing game instructions</li>
+                            <li>Balance display showing virtual currency</li>
+                            <li>Control panel with bet settings, spin button, and auto-play</li>
+                        </ul>
+                    </li>
+                </ol>
+                
+                <h3>Interactive Elements</h3>
+                <ul>
+                    <li><strong>Spin Button:</strong> Central green button initiates single spins</li>
+                    <li><strong>Bet Display:</strong> Shows current bet amount, tap to adjust</li>
+                    <li><strong>Bet Settings (⋮):</strong> Opens bet adjustment modal</li>
+                    <li><strong>Auto-play (⟳):</strong> Toggles auto-play mode with round selection</li>
+                    <li><strong>Balance Display:</strong> Tap to add virtual funds</li>
+                    <li><strong>Info Button (?):</strong> Displays game rules and instructions</li>
+                </ul>
+                
+                <h3>Expected Behavior</h3>
+                <ul>
+                    <li>Wheel spins for 2.5 seconds with realistic physics</li>
+                    <li>Audio feedback during spinning (rising/falling tone + segment ticks)</li>
+                    <li>Results calculated using cryptographically secure RNG</li>
+                    <li>Balance updates automatically based on wins/losses</li>
+                    <li>Auto-play continues for selected number of rounds</li>
+                    <li>UI elements disable appropriately during active spins</li>
+                </ul>
+            </section>
+            
+            <section id="structure">
+                <h2>4. Folder & File Structure</h2>
+                
+                <div class="folder-structure">
+                    royal-money-wheel/<br>
+                    ├── index.html          # Main HTML file with embedded CSS<br>
+                    ├── index.js           # Complete game JavaScript logic<br>
+                    └── LICENSE.txt        # License information
+                </div>
+                
+                <p><strong>No external dependencies required - all code is self-contained.</strong></p>
+                
+                <h3>File Details</h3>
+                
+                <h4>index.html</h4>
+                <ul>
+                    <li>Contains complete HTML5 structure with semantic markup</li>
+                    <li>Includes embedded CSS styles for all visual elements</li>
+                    <li>Defines all DOM elements with unique IDs</li>
+                    <li>Contains modal dialog structures</li>
+                    <li>Implements responsive design breakpoints</li>
+                    <li>Includes external font imports (Google Fonts: Cinzel, Montserrat)</li>
+                </ul>
+                
+                <h4>index.js</h4>
+                <ul>
+                    <li>Complete game logic in a single, well-organized file</li>
+                    <li>Contains game constants and configuration</li>
+                    <li>Implements audio controller class</li>
+                    <li>Manages game state and rendering</li>
+                    <li>Handles all user interactions</li>
+                    <li>Includes canvas drawing functions</li>
+                    <li>Implements responsive scaling logic</li>
+                </ul>
+                
+                <h4>LICENSE.txt</h4>
+                <ul>
+                    <li>Clear license terms for CodeCanyon</li>
+                    <li>Regular and Extended license explanations</li>
+                    <li>Usage restrictions and permissions</li>
+                    <li>Support contact information</li>
+                </ul>
+            </section>
+            
+            <section id="installation">
+                <h2>5. Installation Guide</h2>
+                
+                <h3>Local Installation (Beginner-Friendly)</h3>
+                
+                <h4>Step 1: Download the Files</h4>
+                <ol>
+                    <li>Download the ZIP file from CodeCanyon</li>
+                    <li>Extract all files to a folder on your computer</li>
+                </ol>
+                
+                <h4>Step 2: Set Up Local Testing</h4>
+                <ol>
+                    <li>Create a new folder on your computer (e.g., "money-wheel")</li>
+                    <li>Copy all three files into this folder:
+                        <ul>
+                            <li>index.html</li>
+                            <li>index.js</li>
+                            <li>LICENSE.txt</li>
+                        </ul>
+                    </li>
+                </ol>
+                
+                <h4>Step 3: Test Locally</h4>
+                <ol>
+                    <li>Open the folder in File Explorer/Finder</li>
+                    <li>Double-click index.html to open in your default browser</li>
+                    <li>The game should load and be fully functional</li>
+                </ol>
+                
+                <h4>Step 4: Edit Files (Optional)</h4>
+                <ol>
+                    <li>Right-click index.html → Open With → Text Editor/VS Code</li>
+                    <li>Make desired changes to text, colors, or values</li>
+                    <li>Save the file</li>
+                    <li>Refresh your browser to see changes</li>
+                </ol>
+                
+                <h3>Web Server Installation</h3>
+                
+                <h4>Step 1: Upload to Web Host</h4>
+                <ol>
+                    <li>Access your web hosting control panel (cPanel, Plesk, etc.)</li>
+                    <li>Navigate to File Manager</li>
+                    <li>Upload all three files to your desired directory:
+                        <ul>
+                            <li>For main website: Upload to public_html or www</li>
+                            <li>For subdirectory: Create a folder and upload there</li>
+                        </ul>
+                    </li>
+                </ol>
+                
+                <h4>Step 2: Set Permissions</h4>
+                <ol>
+                    <li>Ensure files have correct permissions:
+                        <ul>
+                            <li>HTML and JS files: 644</li>
+                            <li>No special server permissions required</li>
+                        </ul>
+                    </li>
+                </ol>
+                
+                <h4>Step 3: Access Online</h4>
+                <ol>
+                    <li>Open your web browser</li>
+                    <li>Navigate to:
+                        <ul>
+                            <li>Main domain: https://yourdomain.com/</li>
+                            <li>Subdirectory: https://yourdomain.com/money-wheel/</li>
+                        </ul>
+                    </li>
+                </ol>
+                
+                <h4>Step 4: Verify Functionality</h4>
+                <ol>
+                    <li>Game should load within 2-3 seconds</li>
+                    <li>All buttons should respond to clicks</li>
+                    <li>Wheel should spin smoothly</li>
+                    <li>Audio should play (if browser permits)</li>
+                </ol>
+                
+                <div class="info-box">
+                    <h4>Required Tools</h4>
+                    <ul>
+                        <li><strong>Text Editor:</strong> VS Code, Sublime Text, or any plain text editor</li>
+                        <li><strong>Modern Web Browser:</strong> Chrome, Firefox, Safari, or Edge</li>
+                        <li><strong>Web Hosting:</strong> Any standard web hosting with HTTP/HTTPS support</li>
+                        <li><strong>No additional software required</strong> (Node.js, PHP, databases not needed)</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section id="customization">
+                <h2>6. Configuration & Customization</h2>
+                
+                <h3>Visual Customization</h3>
+                
+                <h4>Changing Colors (in index.html)</h4>
+                <ol>
+                    <li>Open index.html in a text editor</li>
+                    <li>Search for color codes (hex values starting with #)</li>
+                    <li>Replace colors as needed:</li>
+                </ol>
+                
+                <pre><code>/* Example: Change primary gold color */
+/* Original: */
+background-color: #1a0202;
+border-color: #ffd700;
+
+/* Modified: */
+background-color: #000033;      /* Dark blue */
+border-color: #00ff00;          /* Bright green */</code></pre>
+                
+                <h4>Modifying Fonts</h4>
+                <ol>
+                    <li>Locate the Google Fonts import in the &lt;head&gt; section:</li>
+                </ol>
+                
+                <pre><code>&lt;link href="https://fonts.googleapis.com/css2?family=Cinzel&family=Montserrat&display=swap" rel="stylesheet"&gt;</code></pre>
+                
+                <ol start="2">
+                    <li>Change or add font families from https://fonts.google.com</li>
+                    <li>Update font-family declarations in CSS:</li>
+                </ol>
+                
+                <pre><code>.font-royal { font-family: 'NewFont', serif; }</code></pre>
+                
+                <h4>Replacing Images</h4>
+                <ol>
+                    <li>The logo image is loaded from an external URL:</li>
+                </ol>
+                
+                <pre><code>&lt;img src="https://iili.io/fmKmRBj.png" alt="Royal Money Wheel Logo"&gt;</code></pre>
+                
+                <ol start="2">
+                    <li>Replace the URL with your own image URL or local path</li>
+                    <li>Recommended image size: 320px width, transparent PNG</li>
+                </ol>
+                
+                <h3>Gameplay Customization</h3>
+                
+                <h4>Adjusting Bet Amounts</h4>
+                <ol>
+                    <li>Open index.js in a text editor</li>
+                    <li>Locate the bet option buttons in HTML (lines with data-val attributes)</li>
+                    <li>Modify values in index.html:</li>
+                </ol>
+                
+                <pre><code>&lt;!-- Current: --&gt;
+&lt;button class="bet-opt" data-val="1"&gt;+1&lt;/button&gt;
+
+&lt;!-- Modified: --&gt;
+&lt;button class="bet-opt" data-val="5"&gt;+5&lt;/button&gt;</code></pre>
+                
+                <h4>Changing Initial Balance</h4>
+                <ol>
+                    <li>Open index.js</li>
+                    <li>Find the constant declaration:</li>
+                </ol>
+                
+                <pre><code>const INITIAL_BALANCE = 1000;</code></pre>
+                
+                <ol start="3">
+                    <li>Change the value to your preferred starting balance</li>
+                </ol>
+                
+                <h4>Modifying Wheel Segments</h4>
+                <ol>
+                    <li>In index.js, locate the SEGMENTS array</li>
+                    <li>Each segment object has three properties:</li>
+                </ol>
+                
+                <pre><code>{
+  multiplier: 1000,    // Win multiplier
+  color: '#38165c',    // Segment color
+  weight: 1            // Probability weight (higher = more frequent)
+}</code></pre>
+                
+                <ol start="3">
+                    <li>Adjust values as needed:
+                        <ul>
+                            <li>Increase weights for more frequent segments</li>
+                            <li>Change multipliers for different payout ratios</li>
+                            <li>Modify colors for visual theme changes</li>
+                        </ul>
+                    </li>
+                </ol>
+                
+                <h4>Changing Spin Duration</h4>
+                <ol>
+                    <li>In index.js, find the constant:</li>
+                </ol>
+                
+                <pre><code>const SPIN_DURATION = 2500; // 2.5 seconds</code></pre>
+                
+                <ol start="2">
+                    <li>Adjust the value (in milliseconds):</li>
+                </ol>
+                
+                <pre><code>const SPIN_DURATION = 3000; // 3 seconds</code></pre>
+                
+                <h3>Text Customization</h3>
+                
+                <h4>Game Rules</h4>
+                <ol>
+                    <li>In index.js, locate the GAME_RULES array</li>
+                    <li>Modify the strings to match your game instructions:</li>
+                </ol>
+                
+                <pre><code>const GAME_RULES = [
+  "1. Your custom rule here...",
+  "2. Another custom rule..."
+];</code></pre>
+                
+                <h4>Button Text</h4>
+                <ol>
+                    <li>In index.html, search for button text:</li>
+                </ol>
+                
+                <pre><code>&lt;span&gt;PLACE A BET&lt;/span&gt;
+&lt;span&gt;BALANCE: 1000.00 EUR&lt;/span&gt;</code></pre>
+                
+                <ol start="2">
+                    <li>Replace with your preferred text</li>
+                </ol>
+                
+                <h4>Currency Symbol</h4>
+                <ol>
+                    <li>Search for "EUR" in both index.html and index.js</li>
+                    <li>Replace with your preferred currency:</li>
+                </ol>
+                
+                <pre><code>// In updateUI() function:
+D.balanceText.textContent = `BALANCE: ${state.balance.toFixed(2)} USD`;</code></pre>
+            </section>
+            
+            <section id="architecture">
+                <h2>7. Code Architecture & Logic Overview</h2>
+                
+                <h3>High-Level Architecture</h3>
+                <p>The game follows a modular, event-driven architecture:</p>
+                <pre><code>User Interaction → Event Listeners → State Update → UI Render → Visual Feedback</code></pre>
+                
+                <h3>Core Components</h3>
+                
+                <h4>1. Game State Management</h4>
+                <ul>
+                    <li>Central state object tracks all game variables</li>
+                    <li>Status transitions: IDLE → SPINNING → FINISHED</li>
+                    <li>Balance and bet amount management</li>
+                    <li>Auto-play counter tracking</li>
+                </ul>
+                
+                <h4>2. Rendering System</h4>
+                <ul>
+                    <li>Canvas-based wheel drawing with high-resolution rendering</li>
+                    <li>DOM-based UI updates for performance</li>
+                    <li>Responsive scaling calculations</li>
+                    <li>Dynamic effect application (glows, animations)</li>
+                </ul>
+                
+                <h4>3. Audio Controller</h4>
+                <ul>
+                    <li>Web Audio API implementation</li>
+                    <li>Programmatic sound generation (no audio files)</li>
+                    <li>Performance-optimized audio context management</li>
+                    <li>Browser compatibility handling</li>
+                </ul>
+                
+                <h4>4. Event Management</h4>
+                <ul>
+                    <li>Comprehensive event listener setup</li>
+                    <li>Modal dialog controls</li>
+                    <li>Button state management</li>
+                    <li>Touch and click event handling</li>
+                </ul>
+                
+                <h3>Key Functions</h3>
+                
+                <h4>Main Initialization (init()):</h4>
+                <ul>
+                    <li>Sets up DOM references</li>
+                    <li>Configures responsive scaling</li>
+                    <li>Draws the wheel canvas</li>
+                    <li>Sets up event listeners</li>
+                </ul>
+                
+                <h4>Spin Logic (handleSpin()):</h4>
+                <ol>
+                    <li>Validates sufficient balance</li>
+                    <li>Updates game state to SPINNING</li>
+                    <li>Plays spin audio</li>
+                    <li>Calculates winning segment using secure RNG</li>
+                    <li>Animates wheel rotation with physics</li>
+                    <li>Updates balance based on result</li>
+                    <li>Manages auto-play continuation</li>
+                </ol>
+                
+                <h4>Random Number Generation (getWinningIndex()):</h4>
+                <ul>
+                    <li>Uses window.crypto.getRandomValues() for cryptographically secure randomness</li>
+                    <li>Implements weighted probability system</li>
+                    <li>Ensures fair and unpredictable results</li>
+                </ul>
+                
+                <h4>UI Update System (updateUI()):</h4>
+                <ul>
+                    <li>Synchronizes all display elements with game state</li>
+                    <li>Manages button enabled/disabled states</li>
+                    <li>Updates text displays</li>
+                    <li>Controls visual effects based on game outcomes</li>
+                </ul>
+                
+                <h3>Data Flow</h3>
+                <ol>
+                    <li>User places bet → state.currentBet updated</li>
+                    <li>User clicks spin → handleSpin() called</li>
+                    <li>RNG selects winner → segment index determined</li>
+                    <li>Wheel animates → Canvas rotation + audio feedback</li>
+                    <li>Result calculated → balance updated</li>
+                    <li>UI refreshes → all displays updated</li>
+                    <li>Auto-play check → continues if rounds remain</li>
+                </ol>
+            </section>
+            
+            <section id="faq">
+                <h2>10. Common Issues & FAQ</h2>
+                
+                <div class="faq-item">
+                    <div class="faq-question">Q: Can I use this game commercially?</div>
+                    <p>A: Yes, with the appropriate CodeCanyon license (Regular or Extended based on your use case).</p>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">Q: How do I change the currency from EUR to USD?</div>
+                    <p>A: Search for "EUR" in both files and replace with "USD" or your preferred currency symbol.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">Q: Can I add more segments to the wheel?</div>
+                    <p>A: Yes, modify the SEGMENTS array in index.js, ensuring the total segments divide evenly into 360 degrees.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">Q: Is this game fair? How are results determined?</div>
+                    <p>A: Yes, the game uses cryptographically secure random number generation (window.crypto) with weighted probabilities, ensuring fair and unpredictable results.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">Q: Can I integrate this with a real money system?</div>
+                    <p>A: The game is designed for virtual currency. Integrating with real money systems requires additional server-side validation and compliance with gambling regulations in your jurisdiction.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">Q: How do I change the logo?</div>
+                    <p>A: Replace the image URL in index.html line with your own logo URL or local path.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">Q: Can I remove the splash screen?</div>
+                    <p>A: Yes, modify the init() function to skip the loading simulation and immediately show the game.</p>
+                </div>
+            </section>
+            
+            <section id="support">
+                <h2>14. Support Information</h2>
+                
+                <h3>Getting Support</h3>
+                <p><strong>Support Channel:</strong></p>
+                <ul>
+                    <li>CodeCanyon item comment section (preferred)</li>
+                    <li>Author messaging through CodeCanyon</li>
+                    <li>Email: khondokarragib@gmail.com</li>
+                </ul>
+                
+                <h3>What to Include in Support Requests</h3>
+                <ol>
+                    <li>Purchase code from CodeCanyon</li>
+                    <li>Detailed description of the issue</li>
+                    <li>Steps to reproduce the problem</li>
+                    <li>Browser and device information</li>
+                    <li>Console errors (if any)</li>
+                    <li>URL where game is deployed (if applicable)</li>
+                </ol>
+                
+                <h3>Support Scope</h3>
+                
+                <h4>Included Support (6 months):</h4>
+                <ul>
+                    <li>Bug fixes in the original code</li>
+                    <li>Installation assistance</li>
+                    <li>Configuration guidance</li>
+                    <li>Clarification of documentation</li>
+                    <li>Browser compatibility issues</li>
+                </ul>
+                
+                <h4>Not Included:</h4>
+                <ul>
+                    <li>Custom feature development</li>
+                    <li>Integration with third-party systems</li>
+                    <li>Design modifications</li>
+                    <li>Server configuration assistance</li>
+                    <li>Training or tutoring</li>
+                </ul>
+                
+                <div class="info-box">
+                    <h4>Documentation Version: 1.0</h4>
+                    <h4>Last Updated: 10-02-2026</h4>
+                    <h4>Game Version: 1.0</h4>
+                    <h4>Author: ImpressDev</h4>
+                    <h4>Support: khondokarragib@gmail.com</h4>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>Money Wheel HTML5 Casino Game Documentation</p>
+            <p>© 2026 ImpressDev. All rights reserved.</p>
+        </footer>
+    </div>
+    
+    <a href="#" class="back-to-top">↑</a>
+    
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('.nav-links a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                window.scrollTo({
+                    top: targetElement.offsetTop - 80,
+                    behavior: 'smooth'
+                });
+                
+                // Update active link
+                document.querySelectorAll('.nav-links a').forEach(link => {
+                    link.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+        
+        // Back to top button
+        const backToTopButton = document.querySelector('.back-to-top');
+        
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopButton.style.display = 'flex';
+            } else {
+                backToTopButton.style.display = 'none';
+            }
+            
+            // Update active nav link based on scroll position
+            let current = '';
+            const sections = document.querySelectorAll('section');
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                const sectionHeight = section.clientHeight;
+                
+                if (pageYOffset >= sectionTop && pageYOffset < sectionTop + sectionHeight) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+        
+        backToTopButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+        
+        // Simple syntax highlighting for code blocks
+        document.addEventListener('DOMContentLoaded', function() {
+            const codeBlocks = document.querySelectorAll('pre code');
+            
+            codeBlocks.forEach(block => {
+                let html = block.innerHTML;
+                
+                // Highlight keywords
+                html = html.replace(/\b(const|let|var|function|return|if|else|for|while|switch|case|break|default)\b/g, '<span class="keyword">$1</span>');
+                
+                // Highlight strings
+                html = html.replace(/(["'])(?:(?=(\\?))\2.)*?\1/g, '<span class="string">$&</span>');
+                
+                // Highlight comments
+                html = html.replace(/\/\/.*$/gm, '<span class="comment">$&</span>');
+                html = html.replace(/\/\*[\s\S]*?\*\//g, '<span class="comment">$&</span>');
+                
+                // Highlight numbers
+                html = html.replace(/\b(\d+)\b/g, '<span class="number">$1</span>');
+                
+                // Highlight operators
+                html = html.replace(/(=|\+|-|\*|\/|%|&amp;|&lt;|&gt;|!|\||\^|~)/g, '<span class="operator">$1</span>');
+                
+                block.innerHTML = html;
+            });
+        });
+    </script>
+</body>
+</html>

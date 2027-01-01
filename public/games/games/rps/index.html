@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#070b14">
+    <meta name="description" content="Casino Rock Paper Scissors — an HTML5 casino game template with single-round and victory streak betting modes.">
+    <title>Casino Rock Paper Scissors</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- ============================================================
+         BOOT LOADER — removed once every sprite is decoded
+         ============================================================ -->
+    <div class="boot-loader" id="boot-loader" role="status" aria-live="polite">
+        <div class="boot-mark">
+            <span class="boot-mark-line">CASINO</span>
+            <span class="boot-mark-title">Rock Paper Scissors</span>
+        </div>
+        <div class="boot-progress">
+            <div class="boot-progress-bar" id="boot-progress-bar"></div>
+        </div>
+        <div class="boot-progress-text" id="boot-progress-text">0%</div>
+    </div>
+
+    <!-- ============================================================
+         TOP HUD
+         ============================================================ -->
+    <header class="top-hud">
+        <div class="wallet-chip">
+            <span class="wallet-label">Balance</span>
+            <span class="wallet-amount" id="wallet-display" aria-live="polite">$1,000.00</span>
+            <button type="button" class="refill-btn" id="refill-btn" aria-label="Add demo credit">
+                <span data-icon="plus" data-icon-size="16"></span>
+            </button>
+        </div>
+
+        <div class="hud-actions">
+            <button type="button" class="hud-icon-btn" id="sound-toggle-btn" aria-pressed="true" aria-label="Mute sound">
+                <span data-icon="volume-on" data-icon-size="18"></span>
+            </button>
+            <button type="button" class="hud-icon-btn" id="how-to-play-btn" aria-label="How to play">
+                <span data-icon="help-circle" data-icon-size="18"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ============================================================
+         SCROLL REGION — the arena grows and shrinks with the screen
+         and scrolls when there genuinely isn't room
+         ============================================================ -->
+    <div class="app-scroll">
+        <main class="main-arena">
+            <div class="stage-view">
+
+                <!-- Hand selection -->
+                <div id="hands-display-stage" class="hands-stage">
+                    <div class="pure-hands-selection-container">
+                        <button type="button" class="pure-hand-item disabled" data-choice="rock" disabled>
+                            <span class="pure-hand-art"><img src="img/player-rock.png" alt="" draggable="false"></span>
+                            <span class="pure-hand-label">Rock <span class="kbd-badge">1</span></span>
+                        </button>
+                        <button type="button" class="pure-hand-item disabled" data-choice="paper" disabled>
+                            <span class="pure-hand-art"><img src="img/player-paper.png" alt="" draggable="false"></span>
+                            <span class="pure-hand-label">Paper <span class="kbd-badge">2</span></span>
+                        </button>
+                        <button type="button" class="pure-hand-item disabled" data-choice="scissors" disabled>
+                            <span class="pure-hand-art"><img src="img/player-sesiorr.png" alt="" draggable="false"></span>
+                            <span class="pure-hand-label">Scissors <span class="kbd-badge">3</span></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Battle reveal -->
+                <div id="battle-stage" class="battle-arena-view hidden">
+                    <div class="battle-side">
+                        <span class="battle-tag robot-tag">
+                            <span data-icon="bot" data-icon-size="14"></span> Dealer
+                        </span>
+                        <div class="hand-raw-wrapper" id="robot-wrapper">
+                            <div id="robot-hand-inner" class="hand-slot"></div>
+                        </div>
+                    </div>
+
+                    <div class="vs-text" aria-hidden="true">VS</div>
+
+                    <div class="battle-side">
+                        <span class="battle-tag player-tag">
+                            <span data-icon="user" data-icon-size="14"></span> You
+                        </span>
+                        <div class="hand-raw-wrapper" id="player-wrapper">
+                            <div id="player-hand-inner" class="hand-slot"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contextual guidance + live streak readout -->
+                <div class="stage-footer">
+                    <p class="stage-hint" id="stage-hint" aria-live="polite"></p>
+                    <div class="streak-readout" id="streak-readout" aria-live="polite"></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ============================================================
+         CONTROL DOCK — always reachable, never scrolls away
+         ============================================================ -->
+    <div class="control-dock">
+
+        <!-- Victory ladder (rungs are generated from js/config.js) -->
+        <div id="victory-ladder-bar" class="victory-multipliers-row hidden" aria-label="Victory multiplier ladder"></div>
+
+        <div class="mode-toggle-bar" role="group" aria-label="Game mode">
+            <button type="button" class="mode-btn active" id="mode-single-btn" aria-pressed="true">
+                <span data-icon="target" data-icon-size="16"></span>
+                <span>Single</span>
+            </button>
+            <button type="button" class="mode-btn" id="mode-victory-btn" aria-pressed="false">
+                <span data-icon="trophy" data-icon-size="16"></span>
+                <span>Victory</span>
+            </button>
+        </div>
+
+        <footer class="betting-panel">
+            <div class="bet-adjuster-box">
+                <button type="button" class="adjust-btn" id="btn-minus" aria-label="Decrease stake">
+                    <span data-icon="minus" data-icon-size="18"></span>
+                </button>
+
+                <div class="bet-amount-displayer">
+                    <label class="bet-label-mini" for="bet-input">Stake</label>
+                    <div class="bet-input-row">
+                        <span class="bet-currency">$</span>
+                        <input type="number" id="bet-input" class="bet-input-field"
+                               value="10" min="1" step="1" inputmode="decimal"
+                               autocomplete="off" aria-label="Stake amount">
+                    </div>
+                </div>
+
+                <button type="button" class="adjust-btn" id="btn-plus" aria-label="Increase stake">
+                    <span data-icon="plus" data-icon-size="18"></span>
+                </button>
+            </div>
+
+            <div class="preset-chips-bar">
+                <button type="button" class="chip-pill" id="btn-min">Min</button>
+                <button type="button" class="chip-pill" id="btn-half">½</button>
+                <button type="button" class="chip-pill" id="btn-double">2&times;</button>
+                <button type="button" class="chip-pill" id="btn-max">Max</button>
+            </div>
+
+            <button type="button" class="place-bet-btn" id="place-bet-btn">
+                <span id="play-btn-label">Play</span>
+                <span class="kbd-badge btn-kbd">Space</span>
+            </button>
+
+            <button type="button" class="cashout-btn hidden" id="cashout-btn">
+                <span id="cashout-btn-label">Cash out</span>
+            </button>
+        </footer>
+    </div>
+
+    <!-- ============================================================
+         HOW TO PLAY
+         ============================================================ -->
+    <div class="modal-overlay" id="rules-modal" role="dialog" aria-modal="true"
+         aria-labelledby="rules-modal-title" aria-hidden="true">
+        <div class="menu-drawer">
+            <div class="drawer-header">
+                <h2 class="drawer-title" id="rules-modal-title">
+                    <span data-icon="help-circle" data-icon-size="18"></span>
+                    <span>How to play</span>
+                </h2>
+                <button type="button" class="close-drawer-btn" id="close-rules-btn" aria-label="Close">
+                    <span data-icon="x" data-icon-size="18"></span>
+                </button>
+            </div>
+
+            <div class="rules-content">
+
+                <section class="rule-block">
+                    <h3 class="rule-title">
+                        <span data-icon="swords" data-icon-size="14" class="icon-gold"></span> Which hand wins
+                    </h3>
+                    <div class="matchup-visual-container">
+                        <div class="matchup-row">
+                            <span class="matchup-hand winner">
+                                <img src="img/player-rock.png" alt="" draggable="false"><span>Rock</span>
+                            </span>
+                            <span class="matchup-arrow">
+                                <span data-icon="arrow-right" data-icon-size="14" class="icon-green"></span>
+                                <span class="beats-tag">beats</span>
+                            </span>
+                            <span class="matchup-hand loser">
+                                <img src="img/player-sesiorr.png" alt="" draggable="false"><span>Scissors</span>
+                            </span>
+                        </div>
+                        <div class="matchup-row">
+                            <span class="matchup-hand winner">
+                                <img src="img/player-paper.png" alt="" draggable="false"><span>Paper</span>
+                            </span>
+                            <span class="matchup-arrow">
+                                <span data-icon="arrow-right" data-icon-size="14" class="icon-green"></span>
+                                <span class="beats-tag">beats</span>
+                            </span>
+                            <span class="matchup-hand loser">
+                                <img src="img/player-rock.png" alt="" draggable="false"><span>Rock</span>
+                            </span>
+                        </div>
+                        <div class="matchup-row">
+                            <span class="matchup-hand winner">
+                                <img src="img/player-sesiorr.png" alt="" draggable="false"><span>Scissors</span>
+                            </span>
+                            <span class="matchup-arrow">
+                                <span data-icon="arrow-right" data-icon-size="14" class="icon-green"></span>
+                                <span class="beats-tag">beats</span>
+                            </span>
+                            <span class="matchup-hand loser">
+                                <img src="img/player-paper.png" alt="" draggable="false"><span>Paper</span>
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rule-block">
+                    <h3 class="rule-title">
+                        <span data-icon="target" data-icon-size="14" class="icon-cyan"></span> Single
+                    </h3>
+                    <p class="rule-desc" id="rules-single-copy"></p>
+                </section>
+
+                <section class="rule-block">
+                    <h3 class="rule-title">
+                        <span data-icon="trophy" data-icon-size="14" class="icon-gold"></span> Victory streak
+                    </h3>
+                    <p class="rule-desc">
+                        Your stake is placed once. Every win doubles what is riding on the table:
+                    </p>
+                    <p class="rule-ladder" id="rules-ladder-copy"></p>
+                    <p class="rule-desc">
+                        Cash out at any point to bank the amount shown on the button. Lose a round
+                        and the streak — and everything on the table — goes with it. The odds tighten
+                        with every rung, so the higher you climb the more the cash-out button is worth.
+                    </p>
+                </section>
+
+                <section class="rule-block">
+                    <h3 class="rule-title">
+                        <span data-icon="coins" data-icon-size="14" class="icon-gold"></span> This session
+                    </h3>
+                    <dl class="stats-grid">
+                        <div class="stat-cell">
+                            <dt>Rounds</dt>
+                            <dd id="stat-rounds">0</dd>
+                        </div>
+                        <div class="stat-cell">
+                            <dt>Won</dt>
+                            <dd id="stat-wins">0</dd>
+                        </div>
+                        <div class="stat-cell">
+                            <dt>Net</dt>
+                            <dd id="stat-profit">+$0.00</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <p class="rule-footnote">
+                    Demo credits only. No real money is wagered or won.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         TOAST
+         ============================================================ -->
+    <div class="toast-notification-banner" id="toast-notification" role="status" aria-live="polite">
+        <div class="toast-text-group">
+            <div class="toast-title" id="toast-title"></div>
+            <div class="toast-subtitle" id="toast-subtitle"></div>
+        </div>
+    </div>
+
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/preloader.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
