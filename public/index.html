@@ -9327,6 +9327,29 @@ setInterval(function() {
   }
 }, 400);
 
+
+// === V188.0 DIRECT OVERRIDE OF openCoinSellerPortal() + MODAL AUTO-REPLACE ===
+openCoinSellerPortal = async function() {
+  await loadV186Sellers();
+  var myUid = (typeof user !== "undefined" && user && user.uid) ? String(user.uid) : "";
+  var mine = __v186Sellers.find(function(x) { return String(x.uid) === myUid; });
+  __v186Tab = mine ? "home" : "register";
+  renderV186CoinSeller();
+};
+
+// Also watch #modal-root: if the old "My Balance • Senior Seller" screen ever opens, immediately replace it with V186!
+setInterval(async function() {
+  var modal = document.getElementById("modal-root");
+  if (!modal || !modal.innerHTML) return;
+  if (modal.innerHTML.indexOf("My Balance • Senior Seller") !== -1 && !document.getElementById("v186-seller-box")) {
+    await loadV186Sellers();
+    var myUid = (typeof user !== "undefined" && user && user.uid) ? String(user.uid) : "";
+    var mine = __v186Sellers.find(function(x) { return String(x.uid) === myUid; });
+    __v186Tab = mine ? "home" : "register";
+    renderV186CoinSeller();
+  }
+}, 150);
+
 </script>
 <div id="modal-root"></div>
 </body>
