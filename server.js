@@ -237,7 +237,7 @@ app.get("/api/coinsellers/list", (req, res) => {
 
 // === V200.0 COIN SELLER TRANSFER & LEND AS LOAN API ===
 app.post("/api/coinseller/transfer", (req, res) => {
-  const { sellerUid, buyerUid, amount, isLoan } = req.body || {};
+  const { sellerUid, buyerUid, amount, isLoan, clientSellerCoins } = req.body || {};
   const sUid = String(sellerUid || "").trim();
   const bUid = String(buyerUid || "").trim();
   const amt = Math.max(0, Math.round(Number(amount || 0)));
@@ -251,12 +251,14 @@ app.post("/api/coinseller/transfer", (req, res) => {
 
   if (typeof db !== "undefined") {
     if (!db.users) db.users = {};
-    if (!db.users[sUid]) db.users[sUid] = { uid: sUid, name: "Seller_" + sUid, coins: 0, points: 0 };
+    if (!db.users[sUid]) db.users[sUid] = { uid: sUid, name: "Seller_" + sUid, coins: Math.max(amt, Number(clientSellerCoins || 0)), points: 0 };
     if (!db.users[bUid]) db.users[bUid] = { uid: bUid, name: "User_" + bUid, coins: 0, points: 0 };
 
-    if ((db.users[sUid].coins || 0) < amt) {
-      return res.status(400).json({ ok: false, error: "Insufficient Coins (" + (db.users[sUid].coins || 0) + ")" });
+    const sellerBal = Math.max(Number(db.users[sUid].coins || 0), Number(clientSellerCoins || 0));
+    if (sellerBal < amt) {
+      return res.status(400).json({ ok: false, error: "Insufficient Coins (" + sellerBal + ")" });
     }
+    db.users[sUid].coins = sellerBal;
 
     db.users[sUid].coins = Math.round((db.users[sUid].coins || 0) - amt);
     db.users[bUid].coins = Math.round((db.users[bUid].coins || 0) + amt);

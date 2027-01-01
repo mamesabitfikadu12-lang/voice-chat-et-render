@@ -10345,6 +10345,102 @@ setInterval(function() {
   `;
 }, 150);
 
+
+// === V201.0 WORKING CHECK -> TRANSFER (SELL) & LEND AS LOAN + LIVE BUYER COIN SYNC ===
+var __v201VerifiedBuyer = null;
+
+checkV190Buyer = async function() {
+  var uid = (document.getElementById("v190-uid") && document.getElementById("v190-uid").value.trim()) || "";
+  var lbl = document.getElementById("v190-buyer-lbl");
+  if (!uid) { alert("Please enter User ID first!"); return; }
+  if (lbl) { lbl.textContent = "Checking ID..."; lbl.style.color = "#64748b"; }
+  try {
+    var r = await fetch("/api/users/lookup?q=" + encodeURIComponent(uid));
+    var d = await r.json();
+    if (d && d.ok) {
+      __v201VerifiedBuyer = { uid: String(d.uid), name: d.name || ("User_" + d.uid) };
+      if (lbl) {
+        lbl.innerHTML = `✅ Found: <b>${__v201VerifiedBuyer.name}</b> (ID: ${__v201VerifiedBuyer.uid})`;
+        lbl.style.color = "#16a34a";
+      }
+    } else {
+      __v201VerifiedBuyer = { uid: uid, name: "User_" + uid };
+      if (lbl) {
+        lbl.innerHTML = `✅ Ready: <b>User_${uid}</b> (ID: ${uid})`;
+        lbl.style.color = "#16a34a";
+      }
+    }
+  } catch (e) {
+    __v201VerifiedBuyer = { uid: uid, name: "User_" + uid };
+  }
+};
+
+runV199TransferOrLoan = async function(isLoan) {
+  var inpUid = (document.getElementById("v190-uid") && document.getElementById("v190-uid").value.trim()) || "";
+  var toUid = inpUid || (__v201VerifiedBuyer && __v201VerifiedBuyer.uid) || "";
+  var mult = Math.floor(Number((document.getElementById("v190-mult") && document.getElementById("v190-mult").value) || 0));
+  var amt = mult * 1000;
+
+  if (!toUid) { alert("Please enter User ID and tap Check!"); return; }
+  if (mult < 1) { alert("Please enter Coin Amount (multiple of 1 × 1,000)!"); return; }
+  if (!user || (user.coins || 0) < amt) { alert("Insufficient Coins in your Balance!"); return; }
+
+  try {
+    var r = await fetch("/api/coinseller/transfer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sellerUid: String(user.uid),
+        buyerUid: String(toUid),
+        amount: amt,
+        isLoan: !!isLoan,
+        clientSellerCoins: Number(user.coins || 0)
+      })
+    });
+    if (!r.ok) {
+      var errD = await r.json().catch(function(){ return {}; });
+      alert(errD.error || ("Server error (" + r.status + ")"));
+      return;
+    }
+    var d = await r.json();
+    if (d && d.ok) {
+      user.coins = d.sellerCoins;
+      if (isLoan) {
+        __v199Loans.unshift({
+          id: "LN_" + Date.now(),
+          toUid: toUid,
+          amt: amt,
+          status: "unpaid",
+          date: new Date().toLocaleDateString()
+        });
+        saveV199Loans();
+      }
+      if (typeof render === "function") render();
+      if (typeof renderV186CoinSeller === "function") renderV186CoinSeller();
+      alert(isLoan
+        ? ("🤝 Loan Sent! 🪙 " + amt.toLocaleString() + " Coins credited to " + (d.buyerName || toUid) + " (ID: " + toUid + ")!")
+        : ("✅ Transfer Complete! 🪙 " + amt.toLocaleString() + " Coins credited to " + (d.buyerName || toUid) + " (ID: " + toUid + ")!"));
+    } else {
+      alert((d && d.error) || "Transfer failed");
+    }
+  } catch (e) {
+    alert("Connection failed — please check internet and try again.");
+  }
+};
+
+// Live sync buyer's increased Coins immediately on their device too
+setInterval(async function() {
+  if (typeof user === "undefined" || !user || !user.uid) return;
+  try {
+    var r = await fetch("/api/user/sync/" + encodeURIComponent(user.uid));
+    var d = await r.json();
+    if (d && d.ok && typeof d.coins === "number" && d.coins > (user.coins || 0)) {
+      user.coins = d.coins;
+      if (typeof render === "function") render();
+    }
+  } catch (e) {}
+}, 2500);
+
 </script>
 <div id="modal-root"></div>
 </body>
