@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chicken Road</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <div class="sidebar-mask" id="sidebarMask" onclick="toggleSidebarMenu(false)"></div>
+
+    <div class="sidebar-menu" id="sidebarMenu">
+        <div class="sidebar-header">
+            <h2 class="sidebar-title">Game Options</h2>
+            <button class="sidebar-close-btn" onclick="toggleSidebarMenu(false)">&times;</button>
+        </div>
+
+        <div class="menu-card">
+            <span class="card-label">Your Wallet Balance</span>
+            <p class="wallet-amount" id="walletBalanceText">$100.00</p>
+            <button class="btn-refill" onclick="refillWalletBalance()">Refill Balance</button>
+        </div>
+
+        <div class="menu-card">
+            <span class="card-label">Audio Settings</span>
+            <div class="sound-row">
+                <span class="sound-text">Music Volume</span>
+                <input type="range" class="volume-slider" id="musicVolumeSlider" min="0" max="1" step="0.05" value="1" oninput="handleMusicVolumeChange(this.value)">
+            </div>
+            <div class="sound-row">
+                <span class="sound-text">SFX Volume</span>
+                <input type="range" class="volume-slider" id="sfxVolumeSlider" min="0" max="1" step="0.05" value="1" oninput="handleSfxVolumeChange(this.value)">
+            </div>
+        </div>
+    </div>
+
+    <div class="win-toast" id="winToastNotification">
+        🎉 You won! Multiplier: <span id="toastMultiplierText">1.00x</span>
+    </div>
+
+    <div class="road-viewport" id="viewportArea">
+        <button class="menu-toggle-btn" onclick="toggleSidebarMenu(true)">
+            <div></div>
+            <div></div>
+            <div></div>
+        </button>
+
+        <div class="road-container" id="roadContainer">
+            <div class="player-wrapper" id="playerRig">
+                <canvas id="characterSprite" width="256" height="256"></canvas>
+                <div class="multiplier-badge" id="badgeText">1.00x</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-panel" id="dashboardControls">
+        <div class="dashboard-row">
+            <div class="input-stepper-box">
+                <button class="stepper-btn" onclick="setMinBet()">MIN</button>
+                <input type="number" class="stepper-input" id="betDisplayVal" value="3" min="1" max="50" onchange="handleCustomBetInput()" onblur="handleCustomBetInput()">
+                <button class="stepper-btn" onclick="setMaxBet()">MAX</button>
+            </div>
+        </div>
+
+        <div class="dashboard-row">
+            <button class="bet-shortcut-btn" onclick="setFixedBet(2)">2 <span>$</span></button>
+            <button class="bet-shortcut-btn" onclick="setFixedBet(3)">3 <span>$</span></button>
+            <button class="bet-shortcut-btn" onclick="setFixedBet(8)">8 <span>$</span></button>
+            <button class="bet-shortcut-btn" onclick="setFixedBet(20)">20 <span>$</span></button>
+        </div>
+
+        <div class="dashboard-row">
+            <select class="dropdown-select" id="difficultyDropdown" onchange="handleDifficultyChange()">
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+                <option value="hardcore">Hardcore</option>
+            </select>
+        </div>
+
+        <div class="dashboard-row">
+            <button class="action-play-btn" id="playActionButton" onclick="triggerBetMatchStart()">Play</button>
+        </div>
+    </div>
+
+    <div class="dashboard-panel" id="activeGameControls">
+        <div class="game-controls-wrapper">
+            <button class="action-play-btn btn-cashout" id="cashoutActionButton" onclick="cashoutGame()">Cashout</button>
+            <button class="action-play-btn btn-go" id="goActionButton" onclick="performJump()">GO</button>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+
+
+
+
+
+<script>
+// VC_STABLE_ZERO_SHAKE_WALLET_V139
+(function() {
+  function getParentCoins() {
+    try {
+      if (window.parent && window.parent.user && typeof window.parent.user.coins === "number") {
+        return Math.round(window.parent.user.coins);
+      }
+    } catch (e) {}
+    return Number(new URLSearchParams(location.search).get("coins")) || 0;
+  }
+
+  function getParentBet() {
+    try {
+      if (window.parent && typeof window.parent.__activeGameBet === "number" && window.parent.__activeGameBet >= 100) {
+        return Math.round(window.parent.__activeGameBet);
+      }
+    } catch (e) {}
+    return 100;
+  }
+
+  function applyDelta(delta) {
+    try {
+      if (window.parent && typeof window.parent.applyRealGameDelta === "function") {
+        window.parent.applyRealGameDelta(Math.round(delta));
+      }
+    } catch (e) {}
+  }
+
+  var spinCycleId = 0;
+  var paidCycleId = 0;
+  var lastClickAt = 0;
+
+  // 1. Single exact Bet deduction per SPIN click
+  document.addEventListener("click", function(e) {
+    var t = e.target;
+    var btn = t && (t.closest ? t.closest("button, [role='button'], div, span") : t);
+    var label = ((btn && btn.textContent) || (t && t.textContent) || "").trim().toUpperCase();
+    var idCls = ((btn && (btn.id + " " + btn.className)) || "").toLowerCase();
+
+    var isSpin = /^(SPIN|PLAY|ROLL|BET|START|DEAL|HIT|DROP)$/.test(label) ||
+                 (/spin|play|roll|start/.test(idCls) && label.length <= 12 && !/auto|sound|music|help|info|min|max/.test(idCls));
+
+    if (isSpin) {
+      var now = Date.now();
+      if (now - lastClickAt < 1200) return;
+      var bet = getParentBet();
+      if (getParentCoins() < bet) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        alert("Insufficient Coins!");
+        return;
+      }
+      lastClickAt = now;
+      spinCycleId += 1;
+      applyDelta(-bet);
+    }
+  }, true);
+
+  // 2. Single exact Win payout per SPIN cycle & steady display (zero flicker/shake)
+  var lastRenderedBal = "";
+  var lastRenderedBet = "";
+
+  setInterval(function() {
+    var realCoins = getParentCoins();
+    var appBet = getParentBet();
+    var balStr = "🪙 " + realCoins.toLocaleString();
+    var betStr = "🪙 " + appBet.toLocaleString();
+
+    document.querySelectorAll("span, div, p, b, strong").forEach(function(el) {
+      if (el.children.length > 0 || !el.textContent) return;
+      var raw = el.textContent.trim();
+      var prev = (el.previousElementSibling && el.previousElementSibling.textContent) || "";
+      var parentTxt = (el.parentElement && el.parentElement.textContent) || "";
+
+      var isBalanceNode = /balance/i.test(el.id || "") || /balance/i.test(el.className || "") ||
+                          /BALANCE/i.test(prev) || (/BALANCE/i.test(parentTxt) && !/CURRENT BET/i.test(parentTxt));
+      var isBetNode = /CURRENT BET/i.test(prev) || /CURRENT BET/i.test(parentTxt) || /bet/i.test(el.id || "");
+
+      if (isBalanceNode && !isBetNode && /^[$🪙]?\s*[\d,]+(?:\.\d+)?$/.test(raw)) {
+        if (raw !== balStr) el.textContent = balStr;
+      } else if (isBetNode && /^[$🪙]?\s*[\d,]+(?:\.\d+)?$/.test(raw)) {
+        if (raw !== betStr) el.textContent = betStr;
+      } else if (raw.indexOf("$") !== -1) {
+        el.textContent = raw.replace(/\$\s*/g, "🪙 ");
+      }
+
+      // Parse multiplier (e.g., "WIN! X1.5 MULTIPLIER") or win coins ONCE per spinCycleId
+      var up = raw.toUpperCase();
+      if (spinCycleId > 0 && paidCycleId !== spinCycleId &&
+          (up.indexOf("WIN") !== -1 || up.indexOf("JACKPOT") !== -1) &&
+          up.indexOf("BETTER LUCK") === -1 && up.indexOf("NO WIN") === -1) {
+        var multMatch = up.match(/X\s*(\d+(?:\.\d+)?)/);
+        var numMatch = raw.match(/[\d,]+/);
+        var payout = 0;
+        if (multMatch) {
+          payout = Math.round(appBet * parseFloat(multMatch[1]));
+        } else if (numMatch) {
+          var v = Number(numMatch[0].replace(/,/g, ""));
+          if (v > 0) payout = v <= 100 ? Math.round((v / 10) * appBet) : v;
+        }
+        if (payout > 0) {
+          paidCycleId = spinCycleId;
+          applyDelta(payout);
+        }
+      }
+    });
+  }, 250);
+})();
+</script>
+</body>
+</html>
