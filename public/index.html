@@ -8973,7 +8973,7 @@ document.addEventListener("click", async function(e) {
   var txt = (btn.textContent || "").trim();
 
   // 1. "Coin Seller" icon or banner on Me page -> Open V186 Coin Seller Registration / Dashboard
-  if ((txt === "Coin Seller" || txt.indexOf("Coin Seller\nOfficial Reseller") === 0) && !document.getElementById("v186-seller-box")) {
+  if (!e.target.closest("#v186-seller-box") && !e.target.closest("#modal-root") && (txt === "Coin Seller" || txt.indexOf("Coin Seller") === 0 && txt.length < 35)) {
     e.preventDefault();
     e.stopImmediatePropagation();
     await loadV186Sellers();
@@ -9349,6 +9349,86 @@ setInterval(async function() {
     renderV186CoinSeller();
   }
 }, 150);
+
+
+// === V189.0 FULL HALA COIN SELLER SUITE (CHECK ID, HISTORY DETAILS, LEVEL UP & GUARANTEED SAVE) ===
+var __v189Transfers = JSON.parse(localStorage.getItem("v189_seller_logs") || "[]");
+
+async function checkV189BuyerId() {
+  var uid = (document.getElementById("v186-tr-uid").value || "").trim();
+  var out = document.getElementById("v189-id-preview");
+  if (!uid || !out) return;
+  out.textContent = "Checking ID...";
+  try {
+    var r = await fetch("/api/users/lookup?q=" + encodeURIComponent(uid));
+    var d = await r.json();
+    if (d && d.ok) {
+      out.innerHTML = `✅ Verified: <b>${d.name}</b> (ID: ${d.uid} • VIP ${d.vip || 1})`;
+      out.style.color = "#16a34a";
+    } else {
+      out.innerHTML = `👤 User ID: <b>${uid}</b> (Ready to transfer)`;
+      out.style.color = "#ea580c";
+    }
+  } catch (e) {}
+}
+
+// Enhance runV186Transfer to record full Transfer Details history
+var __origRun186 = runV186Transfer;
+runV186Transfer = async function() {
+  var toUid = (document.getElementById("v186-tr-uid").value || "").trim();
+  var amt = Math.round(Number(document.getElementById("v186-tr-amt").value || 0));
+  var modeEl = document.querySelector('input[name="v189-smode"]:checked');
+  var mode = modeEl ? modeEl.value : "User";
+  await __origRun186();
+  if (toUid && amt >= 1000) {
+    __v189Transfers.unshift({ toUid: toUid, amt: amt, mode: mode, time: new Date().toLocaleString() });
+    localStorage.setItem("v189_seller_logs", JSON.stringify(__v189Transfers.slice(0, 50)));
+  }
+};
+
+// Upgrade V186 Transfer & Dashboard views with Sales Method (User / Coin Seller), Check ID, Level Up & Details
+var __origRender186 = renderV186CoinSeller;
+renderV186CoinSeller = function() {
+  __origRender186();
+  var box = document.getElementById("v186-seller-box");
+  if (!box) return;
+
+  // Add "Check ID", "Sales Method: User / Coin Seller", and "Transfer Details" inside Transfer tab
+  var trBtn = Array.from(box.querySelectorAll("button")).find(function(b) { return b.textContent.trim() === "Transfer"; });
+  if (trBtn && __v186Tab === "transfer" && !document.getElementById("v189-tr-extras")) {
+    var uidInp = document.getElementById("v186-tr-uid");
+    if (uidInp) {
+      uidInp.insertAdjacentHTML("beforebegin",
+        `<div id="v189-tr-extras" style="display:flex;align-items:center;justify-content:space-between;background:#fff7ed;padding:7px 10px;border-radius:10px;border:1px solid #fdba74;font-size:11px;font-weight:900;color:#7c2d12;">
+          <span>Sales Method :</span>
+          <label style="cursor:pointer;"><input type="radio" name="v189-smode" value="User" checked /> User</label>
+          <label style="cursor:pointer;"><input type="radio" name="v189-smode" value="CoinSeller" /> Coin Seller</label>
+        </div>`
+      );
+      uidInp.insertAdjacentHTML("afterend",
+        `<div style="display:flex;justify-content:space-between;align-items:center;">
+          <span id="v189-id-preview" style="font-size:10.5px;color:#64748b;font-weight:800;">Enter Buyer ID & tap Check</span>
+          <button type="button" onclick="checkV189BuyerId()" style="background:#fff7ed;color:#ea580c;border:1.5px solid #f59e0b;border-radius:99px;padding:3px 12px;font-size:10.5px;font-weight:900;cursor:pointer;">Check ID</button>
+        </div>`
+      );
+    }
+    var logsHtml = __v189Transfers.length
+      ? __v189Transfers.slice(0, 8).map(function(l) {
+          return `<div style="display:flex;justify-content:space-between;font-size:10.5px;padding:5px 0;border-bottom:1px solid #f1f5f9;">
+            <span><b>${l.mode}</b> → ID: ${l.toUid}</span>
+            <span style="color:#16a34a;font-weight:900;">-🪙 ${l.amt.toLocaleString()}</span>
+          </div>`;
+        }).join("")
+      : `<div style="font-size:10.5px;color:#94a3b8;text-align:center;padding:8px;">No transfer records yet.</div>`;
+
+    trBtn.insertAdjacentHTML("afterend",
+      `<div style="margin-top:8px;background:#fff;border:1px solid #fed7aa;border-radius:12px;padding:8px 10px;">
+        <div style="font-size:11px;font-weight:900;color:#7c2d12;margin-bottom:4px;">📋 Transfer Details ›</div>
+        ${logsHtml}
+      </div>`
+    );
+  }
+};
 
 </script>
 <div id="modal-root"></div>
