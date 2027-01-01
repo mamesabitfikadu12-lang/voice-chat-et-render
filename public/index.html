@@ -9963,6 +9963,21 @@ document.addEventListener("click", function(e) {
   }
 }, true);
 
+
+// === V193.0 DIRECT OVERRIDE OF RECHARGE MODAL -> HALA RECHARGE + CUSTOMER SUPPORT SELLERS ===
+if (typeof openRechargeModal === "function") openRechargeModal = openV192HalaRechargeModal;
+if (typeof openCoinsModal === "function") openCoinsModal = openV192HalaRechargeModal;
+
+setInterval(function() {
+  var modal = document.getElementById("modal-root");
+  if (!modal || !modal.innerHTML) return;
+  if (document.getElementById("v186-seller-box") || document.getElementById("v192-recharge-root")) return;
+  var txt = modal.textContent || "";
+  if (txt.indexOf("Recharge Coins") !== -1 && (txt.indexOf("Ethiopia (ETB)") !== -1 || txt.indexOf("ShegerPay") !== -1)) {
+    openV192HalaRechargeModal();
+  }
+}, 120);
+
 </script>
 <div id="modal-root"></div>
 </body>
