@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script>
+// VC_UNIVERSAL_COIN_SCRUBBER_V67
+(function() {
+  // Intercept Canvas fillText so any "🪙 " drawn on Phaser/PixiJS/Canvas becomes "🪙 "
+  if (window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype.fillText) {
+    var _origFillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function(text, x, y, maxWidth) {
+      if (typeof text === "string") {
+        text = text.replace(/\$\s*/g, "🪙 ").replace(/\b(Coins|Coins|Coins|UAE)\b/g, "Coins");
+      }
+      return _origFillText.call(this, text, x, y, maxWidth);
+    };
+  }
+
+  var prevBal = null;
+  setInterval(function() {
+    var found = null;
+    document.querySelectorAll("span, div, p, b, strong").forEach(function(el) {
+      if (el.children.length > 0 || !el.textContent) return;
+      var t = el.textContent;
+      if (/\$|\b(Coins|Coins|Coins|UAE)\b/.test(t)) {
+        el.textContent = t.replace(/\$\s*/g, "🪙 ").replace(/\b(Coins|Coins|Coins|UAE)\b/g, "Coins");
+      }
+      if (el.id === "balance-text" || /balance/i.test(el.id || el.className || "")) {
+        var m = el.textContent.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
+        if (m && Number(m[1]) >= 0) found = Math.round(Number(m[1]));
+      }
+    });
+    if (found !== null) {
+      if (prevBal === null) { prevBal = found; return; }
+      if (found !== prevBal && Math.abs(found - prevBal) < 50000000) {
+        prevBal = found;
+        try {
+          if (window.parent && window.parent.syncExactCoinsFromGame) {
+            window.parent.syncExactCoinsFromGame(found);
+          }
+        } catch(e) {}
+      }
+    }
+  }, 300);
+})();
+</script>
+<script>
+(function() {
+  var _origSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(k, v) {
+    _origSet.apply(this, arguments);
+    if (/bal|coin|cred|money|cash|bank/i.test(String(k)) && !isNaN(Number(v))) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "VC_GAME_SET_EXACT_COINS", coins: Math.max(0, Math.round(Number(v))) }, "*");
+      }
+    }
+  };
+})();
+</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Daily Wheel Bonus</title>
+<style>
+  body { margin:0; background:radial-gradient(circle,#311042,#0f172a); color:#fff; font-family:sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; overflow:hidden; }
+  .bal { background:rgba(0,0,0,0.45); border:1.5px solid #fde047; padding:7px 18px; border-radius:99px; font-weight:900; color:#fde047; margin-bottom:14px; font-size:15px; }
+  .wheel-wrap { position:relative; width:270px; height:270px; }
+  .ptr { position:absolute; top:-14px; left:50%; transform:translateX(-50%); font-size:28px; z-index:10; filter:drop-shadow(0 3px 4px #000); }
+  canvas { width:270px; height:270px; border-radius:50%; border:6px solid #fde047; box-shadow:0 0 28px rgba(245,158,11,0.6); transition:transform 4s cubic-bezier(0.17,0.67,0.12,0.99); }
+  .spin-btn { margin-top:18px; background:linear-gradient(135deg,#ff6b00,#f59e0b); color:#fff; border:2px solid #fde047; border-radius:99px; padding:12px 34px; font-size:15px; font-weight:900; cursor:pointer; box-shadow:0 6px 20px rgba(255,107,0,0.5); }
+  .msg { margin-top:10px; font-size:14px; font-weight:800; color:#4ade80; min-height:20px; }
+</style>
+</head>
+<body>
+<div class="bal">COINS: <span id="b">596,001,503</span></div>
+<div class="wheel-wrap"><div class="ptr">🔻</div><canvas id="w" width="300" height="300"></canvas></div>
+<button class="spin-btn" id="sb" onclick="spinWheel()">🎡 SPIN WHEEL (<span id="betlbl">100</span> Coins)</button>
+<div class="msg" id="m">Spin to win up to 10x Coins Multiplier!</div>
+<script>
+const slices = [
+  { label: "2x WIN", mult: 2, color: "#ff6b00" },
+  { label: "0x", mult: 0, color: "#334155" },
+  { label: "5x WIN", mult: 5, color: "#10b981" },
+  { label: "0.5x", mult: 0.5, color: "#6366f1" },
+  { label: "10x JACKPOT", mult: 10, color: "#eab308" },
+  { label: "0x", mult: 0, color: "#1e293b" },
+  { label: "3x WIN", mult: 3, color: "#ec4899" },
+  { label: "1.5x", mult: 1.5, color: "#0284c7" }
+];
+const cv = document.getElementById("w"), ctx = cv.getContext("2d");
+const arc = (2 * Math.PI) / slices.length;
+slices.forEach((s, i) => {
+  ctx.beginPath(); ctx.fillStyle = s.color; ctx.moveTo(150,150);
+  ctx.arc(150,150,150, i*arc, (i+1)*arc); ctx.fill();
+  ctx.save(); ctx.translate(150,150); ctx.rotate(i*arc + arc/2);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 15px sans-serif"; ctx.textAlign = "right";
+  ctx.fillText(s.label, 132, 6); ctx.restore();
+});
+let coins = Number(localStorage.getItem("vc_live_coins") || 596001503);
+let bet = Number(localStorage.getItem("vc_live_bet") || 100);
+let deg = 0, busy = false;
+function syncUI() {
+  coins = Number(localStorage.getItem("vc_live_coins") || coins);
+  bet = Number(localStorage.getItem("vc_live_bet") || 100);
+  document.getElementById("b").innerText = Math.floor(coins).toLocaleString();
+  document.getElementById("betlbl").innerText = bet.toLocaleString();
+}
+setInterval(syncUI, 400);
+syncUI();
+function spinWheel() {
+  syncUI();
+  if (busy || coins < bet) return;
+  busy = true;
+  coins -= bet;
+  localStorage.setItem("vc_live_coins", String(coins));
+  syncUI();
+  document.getElementById("m").innerText = "Spinning...";
+  const idx = Math.floor(Math.random() * slices.length);
+  const sliceDeg = 360 / slices.length;
+  deg += 360 * 6 + (270 - (idx * sliceDeg + sliceDeg / 2));
+  cv.style.transform = `rotate(${deg}deg)`;
+  setTimeout(() => {
+    const win = Math.floor(bet * slices[idx].mult);
+    coins += win;
+    localStorage.setItem("vc_live_coins", String(coins));
+    syncUI();
+    document.getElementById("m").innerText = win > 0 ? `🎉 ${slices[idx].label}! +🪙 ${win.toLocaleString()} Coins` : "Try again!";
+    busy = false;
+  }, 4100);
+}
+</script>
+
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var realCoins = Number(params.get("coins") || 0);
+  if (window.parent && window.parent.user && typeof window.parent.user.coins === "number") {
+    realCoins = window.parent.user.coins;
+  }
+  ["balance","coins","credit","credits","money","cash","bankroll","playerBalance","userBalance"].forEach(function(k) {
+    try { localStorage.setItem(k, String(realCoins)); } catch(e) {}
+  });
+  var lastKnown = realCoins;
+  setInterval(function() {
+    ["balance","coins","credit","credits","money","cash","bankroll","playerBalance","userBalance"].forEach(function(k) {
+      try {
+        var v = localStorage.getItem(k);
+        if (v !== null && !isNaN(Number(v))) {
+          var num = Number(v);
+          if (num !== lastKnown && Math.abs(num - lastKnown) < 50000000) {
+            var delta = num - lastKnown;
+            lastKnown = num;
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: "VC_GAME_COIN_DELTA", delta: delta, newBal: num }, "*");
+            }
+          }
+        }
+      } catch(e) {}
+    });
+  }, 800);
+})();
+</script>
+
+<script>
+// VC_SYNC_BALANCE_TEXT_V64: Read rendered BALANCE text and sync exact coins with parent app
+(function() {
+  var prevVal = null;
+  setInterval(function() {
+    var el = document.getElementById("balance-text") || document.querySelector("[id*='balance']");
+    if (!el || !el.textContent) return;
+    var m = el.textContent.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
+    if (m) {
+      var cur = Math.round(Number(m[1]));
+      if (prevVal === null) { prevVal = cur; return; }
+      if (cur !== prevVal && Math.abs(cur - prevVal) < 50000000) {
+        prevVal = cur;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "VC_GAME_SET_EXACT_COINS", coins: cur }, "*");
+        }
+      }
+    }
+  }, 400);
+})();
+</script>
+<script>
+// VC_DIRECT_PARENT_COINS_V66
+(function() {
+  var prevVal = null;
+  setInterval(function() {
+    var el = document.getElementById("balance-text") || document.querySelector("[id*='balance']");
+    if (!el || !el.textContent) return;
+    var m = el.textContent.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
+    if (m) {
+      var cur = Math.round(Number(m[1]));
+      if (prevVal === null) { prevVal = cur; return; }
+      if (cur !== prevVal && Math.abs(cur - prevVal) < 50000000) {
+        prevVal = cur;
+        try {
+          if (window.parent && window.parent.syncExactCoinsFromGame) {
+            window.parent.syncExactCoinsFromGame(cur);
+          } else if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "VC_GAME_SET_EXACT_COINS", coins: cur }, "*");
+          }
+        } catch(e) {}
+      }
+    }
+  }, 300);
+})();
+</script>
+
+
+
+
+
+
+
+<script>
+// VC_STABLE_ZERO_SHAKE_WALLET_V139
+(function() {
+  function getParentCoins() {
+    try {
+      if (window.parent && window.parent.user && typeof window.parent.user.coins === "number") {
+        return Math.round(window.parent.user.coins);
+      }
+    } catch (e) {}
+    return Number(new URLSearchParams(location.search).get("coins")) || 0;
+  }
+
+  function getParentBet() {
+    try {
+      if (window.parent && typeof window.parent.__activeGameBet === "number" && window.parent.__activeGameBet >= 100) {
+        return Math.round(window.parent.__activeGameBet);
+      }
+    } catch (e) {}
+    return 100;
+  }
+
+  function applyDelta(delta) {
+    try {
+      if (window.parent && typeof window.parent.applyRealGameDelta === "function") {
+        window.parent.applyRealGameDelta(Math.round(delta));
+      }
+    } catch (e) {}
+  }
+
+  var spinCycleId = 0;
+  var paidCycleId = 0;
+  var lastClickAt = 0;
+
+  // 1. Single exact Bet deduction per SPIN click
+  document.addEventListener("click", function(e) {
+    var t = e.target;
+    var btn = t && (t.closest ? t.closest("button, [role='button'], div, span") : t);
+    var label = ((btn && btn.textContent) || (t && t.textContent) || "").trim().toUpperCase();
+    var idCls = ((btn && (btn.id + " " + btn.className)) || "").toLowerCase();
+
+    var isSpin = /^(SPIN|PLAY|ROLL|BET|START|DEAL|HIT|DROP)$/.test(label) ||
+                 (/spin|play|roll|start/.test(idCls) && label.length <= 12 && !/auto|sound|music|help|info|min|max/.test(idCls));
+
+    if (isSpin) {
+      var now = Date.now();
+      if (now - lastClickAt < 1200) return;
+      var bet = getParentBet();
+      if (getParentCoins() < bet) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        alert("Insufficient Coins!");
+        return;
+      }
+      lastClickAt = now;
+      spinCycleId += 1;
+      applyDelta(-bet);
+    }
+  }, true);
+
+  // 2. Single exact Win payout per SPIN cycle & steady display (zero flicker/shake)
+  var lastRenderedBal = "";
+  var lastRenderedBet = "";
+
+  setInterval(function() {
+    var realCoins = getParentCoins();
+    var appBet = getParentBet();
+    var balStr = "🪙 " + realCoins.toLocaleString();
+    var betStr = "🪙 " + appBet.toLocaleString();
+
+    document.querySelectorAll("span, div, p, b, strong").forEach(function(el) {
+      if (el.children.length > 0 || !el.textContent) return;
+      var raw = el.textContent.trim();
+      var prev = (el.previousElementSibling && el.previousElementSibling.textContent) || "";
+      var parentTxt = (el.parentElement && el.parentElement.textContent) || "";
+
+      var isBalanceNode = /balance/i.test(el.id || "") || /balance/i.test(el.className || "") ||
+                          /BALANCE/i.test(prev) || (/BALANCE/i.test(parentTxt) && !/CURRENT BET/i.test(parentTxt));
+      var isBetNode = /CURRENT BET/i.test(prev) || /CURRENT BET/i.test(parentTxt) || /bet/i.test(el.id || "");
+
+      if (isBalanceNode && !isBetNode && /^[$🪙]?\s*[\d,]+(?:\.\d+)?$/.test(raw)) {
+        if (raw !== balStr) el.textContent = balStr;
+      } else if (isBetNode && /^[$🪙]?\s*[\d,]+(?:\.\d+)?$/.test(raw)) {
+        if (raw !== betStr) el.textContent = betStr;
+      } else if (raw.indexOf("$") !== -1) {
+        el.textContent = raw.replace(/\$\s*/g, "🪙 ");
+      }
+
+      // Parse multiplier (e.g., "WIN! X1.5 MULTIPLIER") or win coins ONCE per spinCycleId
+      var up = raw.toUpperCase();
+      if (spinCycleId > 0 && paidCycleId !== spinCycleId &&
+          (up.indexOf("WIN") !== -1 || up.indexOf("JACKPOT") !== -1) &&
+          up.indexOf("BETTER LUCK") === -1 && up.indexOf("NO WIN") === -1) {
+        var multMatch = up.match(/X\s*(\d+(?:\.\d+)?)/);
+        var numMatch = raw.match(/[\d,]+/);
+        var payout = 0;
+        if (multMatch) {
+          payout = Math.round(appBet * parseFloat(multMatch[1]));
+        } else if (numMatch) {
+          var v = Number(numMatch[0].replace(/,/g, ""));
+          if (v > 0) payout = v <= 100 ? Math.round((v / 10) * appBet) : v;
+        }
+        if (payout > 0) {
+          paidCycleId = spinCycleId;
+          applyDelta(payout);
+        }
+      }
+    });
+  }, 250);
+})();
+</script>
+</body>
+</html>
