@@ -287,6 +287,35 @@ app.post("/api/coinseller/transfer", (req, res) => {
   res.status(500).json({ ok: false, error: "Database unavailable" });
 });
 
+
+// === V206.0 AGENCY REGISTRATION & DIRECTORY API ===
+if (typeof __v206Agencies === "undefined") global.__v206Agencies = {};
+
+app.get("/api/agencies/list", (req, res) => {
+  const dir = (typeof db !== "undefined" && db.agencies) ? db.agencies : global.__v206Agencies;
+  res.json({ ok: true, agencies: Object.values(dir || {}) });
+});
+
+app.post("/api/agencies/register", (req, res) => {
+  const { uid, agencyName, whatsapp, telegram, payoutMethod } = req.body || {};
+  const sUid = String(uid || "").trim();
+  if (!sUid || !agencyName) return res.status(400).json({ ok: false, error: "Agency Name is required" });
+
+  const dir = (typeof db !== "undefined") ? (db.agencies = db.agencies || global.__v206Agencies) : global.__v206Agencies;
+  const existing = dir[sUid] || {};
+  dir[sUid] = {
+    uid: sUid,
+    agencyName: String(agencyName).trim(),
+    whatsapp: String(whatsapp || existing.whatsapp || "").trim(),
+    telegram: String(telegram || existing.telegram || "").trim(),
+    payoutMethod: String(payoutMethod || existing.payoutMethod || "Telebirr"),
+    commissionRate: existing.commissionRate || "8%",
+    createdAt: existing.createdAt || new Date().toISOString()
+  };
+  if (typeof saveDB === "function") saveDB();
+  res.json({ ok: true, agency: dir[sUid] });
+});
+
 app.post("/api/coinsellers/register", (req, res) => {
   const { uid, shopName, whatsapp, methods, greeting } = req.body || {};
   const sUid = String(uid || "").trim();

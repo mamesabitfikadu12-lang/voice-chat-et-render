@@ -10521,6 +10521,146 @@ setInterval(function() {
   }
 }, 200);
 
+
+// === V206.0 AGENCY REGISTRATION GATE BEFORE AGENCY CENTER ===
+var __v206Agencies = [];
+var __v206EditMode = false;
+
+async function loadV206Agencies() {
+  try {
+    var r = await fetch("/api/agencies/list");
+    var d = await r.json();
+    if (d && d.ok && Array.isArray(d.agencies)) __v206Agencies = d.agencies;
+  } catch (e) {}
+  return __v206Agencies;
+}
+
+async function submitV206AgencyForm() {
+  if (typeof user === "undefined" || !user) return;
+  var name = (document.getElementById("v206-ag-name") && document.getElementById("v206-ag-name").value.trim()) || "";
+  var wa = (document.getElementById("v206-ag-wa") && document.getElementById("v206-ag-wa").value.trim()) || "";
+  var tg = (document.getElementById("v206-ag-tg") && document.getElementById("v206-ag-tg").value.trim()) || "";
+  var pm = (document.getElementById("v206-ag-pm") && document.getElementById("v206-ag-pm").value) || "Telebirr";
+
+  if (!name) { alert("Please enter your Agency / Family Name!"); return; }
+
+  var r = await fetch("/api/agencies/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uid: String(user.uid), agencyName: name, whatsapp: wa, telegram: tg, payoutMethod: pm })
+  });
+  var d = await r.json();
+  if (d && d.ok) {
+    __v206EditMode = false;
+    await loadV206Agencies();
+    renderV206AgencyModal();
+    alert("✅ Agency Registered! Welcome to your Agency Center, " + name + ".");
+  }
+}
+
+function renderV206AgencyModal() {
+  var myUid = (typeof user !== "undefined" && user && user.uid) ? String(user.uid) : "1005167";
+  var mine = __v206Agencies.find(function(x) { return String(x.uid) === myUid; });
+
+  var html = "";
+  if (!mine || __v206EditMode) {
+    html = `
+      <div id="v206-agency-box" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #f59e0b;border-radius:16px;padding:12px;">
+          <div style="font-size:14px;font-weight:900;color:#7c2d12;">🏰 Register as Official Agency</div>
+          <div style="font-size:11px;color:#9a3412;margin-top:3px;">Complete the form below to unlock your Agency Center, Invite Hosts & earn 8% Commission!</div>
+        </div>
+        <div style="font-size:11.5px;font-weight:900;color:#0f172a;">Agency / Family Name:</div>
+        <input id="v206-ag-name" value="${mine ? mine.agencyName : ''}" placeholder="Enter Agency Name (e.g. Mame Family)" style="padding:10px 12px;border-radius:12px;border:1.5px solid #fdba74;font-size:12.5px;" />
+        <div style="font-size:11.5px;font-weight:900;color:#0f172a;">WhatsApp Number:</div>
+        <input id="v206-ag-wa" value="${mine ? mine.whatsapp : ''}" placeholder="e.g. +2519..." style="padding:10px 12px;border-radius:12px;border:1.5px solid #fdba74;font-size:12.5px;" />
+        <div style="font-size:11.5px;font-weight:900;color:#0f172a;">Telegram Username (Optional):</div>
+        <input id="v206-ag-tg" value="${mine ? mine.telegram : ''}" placeholder="e.g. @username" style="padding:10px 12px;border-radius:12px;border:1.5px solid #fdba74;font-size:12.5px;" />
+        <div style="font-size:11.5px;font-weight:900;color:#0f172a;">Preferred Payout Method:</div>
+        <select id="v206-ag-pm" style="padding:10px 12px;border-radius:12px;border:1.5px solid #fdba74;background:#fff;font-size:12.5px;font-weight:800;">
+          <option value="Telebirr">Telebirr</option>
+          <option value="CBE Bank">CBE Bank</option>
+          <option value="USDT (TRC20)">USDT (TRC20)</option>
+        </select>
+        <button type="button" onclick="submitV206AgencyForm()" style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:12px;font-size:13.5px;font-weight:900;cursor:pointer;margin-top:4px;">
+          ✅ Register & Open Agency Center
+        </button>
+      </div>
+    `;
+  } else {
+    var invLink = location.origin + "/?agency=" + encodeURIComponent(myUid);
+    html = `
+      <div id="v206-agency-box" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="background:linear-gradient(180deg,#ffedd5,#fed7aa);border:1.5px solid #f59e0b;border-radius:18px;padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <div style="font-size:17px;font-weight:900;color:#0f172a;">${mine.agencyName}</div>
+              <div style="font-size:11.5px;color:#475569;font-weight:700;margin-top:2px;">ID: ${myUid}</div>
+              <span style="display:inline-block;margin-top:5px;background:linear-gradient(90deg,#7c2d12,#ea580c);color:#fde047;font-size:9.5px;font-weight:900;padding:2px 10px;border-radius:99px;">👑 VIP SOVEREIGN</span>
+            </div>
+            <button type="button" onclick="__v206EditMode=true;renderV206AgencyModal();" style="background:#fff;color:#ea580c;border:1.5px solid #f59e0b;border-radius:99px;padding:4px 11px;font-size:10.5px;font-weight:900;cursor:pointer;">Edit</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;">
+            <button type="button" onclick="if(navigator.clipboard)navigator.clipboard.writeText('${invLink}');alert('📋 Host Invite Link Copied: ${invLink}');" style="background:#ea580c;color:#fff;border:none;border-radius:99px;padding:9px;font-size:12px;font-weight:900;cursor:pointer;">Invite Host</button>
+            <button type="button" onclick="if(navigator.clipboard)navigator.clipboard.writeText('${invLink}&sub=1');alert('📋 Sub-Agency Invite Link Copied!');" style="background:#0284c7;color:#fff;border:none;border-radius:99px;padding:9px;font-size:12px;font-weight:900;cursor:pointer;">Invite Agency</button>
+          </div>
+
+          <div style="font-size:12px;color:#0f172a;font-weight:800;line-height:1.6;">
+            <div>My Income Today: <b>0</b></div>
+            <div>Total Host Points (30d): <b>0</b></div>
+            <div>Commission Rate: <b>${mine.commissionRate || '8%'}</b></div>
+          </div>
+
+          <div style="background:#fff;border-radius:12px;padding:9px 10px;margin-top:10px;">
+            <div style="font-size:10.5px;color:#64748b;font-weight:700;">Active Agency Level: 8% Commission Unlocked</div>
+            <div style="height:6px;background:#ea580c;border-radius:99px;margin-top:6px;"></div>
+          </div>
+        </div>
+
+        <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:16px;padding:12px;">
+          <div style="font-size:12.5px;font-weight:900;color:#0f172a;margin-bottom:8px;">Contact Admin</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:12px;color:#334155;">WhatsApp: +251919108311</span>
+            <a href="https://wa.me" target="_blank" style="background:#ea580c;color:#fff;text-decoration:none;border-radius:99px;padding:4px 14px;font-size:11px;font-weight:900;">Contact</a>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;color:#334155;">Telegram: @0919108311</span>
+            <a href="https://t.me" target="_blank" style="background:#ea580c;color:#fff;text-decoration:none;border-radius:99px;padding:4px 14px;font-size:11px;font-weight:900;">Contact</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (typeof openModal === "function") openModal("Agency Center", html);
+}
+
+// Intercept "Agency" button click on Me page so V206 Registration Gate opens first
+document.addEventListener("click", async function(e) {
+  if (e.target.closest("#v206-agency-box") || e.target.closest("#v186-seller-box") || e.target.closest("#modal-root")) return;
+  var btn = e.target && e.target.closest ? e.target.closest("div, button, span") : e.target;
+  if (!btn) return;
+  var txt = (btn.textContent || "").trim();
+  if (txt === "Agency" || txt.indexOf("Agency & Hosts") !== -1) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    await loadV206Agencies();
+    __v206EditMode = false;
+    renderV206AgencyModal();
+  }
+}, true);
+
+// Also catch if the old "Agency Center" modal opens directly -> replace with V206 Registration Gate if unregistered
+setInterval(async function() {
+  var modal = document.getElementById("modal-root");
+  if (!modal || !modal.innerHTML || document.getElementById("v206-agency-box")) return;
+  if (modal.innerHTML.indexOf("Agency Center") !== -1 && modal.innerHTML.indexOf("Invite Host") !== -1) {
+    await loadV206Agencies();
+    renderV206AgencyModal();
+  }
+}, 150);
+
 </script>
 <div id="modal-root"></div>
 </body>
