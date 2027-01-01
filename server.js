@@ -225,39 +225,28 @@ app.post("/api/payroll/decide", (req, res) => {
 });
 
 
-// === V185.0 COIN SELLER REGISTRATION, GREETING MESSAGE & ONLINE SERVICE DIRECTORY ===
-if (typeof __v185Sellers === "undefined") {
-  global.__v185Sellers = {
-    "1005167": {
-      uid: "1005167",
-      shopName: "Tofa Official Coin Seller",
-      whatsapp: "251925968861",
-      level: "Senior Seller",
-      salesLabel: "Recent 30-Day Coin Sales 1B+",
-      methods: ["CBE", "Telebirr", "Awash", "Dashen", "Coop"],
-      greeting: "Welcome to Voice Chat ET! CBE: 1000364929823 | Telebirr: 0925968861. Say Hi for instant Coins!"
-    }
-  };
-}
+
+// === V186.0 REAL REGISTERED COIN SELLERS ONLY (EMPTY UNTIL USERS REGISTER) ===
+if (typeof __v186Sellers === "undefined") global.__v186Sellers = {};
 
 app.get("/api/coinsellers/list", (req, res) => {
-  const dir = (typeof db !== "undefined" && db.coinSellers) ? db.coinSellers : global.__v185Sellers;
-  res.json({ ok: true, sellers: Object.values(dir) });
+  const dir = (typeof db !== "undefined" && db.coinSellers) ? db.coinSellers : global.__v186Sellers;
+  res.json({ ok: true, sellers: Object.values(dir || {}) });
 });
 
 app.post("/api/coinsellers/register", (req, res) => {
   const { uid, shopName, whatsapp, methods, greeting } = req.body || {};
   const sUid = String(uid || "").trim();
-  if (!sUid || !shopName) return res.status(400).json({ ok: false, error: "Shop name required" });
+  if (!sUid || !shopName) return res.status(400).json({ ok: false, error: "Shop name is required" });
 
-  const dir = (typeof db !== "undefined") ? (db.coinSellers = db.coinSellers || global.__v185Sellers) : global.__v185Sellers;
+  const dir = (typeof db !== "undefined") ? (db.coinSellers = db.coinSellers || global.__v186Sellers) : global.__v186Sellers;
   const existing = dir[sUid] || {};
   dir[sUid] = {
     uid: sUid,
     shopName: String(shopName).trim(),
     whatsapp: String(whatsapp || existing.whatsapp || "").replace(/[^0-9]/g, ""),
-    level: existing.level || (sUid === "1005167" ? "Senior Seller" : "Standard Seller"),
-    salesLabel: existing.salesLabel || "Recent 30-Day Coin Sales 100M+",
+    level: existing.level || "Standard Seller",
+    salesLabel: existing.salesLabel || "Verified Coin Seller",
     methods: Array.isArray(methods) && methods.length ? methods : (existing.methods || ["CBE", "Telebirr"]),
     greeting: typeof greeting === "string" ? greeting : (existing.greeting || "")
   };
