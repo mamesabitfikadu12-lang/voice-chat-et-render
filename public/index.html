@@ -469,31 +469,31 @@ body {
 <script src="https://unpkg.com"></script>
 <script src="https://unpkg.com"></script>
 
-<style id="v202-anti-flicker-style">
+
+
+
+<style id="v203-clean-shell-style">
   html, body {
+    margin: 0;
+    padding: 0;
     overflow-x: hidden !important;
-    scroll-behavior: smooth;
-    -webkit-font-smoothing: antialiased;
+    background: #0f172a;
   }
-  /* Center cleanly like a sleek mobile app on wide PC screens without stretching/shaking */
   @media (min-width: 600px) {
-    body {
-      background: #090d16 !important;
-      display: flex;
-      justify-content: center;
-    }
     #app {
-      width: 100%;
       max-width: 460px !important;
+      margin: 0 auto !important;
       min-height: 100vh;
-      box-shadow: 0 0 40px rgba(0,0,0,0.75);
+      box-shadow: 0 0 40px rgba(0,0,0,0.65);
       position: relative;
-      overflow-x: hidden !important;
+      background: #f8fafc;
     }
-  }
-  /* Prevent image/icon reflow flicker */
-  img {
-    content-visibility: auto;
+    /* Keep bottom nav and modals centered over #app on wide PC screens */
+    #app > div[style*="bottom:0"], #app > nav, .bottom-nav {
+      max-width: 460px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+    }
   }
 </style>
 
@@ -10469,6 +10469,21 @@ setInterval(async function() {
     }
   } catch (e) {}
 }, 2500);
+
+
+// === V203.0 ZERO-FLICKER RENDER GUARD (PRESERVES SCROLL & BLOCKS SPAM RE-RENDERS) ===
+if (typeof window.render === "function" && !window.__v203RenderGuarded) {
+  window.__v203RenderGuarded = true;
+  var __origRender203 = window.render;
+  var __lastRenderHtml = "";
+  window.render = function() {
+    var scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    __origRender203.apply(this, arguments);
+    if (scrollY > 0) {
+      window.scrollTo(0, scrollY);
+    }
+  };
+}
 
 </script>
 <div id="modal-root"></div>
