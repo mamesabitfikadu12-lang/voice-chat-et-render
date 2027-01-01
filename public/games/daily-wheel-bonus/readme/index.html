@@ -1,0 +1,565 @@
+<!DOCTYPE HTML>
+<html lang="en">
+    <head>
+<script>
+// VC_UNIVERSAL_COIN_SCRUBBER_V67
+(function() {
+  // Intercept Canvas fillText so any "🪙 " drawn on Phaser/PixiJS/Canvas becomes "🪙 "
+  if (window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype.fillText) {
+    var _origFillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function(text, x, y, maxWidth) {
+      if (typeof text === "string") {
+        text = text.replace(/\$\s*/g, "🪙 ").replace(/\b(Coins|Coins|Coins|UAE)\b/g, "Coins");
+      }
+      return _origFillText.call(this, text, x, y, maxWidth);
+    };
+  }
+
+  var prevBal = null;
+  setInterval(function() {
+    var found = null;
+    document.querySelectorAll("span, div, p, b, strong").forEach(function(el) {
+      if (el.children.length > 0 || !el.textContent) return;
+      var t = el.textContent;
+      if (/\$|\b(Coins|Coins|Coins|UAE)\b/.test(t)) {
+        el.textContent = t.replace(/\$\s*/g, "🪙 ").replace(/\b(Coins|Coins|Coins|UAE)\b/g, "Coins");
+      }
+      if (el.id === "balance-text" || /balance/i.test(el.id || el.className || "")) {
+        var m = el.textContent.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
+        if (m && Number(m[1]) >= 0) found = Math.round(Number(m[1]));
+      }
+    });
+    if (found !== null) {
+      if (prevBal === null) { prevBal = found; return; }
+      if (found !== prevBal && Math.abs(found - prevBal) < 50000000) {
+        prevBal = found;
+        try {
+          if (window.parent && window.parent.syncExactCoinsFromGame) {
+            window.parent.syncExactCoinsFromGame(found);
+          }
+        } catch(e) {}
+      }
+    }
+  }, 300);
+})();
+</script>
+<script>
+(function() {
+  var _origSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(k, v) {
+    _origSet.apply(this, arguments);
+    if (/bal|coin|cred|money|cash|bank/i.test(String(k)) && !isNaN(Number(v))) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "VC_GAME_SET_EXACT_COINS", coins: Math.max(0, Math.round(Number(v))) }, "*");
+      }
+    }
+  };
+})();
+</script>
+        <meta http-equiv="content-type" content="text/html;charset=utf-8">
+        <title>Daily Wheel</title>
+        <!-- Framework CSS -->
+        <link rel="stylesheet" href="assets/blueprint-css/screen.css" type="text/css" media="screen, projection">
+        <link rel="stylesheet" href="assets/blueprint-css/print.css" type="text/css" media="print">
+        <link rel="stylesheet" href="styles/shCore.css" type="text/css" >
+        <link rel="stylesheet" href="styles/shCoreDefault.css" type="text/css" >
+        <link rel="stylesheet" href="styles/shThemeDefault.css" type="text/css" >
+        <!--[if lt IE 8]><link rel="stylesheet" href="assets/blueprint-css/ie.css" type="text/css" media="screen, projection"><![endif]-->
+        <link rel="stylesheet" href="assets/blueprint-css/plugins/fancy-type/screen.css" type="text/css" media="screen, projection">
+        <style type="text/css" media="screen">
+            p, table, hr, .box { margin-bottom:25px; }
+            .box p { margin-bottom:10px; }
+        </style>
+        <script type="text/javascript" src="scripts/shCore.js"></script>
+        <script type="text/javascript" src="scripts/shBrushJScript.js"></script>
+        <script type="text/javascript" src="scripts/shBrushXml.js"></script>
+    </head>
+    <body>
+        <div class="container">
+
+            <h3 class="center alt">&ldquo;Daily Wheel&rdquo; Documentation by &ldquo;All-Scripts&rdquo; v1.0</h3>
+
+            <hr>
+
+            <h1 class="center">&ldquo;Daily Wheel&rdquo;</h1>
+            <div class="borderTop">
+                <div class="span-6 colborder info prepend-1">
+                    <p class="prepend-top">
+                        <strong>
+                            Created: 20/05/2025<br>
+                            By: <a href="https://www.all-scripts.de">All-Scripts</a><br>
+                            Email: <a href="mailto:info@all-scripts.de">info@all-scripts.de</a>
+                        </strong>
+                    </p>
+                </div><!-- end div .span-6 -->
+                <div class="span-12 last">
+                    <p class="prepend-top append-0">
+                        Thank you for purchasing our game. If you have any questions that are beyond the scope of this help file, please feel free to email via user page
+                        contact form <a href="http://themeforest.net/user/all-scripts">here</a>. Thanks so much!
+                    </p>
+                </div>
+            </div><!-- end div .borderTop -->
+
+            <hr>
+
+            <h2 id="toc" class="alt">Table of Contents</h2>
+            <ol class="alpha">
+                <li><a href="#description">Description</a></li>
+                <li><a href="#started">Getting Started</a></li>
+                <li><a href="#language">Language</a></li>
+                <li><a href="#filetree">Filetree</a></li>
+                <li><a href="#javascript">JavaScript</a></li>
+                <li><a href="#update">Update Log</a></li>
+            </ol>
+
+            <hr>
+
+            <h3 id="description"><strong>A) Description</strong> - <a href="#toc">top</a></h3>
+            <p>
+                <strong>What is the Daily Wheel Bonus Game?</strong><br>
+                The Daily Wheel Bonus Game is a captivating and interactive feature designed to motivate your users to return to your site every single day. It's incredibly simple: Once a day, your users can spin the Wheel of Fortune and secure an attractive bonus.
+            </p>
+            <p>
+                <strong>Why Your Users Will Love It:</strong><br>
+                &bull; Daily Excitement: Spinning the wheel every day provides a moment of anticipation and thrill.<br>
+                &bull; Easy to Use: The game is intuitive and simple to understand – your users can start immediately.<br>
+                &bull; Exclusive Rewards: The combination of the wheel win and the multiplier allows for attractive and continuously growing bonuses.<br>
+                &bull; Strengthens Engagement: The daily incentive makes returning to your platform a regular part of your users' routine.<br>
+            </p>
+            <p>
+                <strong>You'll Benefit From:</strong><br>
+                &bull; Increased User Retention: The Daily Wheel Bonus Game encourages daily interaction with your site.<br>
+                &bull; Higher Engagement Rates: More visits mean more activity and interaction on your platform.<br>
+                &bull; New Customer Acquisition: An attractive bonus game can also draw in new users.<br>
+                &bull; Improved Customer Loyalty: Reward your most loyal users and strengthen their devotion.<br>
+            </p>
+            <p>
+                <strong>Features:</strong><br>
+                &bull; Audio / Musik on off<br>
+                &bull; Multilanguage Support (German, English, Spanish, French, Portuguese, Russian, Chinese, Hindi, Arabic, Bengali, Urdu, Indonesian, Japanese)<br>
+            </p>
+            <p>
+                <strong>Implement the Daily Wheel Bonus Game today and transform your website into an interactive experience your users will love!</strong>
+            </p>
+            <p>
+                The ZIP package contains the game with 2050 x 1750 resolution that scales to fit the current screen device.<br/>
+                The game is fully compatible with all most common mobile devices.<br/>
+            </p>
+
+            <hr>
+
+            <h3 id="started"><strong>B) Getting Started</strong> - <a href="#toc">top</a></h3>
+            <p>
+                To install the game:
+                <ul>
+                    <li>Install the db.sql file in your database</li>
+                    <li>
+                        modify the file classes/Api.php this file is the connection between the game and your script.<br>
+                        <br>
+                        Modify the database connection:
+
+                        <pre class="brush: js">
+                            private $servername = ''; // Your database server
+                            private $username = ''; // Your database username
+                            private $password = ''; // Your database password
+                            private $dbname = ''; // Your database name
+                        </pre>
+
+                        Modify the user detection with userid, in this example we use a SESSION based id:<br>
+                        <pre class="brush: js">
+                            public function isUser(): bool {
+                                // Check is a registered member                            
+                                if (isset($_SESSION['uid'])) { // as example with session userid
+                                    $this->userId = $_SESSION['uid']; // Set the Userid
+                                    return true;
+                                }
+                                return false;
+                            }
+                        </pre>
+
+                        Modify the booking of the bonus, in our case we write to the table user in the field points the bonus:<br>
+                        <pre class="brush: js">
+                            $sql = "UPDATE user SET points = points + ? WHERE uid = ?"; // declare your user table and the credits / points field
+                        </pre>
+                    </li>
+                    <li><strong>Game Resize:</strong> All game resolution automatically center itself and fits on the screen.
+                    If you want to avoid this, you can change this in <strong>index.php</strong> file</li>
+
+                    <pre class="brush: js">
+						<div id="game-container" style="width: 800px;"></div>
+                    </pre>
+                    to this (with the size you like):<br>
+                    <pre class="brush: js">
+                        <div id="game-container" style="width: 800px; height: 700px;"></div>
+                    </pre>
+
+                    <li><strong>Game option:</strong> You can easily customize game setting in <strong>config/config.json</strong> file.</li>
+                    <pre class="brush: js">
+                        {
+                            "activ": 1, // Game activ 1 = yes 0 = no
+                            "multis": [
+                              1,
+                              1.5,
+                              2,
+                              2.5,
+                              3,
+                              4,
+                              5
+                            ],    
+                            "wins": [ // the posible wins
+                                600,
+                                100,
+                                200,
+                                1250,
+                                250,
+                                300,
+                                350,
+                                1000,
+                                450,
+                                500,
+                                2000,
+                                50,
+                                700,
+                                150,
+                                1500,
+                                550
+                            ],
+                            "chances": [ // the weights for the wins
+                                20,
+                                380,
+                                60,
+                                7,
+                                55,
+                                50,
+                                45,
+                                9,
+                                35,
+                                30,
+                                2,
+                                400,
+                                15,
+                                360,
+                                5,
+                                26
+                            ]
+                        }
+                    </pre>
+                </ul>
+            </p>
+
+            <hr>
+
+            <h3 id="language"><strong>C) Language</strong> - <a href="#toc">top</a></h3>
+            <p>
+                The game can be accessed via the URL with the additional parameter `?lang=`, to select the desired language. The following languages are supported:
+                <ul>
+                    <li>`de` (German)</li>
+                    <li>`en` (English)</li>
+                    <li>`es` (Spanish)</li>
+                    <li>`fr` (French)</li>
+                    <li>`pt` (Portuguese)</li>
+                    <li>`ru` (Russian)</li>
+                    <li>`zh` (Chinese)</li>
+                    <li>`hi` (Hindi)</li>
+                    <li>`ar` (Arabic)</li>
+                    <li>`bn` (Bengali)</li>
+                    <li>`ur` (Urdu)</li>
+                    <li>`id` (Indonesian)</li>
+                    <li>`ja` (Japanese)</li>
+                </ul>
+                Example: `your-domain.com/path-to-game/?lang=en`
+            </p>
+
+            <hr>
+
+            <h3 id="filetree"><strong>D) Filetree</strong> - <a href="#toc">top</a></h3>
+            <p>
+            	<ul>
+                    <li>assets
+                        <ul>
+                            <li>audio
+                                <ul>
+                                    <li>collect.mp3</li>
+                                    <li>collect.ogg</li>
+                                    <li>music.mp3</li>
+                                    <li>music.ogg</li>
+                                    <li>wheel.mp3</li>
+                                    <li>wheel.ogg</li>
+                                    <li>win.mp3</li>
+                                    <li>win.ogg</li>
+                                </ul>
+                            </li>
+                            <li>images
+                                <ul>
+                                    <li>btn_collect_deactiv.webp</li>
+                                    <li>btn_collect_normal.webp</li>
+                                    <li>frame.webp</li>
+                                    <li>multibar.webp</li>
+                                    <li>multibar_days.webp</li>
+                                    <li>multibar_selector.webp</li>
+                                    <li>reel.webp</li>
+                                    <li>resultbar.webp</li>
+                                    <li>spin_button_deactiv.webp</li>
+                                    <li>spin_button_normal.webp</li>
+                                    <li>wheel_icon.webp</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>classes
+                        <ul>
+                            <li>Api.php</li>
+                        </ul>
+                    </li>
+                    <li>config
+                        <ul>
+                            <li>.htaccess</li>
+                            <li>config.json</li>
+                        </ul>
+                    </li>                    
+                    <li>js
+                        <ul>
+                            <li>game.js</li>
+                            <li>phaser.min.js</li>
+                        </ul>
+                    </li>
+                    <li>lang
+                        <ul>
+                            <li>lang.php</li>
+                        </ul>
+                    </li>
+                    <li>db.sql</li>
+                    <li>index.php</li>                    
+                    <li>remote.php</li>
+                </ul>
+            </p>
+
+            <hr>
+
+            <h3 id="javascript"><strong>E) JavaScript</strong> - <a href="#toc">top</a></h3>
+            <p>This game contains two JavaScript files.</p>
+            <ol>
+                <li>Our custom script - js/game.js</li>
+                <li>Phaser v3.19 - js/phaser.min.js</li>
+            </ol>
+            <ol>
+                <li>Phaser is an open source HTML5 game framework created by Photon Storm. It's designed to create games that will run on desktop and mobile web browsers.</li>
+                <li>In The configuration file you can change debugmode (so developers get a console output), bets, jackpot, chances and many more.</li>
+                <li>The Game</li>
+            </ol>
+
+            <hr>
+
+            <h3 id="update"><strong>F) Update log</strong> - <a href="#toc">top</a></h3>
+
+            <hr>
+
+            <p>
+                Once again, thank you so much for purchasing this game. Fell free to contact us if you have any questions or issue relating to this game. No guarantees, but we'll do our best to assist.
+            </p>
+            <p class="append-bottom alt large"><strong><a href="https://www.all-scripts.de">All-Scripts</a></strong></p>
+            <p><a href="#toc">Go To Table of Contents</a></p>
+
+            <hr class="space">
+		</div><!-- end div .container -->
+
+        <script type="text/javascript">
+             SyntaxHighlighter.all()
+        </script>
+	
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var realCoins = Number(params.get("coins") || 0);
+  if (window.parent && window.parent.user && typeof window.parent.user.coins === "number") {
+    realCoins = window.parent.user.coins;
+  }
+  ["balance","coins","credit","credits","money","cash","bankroll","playerBalance","userBalance"].forEach(function(k) {
+    try { localStorage.setItem(k, String(realCoins)); } catch(e) {}
+  });
+  var lastKnown = realCoins;
+  setInterval(function() {
+    ["balance","coins","credit","credits","money","cash","bankroll","playerBalance","userBalance"].forEach(function(k) {
+      try {
+        var v = localStorage.getItem(k);
+        if (v !== null && !isNaN(Number(v))) {
+          var num = Number(v);
+          if (num !== lastKnown && Math.abs(num - lastKnown) < 50000000) {
+            var delta = num - lastKnown;
+            lastKnown = num;
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: "VC_GAME_COIN_DELTA", delta: delta, newBal: num }, "*");
+            }
+          }
+        }
+      } catch(e) {}
+    });
+  }, 800);
+})();
+</script>
+
+<script>
+// VC_SYNC_BALANCE_TEXT_V64: Read rendered BALANCE text and sync exact coins with parent app
+(function() {
+  var prevVal = null;
+  setInterval(function() {
+    var el = document.getElementById("balance-text") || document.querySelector("[id*='balance']");
+    if (!el || !el.textContent) return;
+    var m = el.textContent.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
+    if (m) {
+      var cur = Math.round(Number(m[1]));
+      if (prevVal === null) { prevVal = cur; return; }
+      if (cur !== prevVal && Math.abs(cur - prevVal) < 50000000) {
+        prevVal = cur;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "VC_GAME_SET_EXACT_COINS", coins: cur }, "*");
+        }
+      }
+    }
+  }, 400);
+})();
+</script>
+<script>
+// VC_DIRECT_PARENT_COINS_V66
+(function() {
+  var prevVal = null;
+  setInterval(function() {
+    var el = document.getElementById("balance-text") || document.querySelector("[id*='balance']");
+    if (!el || !el.textContent) return;
+    var m = el.textContent.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
+    if (m) {
+      var cur = Math.round(Number(m[1]));
+      if (prevVal === null) { prevVal = cur; return; }
+      if (cur !== prevVal && Math.abs(cur - prevVal) < 50000000) {
+        prevVal = cur;
+        try {
+          if (window.parent && window.parent.syncExactCoinsFromGame) {
+            window.parent.syncExactCoinsFromGame(cur);
+          } else if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "VC_GAME_SET_EXACT_COINS", coins: cur }, "*");
+          }
+        } catch(e) {}
+      }
+    }
+  }, 300);
+})();
+</script>
+
+
+
+
+
+
+
+<script>
+// VC_STABLE_ZERO_SHAKE_WALLET_V139
+(function() {
+  function getParentCoins() {
+    try {
+      if (window.parent && window.parent.user && typeof window.parent.user.coins === "number") {
+        return Math.round(window.parent.user.coins);
+      }
+    } catch (e) {}
+    return Number(new URLSearchParams(location.search).get("coins")) || 0;
+  }
+
+  function getParentBet() {
+    try {
+      if (window.parent && typeof window.parent.__activeGameBet === "number" && window.parent.__activeGameBet >= 100) {
+        return Math.round(window.parent.__activeGameBet);
+      }
+    } catch (e) {}
+    return 100;
+  }
+
+  function applyDelta(delta) {
+    try {
+      if (window.parent && typeof window.parent.applyRealGameDelta === "function") {
+        window.parent.applyRealGameDelta(Math.round(delta));
+      }
+    } catch (e) {}
+  }
+
+  var spinCycleId = 0;
+  var paidCycleId = 0;
+  var lastClickAt = 0;
+
+  // 1. Single exact Bet deduction per SPIN click
+  document.addEventListener("click", function(e) {
+    var t = e.target;
+    var btn = t && (t.closest ? t.closest("button, [role='button'], div, span") : t);
+    var label = ((btn && btn.textContent) || (t && t.textContent) || "").trim().toUpperCase();
+    var idCls = ((btn && (btn.id + " " + btn.className)) || "").toLowerCase();
+
+    var isSpin = /^(SPIN|PLAY|ROLL|BET|START|DEAL|HIT|DROP)$/.test(label) ||
+                 (/spin|play|roll|start/.test(idCls) && label.length <= 12 && !/auto|sound|music|help|info|min|max/.test(idCls));
+
+    if (isSpin) {
+      var now = Date.now();
+      if (now - lastClickAt < 1200) return;
+      var bet = getParentBet();
+      if (getParentCoins() < bet) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        alert("Insufficient Coins!");
+        return;
+      }
+      lastClickAt = now;
+      spinCycleId += 1;
+      applyDelta(-bet);
+    }
+  }, true);
+
+  // 2. Single exact Win payout per SPIN cycle & steady display (zero flicker/shake)
+  var lastRenderedBal = "";
+  var lastRenderedBet = "";
+
+  setInterval(function() {
+    var realCoins = getParentCoins();
+    var appBet = getParentBet();
+    var balStr = "🪙 " + realCoins.toLocaleString();
+    var betStr = "🪙 " + appBet.toLocaleString();
+
+    document.querySelectorAll("span, div, p, b, strong").forEach(function(el) {
+      if (el.children.length > 0 || !el.textContent) return;
+      var raw = el.textContent.trim();
+      var prev = (el.previousElementSibling && el.previousElementSibling.textContent) || "";
+      var parentTxt = (el.parentElement && el.parentElement.textContent) || "";
+
+      var isBalanceNode = /balance/i.test(el.id || "") || /balance/i.test(el.className || "") ||
+                          /BALANCE/i.test(prev) || (/BALANCE/i.test(parentTxt) && !/CURRENT BET/i.test(parentTxt));
+      var isBetNode = /CURRENT BET/i.test(prev) || /CURRENT BET/i.test(parentTxt) || /bet/i.test(el.id || "");
+
+      if (isBalanceNode && !isBetNode && /^[$🪙]?\s*[\d,]+(?:\.\d+)?$/.test(raw)) {
+        if (raw !== balStr) el.textContent = balStr;
+      } else if (isBetNode && /^[$🪙]?\s*[\d,]+(?:\.\d+)?$/.test(raw)) {
+        if (raw !== betStr) el.textContent = betStr;
+      } else if (raw.indexOf("$") !== -1) {
+        el.textContent = raw.replace(/\$\s*/g, "🪙 ");
+      }
+
+      // Parse multiplier (e.g., "WIN! X1.5 MULTIPLIER") or win coins ONCE per spinCycleId
+      var up = raw.toUpperCase();
+      if (spinCycleId > 0 && paidCycleId !== spinCycleId &&
+          (up.indexOf("WIN") !== -1 || up.indexOf("JACKPOT") !== -1) &&
+          up.indexOf("BETTER LUCK") === -1 && up.indexOf("NO WIN") === -1) {
+        var multMatch = up.match(/X\s*(\d+(?:\.\d+)?)/);
+        var numMatch = raw.match(/[\d,]+/);
+        var payout = 0;
+        if (multMatch) {
+          payout = Math.round(appBet * parseFloat(multMatch[1]));
+        } else if (numMatch) {
+          var v = Number(numMatch[0].replace(/,/g, ""));
+          if (v > 0) payout = v <= 100 ? Math.round((v / 10) * appBet) : v;
+        }
+        if (payout > 0) {
+          paidCycleId = spinCycleId;
+          applyDelta(payout);
+        }
+      }
+    });
+  }, 250);
+})();
+</script>
+</body>
+</html>
