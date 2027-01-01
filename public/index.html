@@ -10747,6 +10747,53 @@ injectV207ProfileAgencyBadge = function() {
   }
 };
 
+
+// === V209.0 PLACE AGENCY BADGE ONLY IN ME PROFILE BADGE PILL ROW (NEVER ON ROOM TAB) ===
+injectV207ProfileAgencyBadge = function() {
+  if (typeof user === "undefined" || !user || !user.uid) return;
+  var myUid = String(user.uid);
+  var found = (typeof __v206Agencies !== "undefined" && Array.isArray(__v206Agencies))
+    ? __v206Agencies.find(function(x) { return String(x.uid) === myUid; })
+    : null;
+  var agName = (found && found.agencyName) || localStorage.getItem("v207_my_agency_" + myUid) || "";
+  if (!agName) return;
+
+  var appEl = document.getElementById("app");
+  if (!appEl) return;
+
+  // NEVER show on Room tab (where "Follow | Party" header exists) — ONLY on Me profile tab!
+  var pageTxt = appEl.textContent || "";
+  var isMeTab = pageTxt.indexOf("Edit >") !== -1 || pageTxt.indexOf("VIP Club") !== -1;
+  var oldBadge = document.getElementById("v207-profile-agency-badge");
+
+  if (!isMeTab) {
+    if (oldBadge) oldBadge.remove();
+    return;
+  }
+
+  if (oldBadge) {
+    oldBadge.textContent = "🛡️ AGENCY • " + agName;
+    return;
+  }
+
+  // Find the exact badge pill row right below "sabit Edit >" (contains level/charm/wealth pills)
+  var badgeRow = Array.from(appEl.querySelectorAll("div")).find(function(el) {
+    var t = el.textContent || "";
+    var r = el.getBoundingClientRect();
+    return r.top > 20 && r.top < 170 && r.height >= 16 && r.height <= 42 &&
+           el.children.length >= 2 && el.children.length <= 6 &&
+           t.indexOf("ID:") === -1 && t.indexOf("Edit") === -1 && /\d/.test(t);
+  });
+
+  if (badgeRow) {
+    badgeRow.insertAdjacentHTML("beforeend",
+      `<span id="v207-profile-agency-badge" onclick="if(typeof renderV206AgencyModal==='function')renderV206AgencyModal();" style="display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:99px;background:linear-gradient(90deg,#0284c7,#0ea5e9);color:#fff;border:1px solid #bae6fd;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap;">
+        🛡️ AGENCY • ${agName}
+      </span>`
+    );
+  }
+};
+
 </script>
 <div id="modal-root"></div>
 </body>
