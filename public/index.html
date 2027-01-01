@@ -8985,7 +8985,7 @@ document.addEventListener("click", async function(e) {
   }
 
   // 2. "Official Coin Seller > More" inside Recharge -> Show ONLY registered Coin Sellers (empty if none!)
-  if ((txt === "More" || txt.indexOf("More ›") !== -1 || txt.indexOf("Official Coin Seller") !== -1) &&
+  if (!e.target.closest("#v186-seller-box") && !document.getElementById("v186-seller-box") && (txt === "More" || txt.indexOf("More ›") !== -1) &&
       document.getElementById("modal-root") && (document.getElementById("modal-root").textContent || "").indexOf("Official Coin Seller") !== -1) {
     e.preventDefault();
     e.stopImmediatePropagation();
