@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Daily Wheel 3D Pro</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: radial-gradient(circle at 50% 25%, #6d28d9 0%, #1e1b4b 50%, #090d16 100%);
+    color: #fff; font-family: system-ui, -apple-system, sans-serif;
+    height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 12px 10px 16px; overflow: hidden;
+  }
+  .hud {
+    width: 100%; max-width: 380px; display: flex; justify-content: space-between; align-items: center;
+    background: rgba(15, 23, 42, 0.88); border: 1.5px solid #facc15; border-radius: 14px; padding: 8px 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+  }
+  .wheel-stage {
+    position: relative; width: 286px; height: 286px; display: flex; align-items: center; justify-content: center;
+    margin: auto;
+  }
+  #wheel-rotor {
+    width: 244px; height: 244px; border-radius: 50%; position: relative;
+    transition: transform 4.2s cubic-bezier(0.14, 0.86, 0.2, 1);
+    box-shadow: 0 0 38px rgba(250, 204, 21, 0.6);
+  }
+  #reel-img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; z-index: 1;
+  }
+  #labels-overlay {
+    position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; z-index: 3; pointer-events: none;
+  }
+  #wheel-frame {
+    position: absolute; inset: -14px; width: 314px; height: 314px; pointer-events: none; z-index: 5; object-fit: contain;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,0.65));
+  }
+  #spin-btn {
+    width: 82px; height: 82px; border-radius: 50%; border: 3px solid #fef08a;
+    background: radial-gradient(circle at 30% 30%, #fde047, #ea580c);
+    color: #451a03; font-size: 16px; font-weight: 900; letter-spacing: 0.5px; cursor: pointer; z-index: 12;
+    position: absolute; box-shadow: 0 6px 22px rgba(0,0,0,0.75), inset 0 2px 6px rgba(255,255,255,0.65);
+  }
+  #spin-btn:active { transform: scale(0.92); }
+  .status-pill {
+    background: linear-gradient(90deg, rgba(15,23,42,0.92), rgba(30,27,75,0.92));
+    border: 1.5px solid #facc15; border-radius: 99px;
+    padding: 8px 18px; font-size: 13.5px; font-weight: 900; color: #fde047; text-align: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  }
+</style>
+</head>
+<body>
+  <div class="hud">
+    <span style="font-size:12px;font-weight:900;color:#fde047;">🎡 DAILY WHEEL 3D PRO</span>
+    <span style="font-size:12.5px;font-weight:900;">🪙 <b id="w-bal">0</b></span>
+  </div>
+
+  <div class="wheel-stage">
+    <div id="wheel-rotor">
+      <canvas id="wheel-cv" width="244" height="244" style="width:100%;height:100%;border-radius:50%;"></canvas>
+      <img id="reel-img" src="/games/daily-wheel-3d-pro/game/assets/images/reel.webp" onerror="this.style.display='none'" />
+      <canvas id="labels-overlay" width="244" height="244"></canvas>
+    </div>
+    <img id="wheel-frame" src="/games/daily-wheel-3d-pro/game/assets/images/frame.webp" onerror="this.style.display='none'" />
+    <button id="spin-btn" onclick="spinWheel3D()">SPIN</button>
+  </div>
+
+  <div class="status-pill" id="w-msg">Tap SPIN to win up to 20x Real Coins!</div>
+
+<script>
+// 12 crisp slices matching the 12 colored sectors of the 3D wheel!
+const SECTORS = [
+  { label: "2x",   mult: 2,   color: "#ef4444" },
+  { label: "1.5x", mult: 1.5, color: "#3b82f6" },
+  { label: "5x",   mult: 5,   color: "#ec4899" },
+  { label: "0x",   mult: 0,   color: "#6366f1" },
+  { label: "3x",   mult: 3,   color: "#06b6d4" },
+  { label: "10x",  mult: 10,  color: "#22c55e" },
+  { label: "1.5x", mult: 1.5, color: "#eab308" },
+  { label: "0x",   mult: 0,   color: "#ef4444" },
+  { label: "2x",   mult: 2,   color: "#3b82f6" },
+  { label: "20x",  mult: 20,  color: "#ec4899" },
+  { label: "0x",   mult: 0,   color: "#06b6d4" },
+  { label: "3x",   mult: 3,   color: "#22c55e" }
+];
+
+(function renderWheelAndLabels() {
+  var baseCv = document.getElementById("wheel-cv");
+  var bCtx = baseCv.getContext("2d");
+  var ovCv = document.getElementById("labels-overlay");
+  var oCtx = ovCv.getContext("2d");
+  var cx = 122, cy = 122, r = 118;
+  var arc = (2 * Math.PI) / SECTORS.length;
+
+  SECTORS.forEach(function(s, i) {
+    var ang = i * arc - Math.PI / 2 - arc / 2;
+    // Base fallback colors
+    bCtx.beginPath();
+    bCtx.moveTo(cx, cy);
+    bCtx.arc(cx, cy, r, ang, ang + arc);
+    bCtx.fillStyle = s.color;
+    bCtx.fill();
+    bCtx.lineWidth = 2;
+    bCtx.strokeStyle = "#fde047";
+    bCtx.stroke();
+
+    // Crisp Gold/White Multiplier Labels ON TOP of reel.webp so every colored slice shows its prize!
+    var mid = ang + arc / 2;
+    oCtx.save();
+    oCtx.translate(cx + Math.cos(mid) * 78, cy + Math.sin(mid) * 78);
+    oCtx.rotate(mid + Math.PI / 2);
+    oCtx.font = "900 15px system-ui, sans-serif";
+    oCtx.textAlign = "center";
+    oCtx.textBaseline = "middle";
+    oCtx.lineWidth = 3.5;
+    oCtx.strokeStyle = "rgba(15, 23, 42, 0.92)";
+    oCtx.strokeText(s.label, 0, 0);
+    oCtx.fillStyle = s.mult >= 5 ? "#fde047" : (s.mult === 0 ? "#cbd5e1" : "#ffffff");
+    oCtx.fillText(s.label, 0, 0);
+    oCtx.restore();
+  });
+})();
+
+function getCoins() {
+  if (window.parent && window.parent.user && typeof window.parent.user.coins === "number") return window.parent.user.coins;
+  return Number(new URLSearchParams(location.search).get("coins")) || 5000;
+}
+function getBet() {
+  if (window.parent && typeof window.parent.__activeGameBet === "number" && window.parent.__activeGameBet >= 100) return window.parent.__activeGameBet;
+  return 100;
+}
+function refreshHud() {
+  document.getElementById("w-bal").textContent = getCoins().toLocaleString();
+}
+setInterval(refreshHud, 350);
+refreshHud();
+
+function playWheelTone(isWin) {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    var ctx = new AC();
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = isWin ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(isWin ? 540 : 310, ctx.currentTime);
+    if (isWin) osc.frequency.exponentialRampToValueAtTime(1040, ctx.currentTime + 0.45);
+    g.gain.setValueAtTime(0.24, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (isWin ? 0.5 : 0.1));
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + (isWin ? 0.52 : 0.12));
+  } catch (e) {}
+}
+
+var curDeg = 0;
+var spinning = false;
+
+function spinWheel3D() {
+  if (spinning) return;
+  var bet = getBet();
+  var bal = getCoins();
+  if (bal < bet) { alert("Insufficient Coins!"); return; }
+
+  spinning = true;
+  document.getElementById("spin-btn").disabled = true;
+  document.getElementById("w-msg").textContent = "🎡 Spinning (" + bet.toLocaleString() + " Coins)...";
+
+  if (window.parent && window.parent.applyRealGameDelta) window.parent.applyRealGameDelta(-bet);
+  refreshHud();
+
+  var tick = setInterval(function() { playWheelTone(false); }, 155);
+  var winIdx = Math.floor(Math.random() * SECTORS.length);
+  var sliceDeg = 360 / SECTORS.length;
+  var targetDeg = (360 - (winIdx * sliceDeg)) % 360;
+  curDeg += 1800 + ((targetDeg - (curDeg % 360) + 360) % 360);
+
+  document.getElementById("wheel-rotor").style.transform = "rotate(" + curDeg + "deg)";
+
+  setTimeout(function() {
+    clearInterval(tick);
+    spinning = false;
+    document.getElementById("spin-btn").disabled = false;
+    var sec = SECTORS[winIdx];
+    var prize = Math.round(bet * sec.mult);
+    if (prize > 0) {
+      playWheelTone(true);
+      if (window.parent && window.parent.applyRealGameDelta) window.parent.applyRealGameDelta(prize);
+      document.getElementById("w-msg").textContent = "🎉 " + sec.label + " WIN! +" + prize.toLocaleString() + " Coins!";
+    } else {
+      document.getElementById("w-msg").textContent = "📉 Landed on 0x — Bet " + bet.toLocaleString() + " deducted.";
+    }
+    refreshHud();
+  }, 4250);
+}
+</script>
+<script>
+// VC_EXACT_WALLET_AND_CURRENCY_SYNC_V115
+(function() {
+  function getParentCoins() {
+    try {
+      if (window.parent && window.parent.user && typeof window.parent.user.coins === "number") {
+        return Math.round(window.parent.user.coins);
+      }
+    } catch (e) {}
+    return Number(new URLSearchParams(location.search).get("coins")) || 0;
+  }
+
+  function getParentBet() {
+    try {
+      if (window.parent && typeof window.parent.__activeGameBet === "number" && window.parent.__activeGameBet >= 100) {
+        return Math.round(window.parent.__activeGameBet);
+      }
+    } catch (e) {}
+    return 100;
+  }
+
+  var lastInternalBal = null;
+
+  setInterval(function() {
+    var realCoins = getParentCoins();
+    var appBet = getParentBet();
+
+    document.querySelectorAll("span, div, p, b, strong").forEach(function(el) {
+      if (el.children.length > 0 || !el.textContent) return;
+      var raw = el.textContent.trim();
+      var prev = (el.previousElementSibling && el.previousElementSibling.textContent) || "";
+      var parentTxt = (el.parentElement && el.parentElement.textContent) || "";
+
+      var isBalanceNode = /balance/i.test(el.id || "") || /balance/i.test(el.className || "") ||
+                          /BALANCE/i.test(prev) || (/BALANCE/i.test(parentTxt) && !/CURRENT BET/i.test(parentTxt));
+      var isBetNode = /CURRENT BET/i.test(prev) || /CURRENT BET/i.test(parentTxt) || /bet/i.test(el.id || "");
+
+      if (isBalanceNode && !isBetNode && /^[$🪙]?\s*[\d,]+(?:\.\d+)?$/.test(raw)) {
+        var curNum = Number(raw.replace(/[^\d.]/g, ""));
+        if (lastInternalBal === null) {
+          lastInternalBal = curNum;
+        } else if (curNum !== lastInternalBal && Math.abs(curNum - lastInternalBal) < 50000000) {
+          var rawDiff = curNum - lastInternalBal;
+          lastInternalBal = curNum;
+          // Scale unit bets (e.g. -10) to the exact selected App Bet (100..10,000)
+          var scaledDelta = rawDiff;
+          if (Math.abs(rawDiff) > 0 && Math.abs(rawDiff) <= 25) {
+            scaledDelta = Math.round((rawDiff / Math.abs(rawDiff)) * appBet);
+          }
+          if (window.parent && window.parent.applyRealGameDelta) {
+            window.parent.applyRealGameDelta(scaledDelta);
+            realCoins = getParentCoins();
+          }
+        }
+        el.textContent = "🪙 " + realCoins.toLocaleString();
+      } else if (isBetNode && /^[$🪙]?\s*[\d,]+(?:\.\d+)?$/.test(raw)) {
+        el.textContent = "🪙 " + appBet.toLocaleString();
+      } else if (raw.indexOf("$") !== -1) {
+        el.textContent = raw.replace(/\$\s*/g, "🪙 ");
+      }
+    });
+  }, 180);
+})();
+</script>
+</body>
+</html>

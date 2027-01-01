@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="<?=$lang;?>">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>DailyWheel</title>
+        <style>
+            .dailyWheel_container{
+                z-index: 999999;
+                display: block;
+                position: fixed;
+                bottom: 0px;
+                right: 0px;  
+                width:600px;
+                height:530px;
+            }        
+        </style>
+    
+<script>
+// V100.0 Purchased Daily Wheel Pro Real-Coins & Sound Bridge
+(function() {
+  var curCoins = (window.parent && window.parent.user && typeof window.parent.user.coins === "number")
+    ? window.parent.user.coins
+    : (Number(new URLSearchParams(location.search).get("coins")) || 5000);
+  window.USER_COINS = curCoins;
+
+  var origFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    var u = String(url || "");
+    if (u.indexOf(".php") !== -1 || u.indexOf("api") !== -1) {
+      var bet = (window.parent && window.parent.__activeGameBet) ? Number(window.parent.__activeGameBet) : 100;
+      var mults = [2, 3, 5, 10, 1.5, 20, 0, 50];
+      var idx = Math.floor(Math.random() * mults.length);
+      var win = Math.round(bet * mults[idx]);
+      curCoins = Math.max(0, curCoins - bet + win);
+      if (window.parent && window.parent.applyRealGameDelta) {
+        window.parent.applyRealGameDelta(win - bet);
+      }
+      return Promise.resolve(new Response(JSON.stringify({
+        status: "success", ok: true, index: idx, sector: idx, multiplier: mults[idx],
+        win: win, balance: curCoins, coins: curCoins
+      }), { headers: { "Content-Type": "application/json" } }));
+    }
+    return origFetch ? origFetch.apply(this, arguments) : Promise.reject();
+  };
+})();
+</script>
+
+</head>
+    <body>
+        <script>
+            const langcode = '<?=$lang;?>';
+        </script>
+        <div id="dailyWheel_container" class=""></div>
+        <script src="js/phaser.min.js"></script>
+        <script src="js/game.js"></script>
+    
+<script>
+// VC_EXACT_WALLET_AND_CURRENCY_SYNC_V115
+(function() {
+  function getParentCoins() {
+    try {
+      if (window.parent && window.parent.user && typeof window.parent.user.coins === "number") {
+        return Math.round(window.parent.user.coins);
+      }
+    } catch (e) {}
+    return Number(new URLSearchParams(location.search).get("coins")) || 0;
+  }
+
+  function getParentBet() {
+    try {
+      if (window.parent && typeof window.parent.__activeGameBet === "number" && window.parent.__activeGameBet >= 100) {
+        return Math.round(window.parent.__activeGameBet);
+      }
+    } catch (e) {}
+    return 100;
+  }
+
+  var lastInternalBal = null;
+
+  setInterval(function() {
+    var realCoins = getParentCoins();
+    var appBet = getParentBet();
+
+    document.querySelectorAll("span, div, p, b, strong").forEach(function(el) {
+      if (el.children.length > 0 || !el.textContent) return;
+      var raw = el.textContent.trim();
+      var prev = (el.previousElementSibling && el.previousElementSibling.textContent) || "";
+      var parentTxt = (el.parentElement && el.parentElement.textContent) || "";
+
+      var isBalanceNode = /balance/i.test(el.id || "") || /balance/i.test(el.className || "") ||
+                          /BALANCE/i.test(prev) || (/BALANCE/i.test(parentTxt) && !/CURRENT BET/i.test(parentTxt));
+      var isBetNode = /CURRENT BET/i.test(prev) || /CURRENT BET/i.test(parentTxt) || /bet/i.test(el.id || "");
+
+      if (isBalanceNode && !isBetNode && /^[$🪙]?\s*[\d,]+(?:\.\d+)?$/.test(raw)) {
+        var curNum = Number(raw.replace(/[^\d.]/g, ""));
+        if (lastInternalBal === null) {
+          lastInternalBal = curNum;
+        } else if (curNum !== lastInternalBal && Math.abs(curNum - lastInternalBal) < 50000000) {
+          var rawDiff = curNum - lastInternalBal;
+          lastInternalBal = curNum;
+          // Scale unit bets (e.g. -10) to the exact selected App Bet (100..10,000)
+          var scaledDelta = rawDiff;
+          if (Math.abs(rawDiff) > 0 && Math.abs(rawDiff) <= 25) {
+            scaledDelta = Math.round((rawDiff / Math.abs(rawDiff)) * appBet);
+          }
+          if (window.parent && window.parent.applyRealGameDelta) {
+            window.parent.applyRealGameDelta(scaledDelta);
+            realCoins = getParentCoins();
+          }
+        }
+        el.textContent = "🪙 " + realCoins.toLocaleString();
+      } else if (isBetNode && /^[$🪙]?\s*[\d,]+(?:\.\d+)?$/.test(raw)) {
+        el.textContent = "🪙 " + appBet.toLocaleString();
+      } else if (raw.indexOf("$") !== -1) {
+        el.textContent = raw.replace(/\$\s*/g, "🪙 ");
+      }
+    });
+  }, 180);
+})();
+</script>
+</body>
+</html>
