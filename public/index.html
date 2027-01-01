@@ -10794,6 +10794,145 @@ injectV207ProfileAgencyBadge = function() {
   }
 };
 
+
+// === V210.0 BUILT-IN 3D DAILY WHEEL & LUCKY GAMES ENGINE (REPLACES BROKEN /games/* IFRAMES) ===
+var __v210Spinning = false;
+var __v210Angle = 0;
+
+function renderV210BuiltInWheel(hostEl) {
+  if (!hostEl || document.getElementById("v210-wheel-arena")) return;
+
+  var slices = [
+    { label: "2x", mult: 2, color: "#ea580c", ico: "🔥" },
+    { label: "0x", mult: 0, color: "#334155", ico: "💨" },
+    { label: "5x", mult: 5, color: "#d97706", ico: "👑" },
+    { label: "1.5x", mult: 1.5, color: "#0284c7", ico: "💎" },
+    { label: "10x", mult: 10, color: "#dc2626", ico: "🦁" },
+    { label: "0x", mult: 0, color: "#1e293b", ico: "💨" },
+    { label: "3x", mult: 3, color: "#16a34a", ico: "🍀" },
+    { label: "50x", mult: 50, color: "#7c3aed", ico: "🏆" }
+  ];
+
+  var segHtml = slices.map(function(s, i) {
+    var rot = i * 45;
+    return `<div style="position:absolute;top:0;left:50%;width:50%;height:50%;transform-origin:0% 100%;transform:rotate(${rot}deg) skewY(-45deg);background:${s.color};border:1px solid rgba(253,224,71,0.45);"></div>
+      <div style="position:absolute;top:50%;left:50%;transform:rotate(${rot + 22.5}deg) translate(0,-84px);transform-origin:0 0;color:#fff;font-size:11px;font-weight:900;text-align:center;margin-left:-14px;">
+        <div>${s.ico}</div><div>${s.label}</div>
+      </div>`;
+  }).join("");
+
+  hostEl.innerHTML = `
+    <div id="v210-wheel-arena" style="background:radial-gradient(circle at 50% 35%,#451a03,#0f172a);border-radius:18px;padding:18px 12px;text-align:center;color:#fff;position:relative;overflow:hidden;">
+      <div style="font-size:12px;font-weight:900;color:#fde047;letter-spacing:0.5px;margin-bottom:10px;">🎡 ROYAL LUCKY WHEEL 3D • WIN UP TO 50X!</div>
+
+      <!-- Top Gold Pointer -->
+      <div style="font-size:24px;line-height:1;margin-bottom:-8px;position:relative;z-index:5;filter:drop-shadow(0 3px 6px #000);">🔻</div>
+
+      <!-- Spinning 3D Wheel -->
+      <div id="v210-wheel-disc" style="width:220px;height:220px;border-radius:50%;border:5px solid #fde047;margin:0 auto;position:relative;overflow:hidden;box-shadow:0 0 32px rgba(245,158,11,0.55);transition:transform 3.2s cubic-bezier(0.15,0.85,0.2,1);">
+        ${segHtml}
+        <div onclick="spinV210Wheel()" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#fde047,#ea580c);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#451a03;cursor:pointer;z-index:4;box-shadow:0 4px 14px rgba(0,0,0,0.6);">
+          SPIN
+        </div>
+      </div>
+
+      <div id="v210-wheel-result" style="margin-top:14px;font-size:13px;font-weight:900;color:#fde047;min-height:22px;">
+        Select your Bet above & tap Spin/Bet!
+      </div>
+    </div>
+  `;
+}
+
+function spinV210Wheel() {
+  if (__v210Spinning) return;
+  var modal = document.getElementById("modal-root");
+  if (!modal) return;
+
+  // Detect selected bet amount from active yellow Bet pill (100, 500, 1K, 5K, 10K)
+  var betAmt = 100;
+  var activePill = Array.from(modal.querySelectorAll("button, span, div")).find(function(el) {
+    var st = (el.getAttribute && el.getAttribute("style")) || "";
+    var t = (el.textContent || "").trim();
+    return (st.indexOf("#facc15") !== -1 || st.indexOf("#fde047") !== -1 || st.indexOf("250, 204, 21") !== -1) && /^(100|500|1K|5K|10K)$/i.test(t);
+  });
+  if (activePill) {
+    var txt = activePill.textContent.trim().toUpperCase();
+    betAmt = txt.endsWith("K") ? Number(txt.replace("K", "")) * 1000 : Number(txt);
+  }
+
+  if (typeof user === "undefined" || !user || (user.coins || 0) < betAmt) {
+    alert("Insufficient Coins for " + betAmt.toLocaleString() + " Bet!");
+    return;
+  }
+
+  __v210Spinning = true;
+  user.coins -= betAmt;
+  if (typeof render === "function") render();
+
+  var slices = [
+    { label: "2x", mult: 2 },
+    { label: "0x", mult: 0 },
+    { label: "5x", mult: 5 },
+    { label: "1.5x", mult: 1.5 },
+    { label: "10x", mult: 10 },
+    { label: "0x", mult: 0 },
+    { label: "3x", mult: 3 },
+    { label: "50x", mult: 50 }
+  ];
+
+  // Weighted fair outcome
+  var pool = [0, 1, 3, 5, 6, 0, 2, 1, 3, 4, 5, 7];
+  var winIdx = pool[Math.floor(Math.random() * pool.length)];
+  var chosen = slices[winIdx];
+
+  var targetDeg = 360 - (winIdx * 45 + 22.5);
+  __v210Angle += 1800 + ((targetDeg - (__v210Angle % 360) + 360) % 360);
+
+  var disc = document.getElementById("v210-wheel-disc");
+  var resLbl = document.getElementById("v210-wheel-result");
+  if (disc) disc.style.transform = "rotate(" + __v210Angle + "deg)";
+  if (resLbl) resLbl.textContent = "🎲 Spinning (" + betAmt.toLocaleString() + " Coins)...";
+
+  setTimeout(function() {
+    __v210Spinning = false;
+    var winCoins = Math.round(betAmt * chosen.mult);
+    if (winCoins > 0) {
+      user.coins += winCoins;
+      if (resLbl) resLbl.innerHTML = `🎉 YOU WON <b>+${winCoins.toLocaleString()} Coins</b> (${chosen.label})!`;
+    } else {
+      if (resLbl) resLbl.innerHTML = `💨 Try Again! (${chosen.label})`;
+    }
+    // Update displayed wallet figures inside modal & sync to server
+    modal.querySelectorAll("div, span").forEach(function(el) {
+      if (el.children.length === 0 && el.textContent && el.textContent.indexOf("Real Wallet:") !== -1) {
+        el.textContent = "🪙 Real Wallet: " + user.coins.toLocaleString();
+      }
+    });
+    fetch("/api/user/set-coins", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ uid: user.uid, coins: user.coins })
+    }).catch(function(){});
+  }, 3300);
+}
+
+// Replace ANY broken /games/* iframe in modal-root with the built-in 3D Wheel & hook Spin/Bet button
+setInterval(function() {
+  var modal = document.getElementById("modal-root");
+  if (!modal || !modal.innerHTML) return;
+  var ifr = modal.querySelector('iframe[src*="/games/"]');
+  if (ifr && ifr.parentElement) {
+    renderV210BuiltInWheel(ifr.parentElement);
+  }
+  var spinBtn = Array.from(modal.querySelectorAll("button")).find(function(b) {
+    return b.textContent && b.textContent.indexOf("Spin/Bet") !== -1 && !b.getAttribute("data-v210");
+  });
+  if (spinBtn) {
+    spinBtn.setAttribute("data-v210", "1");
+    spinBtn.onclick = function(e) { e.preventDefault(); e.stopImmediatePropagation(); spinV210Wheel(); };
+  }
+}, 200);
+
 </script>
 <div id="modal-root"></div>
 </body>
