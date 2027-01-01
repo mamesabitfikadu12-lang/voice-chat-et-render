@@ -468,6 +468,35 @@ body {
 </style>
 <script src="https://unpkg.com"></script>
 <script src="https://unpkg.com"></script>
+
+<style id="v202-anti-flicker-style">
+  html, body {
+    overflow-x: hidden !important;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Center cleanly like a sleek mobile app on wide PC screens without stretching/shaking */
+  @media (min-width: 600px) {
+    body {
+      background: #090d16 !important;
+      display: flex;
+      justify-content: center;
+    }
+    #app {
+      width: 100%;
+      max-width: 460px !important;
+      min-height: 100vh;
+      box-shadow: 0 0 40px rgba(0,0,0,0.75);
+      position: relative;
+      overflow-x: hidden !important;
+    }
+  }
+  /* Prevent image/icon reflow flicker */
+  img {
+    content-visibility: auto;
+  }
+</style>
+
 </head>
 <body>
 <div id="app"></div><div id="anim-root"></div>
@@ -8414,7 +8443,7 @@ setInterval(async function() {
         user.coins = d.coins;
         changed = true;
       }
-      if (changed && typeof render === "function") render();
+      if (changed && typeof render === "function" && !document.getElementById("modal-root").innerHTML) render();
     }
   } catch (e) {}
 }, 3000);
@@ -10434,9 +10463,9 @@ setInterval(async function() {
   try {
     var r = await fetch("/api/user/sync/" + encodeURIComponent(user.uid));
     var d = await r.json();
-    if (d && d.ok && typeof d.coins === "number" && d.coins > (user.coins || 0)) {
+    if (d && d.ok && typeof d.coins === "number" && Math.floor(d.coins) !== Math.floor(user.coins || 0)) {
       user.coins = d.coins;
-      if (typeof render === "function") render();
+      if (typeof render === "function" && !document.getElementById("modal-root").innerHTML) render();
     }
   } catch (e) {}
 }, 2500);
