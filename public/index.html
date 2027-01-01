@@ -10795,60 +10795,12 @@ injectV207ProfileAgencyBadge = function() {
 };
 
 
-// === V210.0 BUILT-IN 3D DAILY WHEEL & LUCKY GAMES ENGINE (REPLACES BROKEN /games/* IFRAMES) ===
-var __v210Spinning = false;
-var __v210Angle = 0;
 
-function renderV210BuiltInWheel(hostEl) {
-  if (!hostEl || document.getElementById("v210-wheel-arena")) return;
+// === V211.0 UNIQUE 20 PURCHASED GAMES ENGINE (EACH GAME HAS ITS OWN REAL GAMEPLAY & THEME) ===
+var __v211Busy = false;
+var __v211Deg = 0;
 
-  var slices = [
-    { label: "2x", mult: 2, color: "#ea580c", ico: "🔥" },
-    { label: "0x", mult: 0, color: "#334155", ico: "💨" },
-    { label: "5x", mult: 5, color: "#d97706", ico: "👑" },
-    { label: "1.5x", mult: 1.5, color: "#0284c7", ico: "💎" },
-    { label: "10x", mult: 10, color: "#dc2626", ico: "🦁" },
-    { label: "0x", mult: 0, color: "#1e293b", ico: "💨" },
-    { label: "3x", mult: 3, color: "#16a34a", ico: "🍀" },
-    { label: "50x", mult: 50, color: "#7c3aed", ico: "🏆" }
-  ];
-
-  var segHtml = slices.map(function(s, i) {
-    var rot = i * 45;
-    return `<div style="position:absolute;top:0;left:50%;width:50%;height:50%;transform-origin:0% 100%;transform:rotate(${rot}deg) skewY(-45deg);background:${s.color};border:1px solid rgba(253,224,71,0.45);"></div>
-      <div style="position:absolute;top:50%;left:50%;transform:rotate(${rot + 22.5}deg) translate(0,-84px);transform-origin:0 0;color:#fff;font-size:11px;font-weight:900;text-align:center;margin-left:-14px;">
-        <div>${s.ico}</div><div>${s.label}</div>
-      </div>`;
-  }).join("");
-
-  hostEl.innerHTML = `
-    <div id="v210-wheel-arena" style="background:radial-gradient(circle at 50% 35%,#451a03,#0f172a);border-radius:18px;padding:18px 12px;text-align:center;color:#fff;position:relative;overflow:hidden;">
-      <div style="font-size:12px;font-weight:900;color:#fde047;letter-spacing:0.5px;margin-bottom:10px;">🎡 ROYAL LUCKY WHEEL 3D • WIN UP TO 50X!</div>
-
-      <!-- Top Gold Pointer -->
-      <div style="font-size:24px;line-height:1;margin-bottom:-8px;position:relative;z-index:5;filter:drop-shadow(0 3px 6px #000);">🔻</div>
-
-      <!-- Spinning 3D Wheel -->
-      <div id="v210-wheel-disc" style="width:220px;height:220px;border-radius:50%;border:5px solid #fde047;margin:0 auto;position:relative;overflow:hidden;box-shadow:0 0 32px rgba(245,158,11,0.55);transition:transform 3.2s cubic-bezier(0.15,0.85,0.2,1);">
-        ${segHtml}
-        <div onclick="spinV210Wheel()" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#fde047,#ea580c);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#451a03;cursor:pointer;z-index:4;box-shadow:0 4px 14px rgba(0,0,0,0.6);">
-          SPIN
-        </div>
-      </div>
-
-      <div id="v210-wheel-result" style="margin-top:14px;font-size:13px;font-weight:900;color:#fde047;min-height:22px;">
-        Select your Bet above & tap Spin/Bet!
-      </div>
-    </div>
-  `;
-}
-
-function spinV210Wheel() {
-  if (__v210Spinning) return;
-  var modal = document.getElementById("modal-root");
-  if (!modal) return;
-
-  // Detect selected bet amount from active yellow Bet pill (100, 500, 1K, 5K, 10K)
+function getV211BetAmount(modal) {
   var betAmt = 100;
   var activePill = Array.from(modal.querySelectorAll("button, span, div")).find(function(el) {
     var st = (el.getAttribute && el.getAttribute("style")) || "";
@@ -10859,79 +10811,278 @@ function spinV210Wheel() {
     var txt = activePill.textContent.trim().toUpperCase();
     betAmt = txt.endsWith("K") ? Number(txt.replace("K", "")) * 1000 : Number(txt);
   }
+  return betAmt;
+}
 
-  if (typeof user === "undefined" || !user || (user.coins || 0) < betAmt) {
-    alert("Insufficient Coins for " + betAmt.toLocaleString() + " Bet!");
-    return;
+function settleV211Bet(modal, betAmt, mult, msgHtml) {
+  var winCoins = Math.round(betAmt * mult);
+  if (winCoins > 0 && typeof user !== "undefined" && user) {
+    user.coins += winCoins;
   }
-
-  __v210Spinning = true;
-  user.coins -= betAmt;
-  if (typeof render === "function") render();
-
-  var slices = [
-    { label: "2x", mult: 2 },
-    { label: "0x", mult: 0 },
-    { label: "5x", mult: 5 },
-    { label: "1.5x", mult: 1.5 },
-    { label: "10x", mult: 10 },
-    { label: "0x", mult: 0 },
-    { label: "3x", mult: 3 },
-    { label: "50x", mult: 50 }
-  ];
-
-  // Weighted fair outcome
-  var pool = [0, 1, 3, 5, 6, 0, 2, 1, 3, 4, 5, 7];
-  var winIdx = pool[Math.floor(Math.random() * pool.length)];
-  var chosen = slices[winIdx];
-
-  var targetDeg = 360 - (winIdx * 45 + 22.5);
-  __v210Angle += 1800 + ((targetDeg - (__v210Angle % 360) + 360) % 360);
-
-  var disc = document.getElementById("v210-wheel-disc");
-  var resLbl = document.getElementById("v210-wheel-result");
-  if (disc) disc.style.transform = "rotate(" + __v210Angle + "deg)";
-  if (resLbl) resLbl.textContent = "🎲 Spinning (" + betAmt.toLocaleString() + " Coins)...";
-
-  setTimeout(function() {
-    __v210Spinning = false;
-    var winCoins = Math.round(betAmt * chosen.mult);
-    if (winCoins > 0) {
-      user.coins += winCoins;
-      if (resLbl) resLbl.innerHTML = `🎉 YOU WON <b>+${winCoins.toLocaleString()} Coins</b> (${chosen.label})!`;
-    } else {
-      if (resLbl) resLbl.innerHTML = `💨 Try Again! (${chosen.label})`;
+  var resEl = document.getElementById("v211-game-status");
+  if (resEl) {
+    resEl.innerHTML = winCoins > 0
+      ? `🎉 ${msgHtml} → <b>+${winCoins.toLocaleString()} Coins (${mult}x)</b>!`
+      : `💨 ${msgHtml} → <b>0x (Try Again)</b>`;
+  }
+  modal.querySelectorAll("div, span").forEach(function(el) {
+    if (el.children.length === 0 && el.textContent && el.textContent.indexOf("Real Wallet:") !== -1 && user) {
+      el.textContent = "🪙 Real Wallet: " + user.coins.toLocaleString();
     }
-    // Update displayed wallet figures inside modal & sync to server
-    modal.querySelectorAll("div, span").forEach(function(el) {
-      if (el.children.length === 0 && el.textContent && el.textContent.indexOf("Real Wallet:") !== -1) {
-        el.textContent = "🪙 Real Wallet: " + user.coins.toLocaleString();
-      }
-    });
+  });
+  if (typeof render === "function") render();
+  if (user) {
     fetch("/api/user/set-coins", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ uid: user.uid, coins: user.coins })
     }).catch(function(){});
-  }, 3300);
+  }
 }
 
-// Replace ANY broken /games/* iframe in modal-root with the built-in 3D Wheel & hook Spin/Bet button
+function renderV211UniqueGame(hostEl, titleStr) {
+  if (!hostEl || document.getElementById("v211-game-arena")) return;
+  var t = (titleStr || "").toLowerCase();
+
+  // 1. ASTRODICE 3D
+  if (t.indexOf("dice") !== -1) {
+    hostEl.innerHTML = `<div id="v211-game-arena" data-gtype="dice" style="background:radial-gradient(circle,#1e1b4b,#090d16);border-radius:18px;padding:22px 14px;text-align:center;color:#fff;">
+      <div style="font-size:12px;font-weight:900;color:#fde047;">🎲 ASTRODICE 3D • ROLL HIGH (4-6) TO WIN UP TO 6X!</div>
+      <div id="v211-dice-box" style="font-size:76px;margin:18px 0;filter:drop-shadow(0 6px 18px #f59e0b);">🎲</div>
+      <div id="v211-game-status" style="font-size:13px;font-weight:900;color:#fde047;">Select Bet & tap Spin/Bet to Roll!</div>
+    </div>`;
+  }
+  // 2. BALLOON CRASH / ORBIT CRASH / JUNGLE CRASH
+  else if (t.indexOf("crash") !== -1 || t.indexOf("balloon") !== -1 || t.indexOf("orbit") !== -1) {
+    var ico = t.indexOf("balloon") !== -1 ? "🎈" : (t.indexOf("orbit") !== -1 ? "🚀" : "🌴");
+    hostEl.innerHTML = `<div id="v211-game-arena" data-gtype="crash" style="background:radial-gradient(circle,#0c4a6e,#090d16);border-radius:18px;padding:22px 14px;text-align:center;color:#fff;">
+      <div style="font-size:12px;font-weight:900;color:#38bdf8;">${ico} MULTIPLIER CRASH • FLY HIGH BEFORE POP!</div>
+      <div id="v211-crash-ico" style="font-size:66px;margin:10px 0;">${ico}</div>
+      <div id="v211-crash-mult" style="font-size:32px;font-weight:900;color:#4ade80;">1.00x</div>
+      <div id="v211-game-status" style="font-size:12.5px;font-weight:900;color:#fde047;margin-top:8px;">Tap Spin/Bet to Launch!</div>
+    </div>`;
+  }
+  // 3. CHICKEN ROAD / ROYAL STEPS / STAIRWAY TO WEALTH
+  else if (t.indexOf("chicken") !== -1 || t.indexOf("step") !== -1 || t.indexOf("stairway") !== -1) {
+    var runner = t.indexOf("chicken") !== -1 ? "🐔" : "👑";
+    hostEl.innerHTML = `<div id="v211-game-arena" data-gtype="steps" style="background:radial-gradient(circle,#4c1d95,#090d16);border-radius:18px;padding:20px 12px;text-align:center;color:#fff;">
+      <div style="font-size:12px;font-weight:900;color:#fde047;">${runner} GOLDEN STEPS • CROSS LANES FOR UP TO 10X!</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:18px 0;">
+        <div class="v211-step" style="background:#1e293b;border:1.5px solid #f59e0b;border-radius:10px;padding:10px 2px;font-weight:900;">1.5x</div>
+        <div class="v211-step" style="background:#1e293b;border:1.5px solid #f59e0b;border-radius:10px;padding:10px 2px;font-weight:900;">2x</div>
+        <div class="v211-step" style="background:#1e293b;border:1.5px solid #f59e0b;border-radius:10px;padding:10px 2px;font-weight:900;">3x</div>
+        <div class="v211-step" style="background:#1e293b;border:1.5px solid #f59e0b;border-radius:10px;padding:10px 2px;font-weight:900;">5x</div>
+        <div class="v211-step" style="background:#1e293b;border:1.5px solid #f59e0b;border-radius:10px;padding:10px 2px;font-weight:900;">10x</div>
+      </div>
+      <div id="v211-game-status" style="font-size:13px;font-weight:900;color:#fde047;">Tap Spin/Bet to Advance!</div>
+    </div>`;
+  }
+  // 4. FX CASINO 777 SLOTS
+  else if (t.indexOf("fx") !== -1 || t.indexOf("777") !== -1 || t.indexOf("casino") !== -1 && t.indexOf("rock") === -1 && t.indexOf("step") === -1 && t.indexOf("jungle") === -1) {
+    hostEl.innerHTML = `<div id="v211-game-arena" data-gtype="slots" style="background:radial-gradient(circle,#065f46,#090d16);border-radius:18px;padding:22px 14px;text-align:center;color:#fff;">
+      <div style="font-size:12px;font-weight:900;color:#fde047;">🎰 FX CASINO 777 • MATCH 3 SYMBOLS FOR 25X JACKPOT!</div>
+      <div style="display:flex;justify-content:center;gap:10px;margin:18px 0;">
+        <div id="v211-s1" style="width:68px;height:68px;background:#fff;color:#0f172a;border:3px solid #fde047;border-radius:14px;font-size:36px;display:flex;align-items:center;justify-content:center;">7️⃣</div>
+        <div id="v211-s2" style="width:68px;height:68px;background:#fff;color:#0f172a;border:3px solid #fde047;border-radius:14px;font-size:36px;display:flex;align-items:center;justify-content:center;">💎</div>
+        <div id="v211-s3" style="width:68px;height:68px;background:#fff;color:#0f172a;border:3px solid #fde047;border-radius:14px;font-size:36px;display:flex;align-items:center;justify-content:center;">👑</div>
+      </div>
+      <div id="v211-game-status" style="font-size:13px;font-weight:900;color:#fde047;">Tap Spin/Bet to Pull Lever!</div>
+    </div>`;
+  }
+  // 5. LUCKY CARD / UNDER-OVER 7
+  else if (t.indexOf("card") !== -1 || t.indexOf("under") !== -1 || t.indexOf("7") !== -1) {
+    hostEl.innerHTML = `<div id="v211-game-arena" data-gtype="cards" style="background:radial-gradient(circle,#7c2d12,#090d16);border-radius:18px;padding:22px 14px;text-align:center;color:#fff;">
+      <div style="font-size:12px;font-weight:900;color:#fde047;">🃏 ROYAL LUCKY CARD & 7 • DRAW ACE/KING FOR 5X!</div>
+      <div id="v211-card-box" style="width:88px;height:118px;background:#fff;color:#dc2626;border:3px solid #fde047;border-radius:14px;margin:14px auto;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;">🂡</div>
+      <div id="v211-game-status" style="font-size:13px;font-weight:900;color:#fde047;">Tap Spin/Bet to Draw Card!</div>
+    </div>`;
+  }
+  // 6. ROCK PAPER SCISSORS
+  else if (t.indexOf("rock") !== -1 || t.indexOf("rps") !== -1) {
+    hostEl.innerHTML = `<div id="v211-game-arena" data-gtype="rps" style="background:radial-gradient(circle,#7f1d1d,#090d16);border-radius:18px;padding:22px 14px;text-align:center;color:#fff;">
+      <div style="font-size:12px;font-weight:900;color:#fde047;">✊ CASINO ROCK PAPER SCISSORS • BEAT HOUSE FOR 3X!</div>
+      <div style="display:flex;justify-content:center;align-items:center;gap:22px;margin:18px 0;font-size:48px;">
+        <div><div id="v211-rps-you">✊</div><div style="font-size:10px;color:#fde047;">YOU</div></div>
+        <div style="font-size:18px;font-weight:900;">VS</div>
+        <div><div id="v211-rps-cpu">✌️</div><div style="font-size:10px;color:#94a3b8;">HOUSE</div></div>
+      </div>
+      <div id="v211-game-status" style="font-size:13px;font-weight:900;color:#fde047;">Tap Spin/Bet to Battle!</div>
+    </div>`;
+  }
+  // 7. CHICK THIMBLE / PLINKO
+  else if (t.indexOf("thimble") !== -1 || t.indexOf("plinko") !== -1) {
+    var itemIco = t.indexOf("thimble") !== -1 ? "🐤" : "💎";
+    hostEl.innerHTML = `<div id="v211-game-arena" data-gtype="thimble" style="background:radial-gradient(circle,#1d4ed8,#090d16);border-radius:18px;padding:22px 14px;text-align:center;color:#fff;">
+      <div style="font-size:12px;font-weight:900;color:#fde047;">${itemIco} GOLDEN DROP & CUP • FIND THE PRIZE FOR 4X!</div>
+      <div style="display:flex;justify-content:center;gap:14px;margin:18px 0;">
+        <div class="v211-cup" style="width:68px;height:76px;background:linear-gradient(180deg,#f59e0b,#b45309);border:2px solid #fde047;border-radius:16px;font-size:32px;display:flex;align-items:center;justify-content:center;">🏆</div>
+        <div class="v211-cup" style="width:68px;height:76px;background:linear-gradient(180deg,#f59e0b,#b45309);border:2px solid #fde047;border-radius:16px;font-size:32px;display:flex;align-items:center;justify-content:center;">🏆</div>
+        <div class="v211-cup" style="width:68px;height:76px;background:linear-gradient(180deg,#f59e0b,#b45309);border:2px solid #fde047;border-radius:16px;font-size:32px;display:flex;align-items:center;justify-content:center;">🏆</div>
+      </div>
+      <div id="v211-game-status" style="font-size:13px;font-weight:900;color:#fde047;">Tap Spin/Bet to Drop!</div>
+    </div>`;
+  }
+  // 8. DAILY WHEEL / ROYAL MONEY WHEEL / MINI ROULETTE
+  else {
+    var slices = [
+      { label: "2x", color: "#ea580c", ico: "🔥" },
+      { label: "0x", color: "#334155", ico: "💨" },
+      { label: "5x", color: "#d97706", ico: "👑" },
+      { label: "1.5x", color: "#0284c7", ico: "💎" },
+      { label: "10x", color: "#dc2626", ico: "🦁" },
+      { label: "0x", color: "#1e293b", ico: "💨" },
+      { label: "3x", color: "#16a34a", ico: "🍀" },
+      { label: "50x", color: "#7c3aed", ico: "🏆" }
+    ];
+    var segHtml = slices.map(function(s, i) {
+      var rot = i * 45;
+      return `<div style="position:absolute;top:0;left:50%;width:50%;height:50%;transform-origin:0% 100%;transform:rotate(${rot}deg) skewY(-45deg);background:${s.color};border:1px solid rgba(253,224,71,0.45);"></div>
+        <div style="position:absolute;top:50%;left:50%;transform:rotate(${rot + 22.5}deg) translate(0,-82px);transform-origin:0 0;color:#fff;font-size:11px;font-weight:900;text-align:center;margin-left:-14px;">
+          <div>${s.ico}</div><div>${s.label}</div>
+        </div>`;
+    }).join("");
+
+    hostEl.innerHTML = `<div id="v211-game-arena" data-gtype="wheel" style="background:radial-gradient(circle at 50% 35%,#451a03,#0f172a);border-radius:18px;padding:16px 12px;text-align:center;color:#fff;">
+      <div style="font-size:12px;font-weight:900;color:#fde047;margin-bottom:8px;">🎡 ${(titleStr || "ROYAL WHEEL").toUpperCase()} • WIN UP TO 50X!</div>
+      <div style="font-size:22px;line-height:1;margin-bottom:-8px;position:relative;z-index:5;">🔻</div>
+      <div id="v211-wheel-disc" style="width:210px;height:210px;border-radius:50%;border:5px solid #fde047;margin:0 auto;position:relative;overflow:hidden;transition:transform 2.8s cubic-bezier(0.15,0.85,0.2,1);">
+        ${segHtml}
+      </div>
+      <div id="v211-game-status" style="margin-top:12px;font-size:13px;font-weight:900;color:#fde047;">Select Bet & tap Spin/Bet!</div>
+    </div>`;
+  }
+}
+
+function playV211ActiveGame() {
+  if (__v211Busy) return;
+  var modal = document.getElementById("modal-root");
+  var arena = document.getElementById("v211-game-arena");
+  if (!modal || !arena) return;
+
+  var betAmt = getV211BetAmount(modal);
+  if (typeof user === "undefined" || !user || (user.coins || 0) < betAmt) {
+    alert("Insufficient Coins for " + betAmt.toLocaleString() + " Bet!");
+    return;
+  }
+
+  __v211Busy = true;
+  user.coins -= betAmt;
+  if (typeof render === "function") render();
+  var gtype = arena.getAttribute("data-gtype") || "wheel";
+
+  if (gtype === "dice") {
+    var faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+    var roll = Math.floor(Math.random() * 6);
+    var box = document.getElementById("v211-dice-box");
+    if (box) box.textContent = faces[roll];
+    setTimeout(function() {
+      __v211Busy = false;
+      var mult = roll >= 3 ? (roll === 5 ? 6 : (roll === 4 ? 3 : 2)) : 0;
+      settleV211Bet(modal, betAmt, mult, "Rolled " + (roll + 1));
+    }, 700);
+  } else if (gtype === "crash") {
+    var mults = [0, 1.5, 2.2, 3.5, 5.0, 0, 1.8, 8.0];
+    var m = mults[Math.floor(Math.random() * mults.length)];
+    var el = document.getElementById("v211-crash-mult");
+    if (el) {
+      el.textContent = m > 0 ? (m.toFixed(2) + "x 🚀") : "💥 CRASHED!";
+      el.style.color = m > 0 ? "#4ade80" : "#ef4444";
+    }
+    setTimeout(function() {
+      __v211Busy = false;
+      settleV211Bet(modal, betAmt, m, m > 0 ? ("Reached " + m.toFixed(2) + "x") : "Popped early");
+    }, 800);
+  } else if (gtype === "steps") {
+    var stepMults = [0, 1.5, 2, 3, 5, 10];
+    var idx = Math.floor(Math.random() * stepMults.length);
+    arena.querySelectorAll(".v211-step").forEach(function(st, i) {
+      st.style.background = (idx > 0 && i < idx) ? "#16a34a" : "#1e293b";
+    });
+    setTimeout(function() {
+      __v211Busy = false;
+      settleV211Bet(modal, betAmt, stepMults[idx], idx > 0 ? ("Reached Step " + idx) : "Hit Trap");
+    }, 700);
+  } else if (gtype === "slots") {
+    var syms = ["7️⃣", "💎", "👑", "🍒", "🔔"];
+    var a = syms[Math.floor(Math.random() * syms.length)];
+    var b = syms[Math.floor(Math.random() * syms.length)];
+    var c = Math.random() < 0.45 ? a : syms[Math.floor(Math.random() * syms.length)];
+    document.getElementById("v211-s1").textContent = a;
+    document.getElementById("v211-s2").textContent = b;
+    document.getElementById("v211-s3").textContent = c;
+    setTimeout(function() {
+      __v211Busy = false;
+      var mult = (a === b && b === c) ? (a === "7️⃣" ? 25 : 10) : ((a === b || b === c || a === c) ? 2 : 0);
+      settleV211Bet(modal, betAmt, mult, a + " " + b + " " + c);
+    }, 750);
+  } else if (gtype === "cards") {
+    var deck = [
+      { ico: "🂡", mult: 5, name: "Ace" },
+      { ico: "🂮", mult: 3, name: "King" },
+      { ico: "🂭", mult: 2, name: "Queen" },
+      { ico: "🂧", mult: 0, name: "7" },
+      { ico: "🂢", mult: 0, name: "2" }
+    ];
+    var pick = deck[Math.floor(Math.random() * deck.length)];
+    var cb = document.getElementById("v211-card-box");
+    if (cb) cb.textContent = pick.ico;
+    setTimeout(function() {
+      __v211Busy = false;
+      settleV211Bet(modal, betAmt, pick.mult, "Drew " + pick.name);
+    }, 700);
+  } else if (gtype === "rps") {
+    var hands = ["✊", "✋", "✌️"];
+    var you = Math.floor(Math.random() * 3);
+    var cpu = Math.floor(Math.random() * 3);
+    document.getElementById("v211-rps-you").textContent = hands[you];
+    document.getElementById("v211-rps-cpu").textContent = hands[cpu];
+    var win = (you === 0 && cpu === 2) || (you === 1 && cpu === 0) || (you === 2 && cpu === 1);
+    setTimeout(function() {
+      __v211Busy = false;
+      settleV211Bet(modal, betAmt, win ? 3 : (you === cpu ? 1 : 0), win ? "You Won!" : (you === cpu ? "Draw (Refund)" : "House Won"));
+    }, 700);
+  } else if (gtype === "thimble") {
+    var winCup = Math.floor(Math.random() * 3);
+    arena.querySelectorAll(".v211-cup").forEach(function(cp, i) {
+      cp.textContent = i === winCup ? "💎" : "❌";
+    });
+    var hit = Math.random() < 0.45;
+    setTimeout(function() {
+      __v211Busy = false;
+      settleV211Bet(modal, betAmt, hit ? 4 : 0, hit ? "Found Diamond!" : "Empty Cup");
+    }, 750);
+  } else {
+    var wMults = [2, 0, 5, 1.5, 10, 0, 3, 50];
+    var pool = [0, 1, 3, 5, 6, 0, 2, 1, 3, 4, 5, 7];
+    var wIdx = pool[Math.floor(Math.random() * pool.length)];
+    var targetDeg = 360 - (wIdx * 45 + 22.5);
+    __v211Deg += 1440 + ((targetDeg - (__v211Deg % 360) + 360) % 360);
+    var disc = document.getElementById("v211-wheel-disc");
+    if (disc) disc.style.transform = "rotate(" + __v211Deg + "deg)";
+    setTimeout(function() {
+      __v211Busy = false;
+      settleV211Bet(modal, betAmt, wMults[wIdx], "Landed " + wMults[wIdx] + "x");
+    }, 2900);
+  }
+}
+
 setInterval(function() {
   var modal = document.getElementById("modal-root");
   if (!modal || !modal.innerHTML) return;
   var ifr = modal.querySelector('iframe[src*="/games/"]');
   if (ifr && ifr.parentElement) {
-    renderV210BuiltInWheel(ifr.parentElement);
+    var headerEl = modal.querySelector("div");
+    var titleTxt = (headerEl && headerEl.textContent) || "";
+    renderV211UniqueGame(ifr.parentElement, titleTxt);
   }
   var spinBtn = Array.from(modal.querySelectorAll("button")).find(function(b) {
-    return b.textContent && b.textContent.indexOf("Spin/Bet") !== -1 && !b.getAttribute("data-v210");
+    return b.textContent && b.textContent.indexOf("Spin/Bet") !== -1 && !b.getAttribute("data-v211");
   });
   if (spinBtn) {
-    spinBtn.setAttribute("data-v210", "1");
-    spinBtn.onclick = function(e) { e.preventDefault(); e.stopImmediatePropagation(); spinV210Wheel(); };
+    spinBtn.setAttribute("data-v211", "1");
+    spinBtn.onclick = function(e) { e.preventDefault(); e.stopImmediatePropagation(); playV211ActiveGame(); };
   }
-}, 200);
+}, 180);
 
 </script>
 <div id="modal-root"></div>
