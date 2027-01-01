@@ -234,6 +234,57 @@ app.get("/api/coinsellers/list", (req, res) => {
   res.json({ ok: true, sellers: Object.values(dir || {}) });
 });
 
+
+// === V200.0 COIN SELLER TRANSFER & LEND AS LOAN API ===
+app.post("/api/coinseller/transfer", (req, res) => {
+  const { sellerUid, buyerUid, amount, isLoan } = req.body || {};
+  const sUid = String(sellerUid || "").trim();
+  const bUid = String(buyerUid || "").trim();
+  const amt = Math.max(0, Math.round(Number(amount || 0)));
+
+  if (!sUid || !bUid || amt < 1000) {
+    return res.status(400).json({ ok: false, error: "Invalid User ID or Amount" });
+  }
+  if (sUid === bUid) {
+    return res.status(400).json({ ok: false, error: "Cannot transfer to your own ID" });
+  }
+
+  if (typeof db !== "undefined") {
+    if (!db.users) db.users = {};
+    if (!db.users[sUid]) db.users[sUid] = { uid: sUid, name: "Seller_" + sUid, coins: 0, points: 0 };
+    if (!db.users[bUid]) db.users[bUid] = { uid: bUid, name: "User_" + bUid, coins: 0, points: 0 };
+
+    if ((db.users[sUid].coins || 0) < amt) {
+      return res.status(400).json({ ok: false, error: "Insufficient Coins (" + (db.users[sUid].coins || 0) + ")" });
+    }
+
+    db.users[sUid].coins = Math.round((db.users[sUid].coins || 0) - amt);
+    db.users[bUid].coins = Math.round((db.users[bUid].coins || 0) + amt);
+
+    if (isLoan) {
+      if (!db.coinLoans) db.coinLoans = [];
+      db.coinLoans.unshift({
+        id: "LN_" + Date.now(),
+        sellerUid: sUid,
+        buyerUid: bUid,
+        buyerName: db.users[bUid].name || ("User_" + bUid),
+        amount: amt,
+        status: "unpaid",
+        createdAt: new Date().toISOString()
+      });
+    }
+
+    if (typeof saveDB === "function") saveDB();
+    return res.json({
+      ok: true,
+      sellerCoins: db.users[sUid].coins,
+      buyerCoins: db.users[bUid].coins,
+      buyerName: db.users[bUid].name || ("User_" + bUid)
+    });
+  }
+  res.status(500).json({ ok: false, error: "Database unavailable" });
+});
+
 app.post("/api/coinsellers/register", (req, res) => {
   const { uid, shopName, whatsapp, methods, greeting } = req.body || {};
   const sUid = String(uid || "").trim();
