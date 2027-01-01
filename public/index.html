@@ -10661,6 +10661,55 @@ setInterval(async function() {
   }
 }, 150);
 
+
+// === V207.0 SHOW AGENCY BADGE DIRECTLY ON USER PROFILE HEADER AFTER REGISTRATION ===
+var __v207OrigSubmit = submitV206AgencyForm;
+submitV206AgencyForm = async function() {
+  var name = (document.getElementById("v206-ag-name") && document.getElementById("v206-ag-name").value.trim()) || "";
+  await __v207OrigSubmit();
+  if (name && typeof user !== "undefined" && user && user.uid) {
+    localStorage.setItem("v207_my_agency_" + user.uid, name);
+    injectV207ProfileAgencyBadge();
+  }
+};
+
+function injectV207ProfileAgencyBadge() {
+  if (typeof user === "undefined" || !user || !user.uid) return;
+  var myUid = String(user.uid);
+  var found = (__v206Agencies || []).find(function(x) { return String(x.uid) === myUid; });
+  var agName = (found && found.agencyName) || localStorage.getItem("v207_my_agency_" + myUid) || "";
+  if (!agName) return;
+
+  var appEl = document.getElementById("app");
+  if (!appEl) return;
+
+  var badge = document.getElementById("v207-profile-agency-badge");
+  if (badge) {
+    badge.innerHTML = "🛡️ AGENCY • " + agName;
+    return;
+  }
+
+  // Locate the ID line on the Me profile header and place the Agency badge right below it
+  var idEl = Array.from(appEl.querySelectorAll("div, span")).find(function(el) {
+    return el.children.length === 0 && el.textContent && el.textContent.indexOf("ID:") !== -1 && el.textContent.indexOf(myUid) !== -1;
+  });
+  if (idEl && idEl.parentElement) {
+    idEl.insertAdjacentHTML("afterend",
+      `<div id="v207-profile-agency-badge" onclick="if(typeof renderV206AgencyModal==='function')renderV206AgencyModal();" style="display:inline-flex;align-items:center;gap:4px;margin-top:5px;padding:3px 10px;border-radius:99px;background:linear-gradient(90deg,#7c2d12,#ea580c);color:#fde047;border:1.5px solid #fde047;font-size:10px;font-weight:900;cursor:pointer;box-shadow:0 2px 8px rgba(234,88,12,0.35);">
+        🛡️ AGENCY • ${agName}
+      </div>`
+    );
+  }
+}
+
+setTimeout(function() {
+  if (typeof loadV206Agencies === "function") {
+    loadV206Agencies().then(injectV207ProfileAgencyBadge);
+  }
+}, 1200);
+
+setInterval(injectV207ProfileAgencyBadge, 1500);
+
 </script>
 <div id="modal-root"></div>
 </body>
