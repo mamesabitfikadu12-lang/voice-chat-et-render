@@ -10243,116 +10243,108 @@ openV194DirectCheckout = function(targetUid) {
 };
 
 
-// === V197.0 RESTORE COIN LOAN (LIQII KOOYINII) SYSTEM UNDER TRANSFER TAB ===
-var __v197Loans = JSON.parse(localStorage.getItem("v197_coin_loans") || "[]");
 
-function saveV197Loans() {
-  localStorage.setItem("v197_coin_loans", JSON.stringify(__v197Loans.slice(0, 60)));
+// === V198.0 SIDE-BY-SIDE [Transfer] & [🤝 Send as Loan] BUTTONS + ACTIVE LOANS ===
+var __v198Loans = JSON.parse(localStorage.getItem("v197_coin_loans") || "[]");
+
+function saveV198Loans() {
+  localStorage.setItem("v197_coin_loans", JSON.stringify(__v198Loans.slice(0, 60)));
 }
 
-async function sendV197CoinLoan() {
-  var topUid = document.getElementById("v190-uid") ? document.getElementById("v190-uid").value.trim() : "";
-  var loanUidInp = document.getElementById("v197-loan-uid");
-  var toUid = (loanUidInp && loanUidInp.value.trim()) ? loanUidInp.value.trim() : topUid;
-  var mult = Math.floor(Number((document.getElementById("v197-loan-mult") && document.getElementById("v197-loan-mult").value) || 0));
-  var days = (document.getElementById("v197-loan-days") && document.getElementById("v197-loan-days").value) || "7 Days";
+async function runV198TransferOrLoan(isLoan) {
+  var toUid = (document.getElementById("v190-uid") && document.getElementById("v190-uid").value.trim()) || "";
+  var mult = Math.floor(Number((document.getElementById("v190-mult") && document.getElementById("v190-mult").value) || 0));
   var amt = mult * 1000;
 
   if (!toUid || mult < 1) {
-    alert("Please enter Borrower User ID and Loan Amount (multiple of 1 × 1,000)!");
+    alert("Please enter valid User ID and Coin Amount (multiple of 1 × 1,000)!");
     return;
   }
   if (!user || (user.coins || 0) < amt) {
-    alert("Insufficient Coins in your Seller Balance!");
+    alert("Insufficient Coins in your Balance!");
     return;
   }
 
-  var r = await fetch("/api/coinseller/transfer", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sellerUid: user.uid, buyerUid: toUid, amount: amt, isLoan: true })
-  });
-  var d = await r.json();
-  if (d && d.ok) {
-    user.coins = d.sellerCoins;
-    __v197Loans.unshift({
-      id: "LN_" + Date.now(),
-      toUid: toUid,
-      amt: amt,
-      days: days,
-      status: "unpaid",
-      date: new Date().toLocaleDateString()
+  try {
+    var r = await fetch("/api/coinseller/transfer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sellerUid: user.uid, buyerUid: toUid, amount: amt, isLoan: !!isLoan })
     });
-    saveV197Loans();
-    if (typeof render === "function") render();
-    if (typeof renderV186CoinSeller === "function") renderV186CoinSeller();
-    alert("🤝 Coin Loan of 🪙 " + amt.toLocaleString() + " sent to ID: " + toUid + " (" + days + ")!");
-  } else {
-    alert((d && d.error) || "Loan transfer failed");
+    var d = await r.json();
+    if (d && d.ok) {
+      user.coins = d.sellerCoins;
+      if (isLoan) {
+        __v198Loans.unshift({
+          id: "LN_" + Date.now(),
+          toUid: toUid,
+          amt: amt,
+          status: "unpaid",
+          date: new Date().toLocaleDateString()
+        });
+        saveV198Loans();
+      }
+      if (typeof render === "function") render();
+      if (typeof renderV186CoinSeller === "function") renderV186CoinSeller();
+      alert(isLoan
+        ? ("🤝 Sent 🪙 " + amt.toLocaleString() + " Coins as LOAN to ID: " + toUid + "!")
+        : ("✅ Transferred 🪙 " + amt.toLocaleString() + " Coins to ID: " + toUid + "!"));
+    } else {
+      alert((d && d.error) || "Transaction failed");
+    }
+  } catch (e) {
+    alert("Network error, please try again.");
   }
 }
 
-function markV197LoanRepaid(loanId) {
-  var item = __v197Loans.find(function(x) { return x.id === loanId; });
+function markV198LoanRepaid(loanId) {
+  var item = __v198Loans.find(function(x) { return x.id === loanId; });
   if (item) {
     item.status = "repaid";
-    saveV197Loans();
+    saveV198Loans();
     if (typeof renderV186CoinSeller === "function") renderV186CoinSeller();
-    alert("✅ Marked as Repaid!");
+    alert("✅ Loan marked as Repaid!");
   }
 }
 
-// Inject Coin Loan Panel directly below "Transfer Detail ›" inside Coin Seller -> Transfer tab
+// Replace single "Transfer" button with side-by-side [Transfer] + [🤝 Send as Loan]
 setInterval(function() {
   var box = document.getElementById("v186-seller-box");
-  if (!box || __v186Tab !== "transfer" || document.getElementById("v197-loan-section")) return;
+  if (!box || __v186Tab !== "transfer" || document.getElementById("v198-dual-btns")) return;
 
-  var activeLoans = __v197Loans.filter(function(x) { return x.status !== "repaid"; });
-  var loanRows = activeLoans.length
-    ? activeLoans.map(function(ln) {
-        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 8px;background:#fff;border:1px solid #fed7aa;border-radius:10px;margin-top:6px;">
-          <div>
-            <div style="font-size:11.5px;font-weight:900;color:#0f172a;">ID: ${ln.toUid} • <span style="color:#ea580c;">🪙 ${ln.amt.toLocaleString()}</span></div>
-            <div style="font-size:9.5px;color:#64748b;">Term: ${ln.days} • ${ln.date}</div>
-          </div>
-          <button type="button" onclick="markV197LoanRepaid('${ln.id}')" style="background:#16a34a;color:#fff;border:none;border-radius:99px;padding:4px 10px;font-size:10px;font-weight:900;cursor:pointer;">✅ Repaid</button>
-        </div>`;
-      }).join("")
-    : `<div style="font-size:10.5px;color:#9a3412;text-align:center;padding:6px 0;">No active Coin Loans right now.</div>`;
+  var trBtn = Array.from(box.querySelectorAll("button")).find(function(b) {
+    return b.textContent && b.textContent.trim() === "Transfer";
+  });
+  if (!trBtn) return;
 
-  box.insertAdjacentHTML("beforeend",
-    `<div id="v197-loan-section" style="margin-top:8px;padding:12px;background:linear-gradient(180deg,#fffbeb,#fff7ed);border:1.5px solid #f59e0b;border-radius:16px;display:flex;flex-direction:column;gap:8px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:13px;font-weight:900;color:#7c2d12;">🤝 Coin Loan (Liqii Kooyinii)</span>
-        <span style="background:#ea580c;color:#fff;font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:99px;">${activeLoans.length} Active</span>
-      </div>
+  var activeLoans = __v198Loans.filter(function(x) { return x.status !== "repaid"; });
+  var loanListHtml = activeLoans.length
+    ? `<div style="margin-top:10px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:14px;padding:10px;">
+        <div style="font-size:11.5px;font-weight:900;color:#7c2d12;margin-bottom:6px;">📋 Active Coin Loans (${activeLoans.length}):</div>
+        ${activeLoans.map(function(ln) {
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#fff;border:1px solid #fed7aa;border-radius:10px;margin-bottom:5px;">
+            <div>
+              <div style="font-size:11.5px;font-weight:900;color:#0f172a;">ID: ${ln.toUid} • <span style="color:#ea580c;">🪙 ${ln.amt.toLocaleString()}</span></div>
+              <div style="font-size:9.5px;color:#64748b;">${ln.date}</div>
+            </div>
+            <button type="button" onclick="markV198LoanRepaid('${ln.id}')" style="background:#16a34a;color:#fff;border:none;border-radius:99px;padding:4px 10px;font-size:10px;font-weight:900;cursor:pointer;">✅ Repaid</button>
+          </div>`;
+        }).join("")}
+      </div>`
+    : "";
 
-      <input id="v197-loan-uid" placeholder="Borrower User ID (or uses User ID above)" style="padding:8px 10px;border-radius:11px;border:1.5px solid #fdba74;background:#fff;font-size:12px;" />
-
-      <div style="display:flex;align-items:center;gap:6px;">
-        <div style="flex:1;display:flex;align-items:center;background:#fff;border:1.5px solid #fdba74;border-radius:11px;padding:5px 9px;">
-          <input id="v197-loan-mult" type="number" oninput="var v=Math.max(0,Math.floor(Number(this.value||0)));document.getElementById('v197-loan-calc').textContent=(v*1000).toLocaleString();" placeholder="Loan amount" style="width:100%;border:none;outline:none;font-size:12px;" />
-          <span style="font-size:11px;font-weight:900;white-space:nowrap;">×1,000 🪙</span>
-        </div>
-        <select id="v197-loan-days" style="padding:7px 8px;border-radius:11px;border:1.5px solid #fdba74;background:#fff;font-size:11px;font-weight:800;color:#7c2d12;">
-          <option value="7 Days">7 Days</option>
-          <option value="15 Days">15 Days</option>
-          <option value="30 Days">30 Days</option>
-        </select>
-      </div>
-      <div style="font-size:11px;font-weight:900;color:#ea580c;">Loan Total: = 🪙 <span id="v197-loan-calc">0</span></div>
-
-      <button type="button" onclick="sendV197CoinLoan()" style="background:linear-gradient(90deg,#7c2d12,#ea580c);color:#fde047;border:1.5px solid #fde047;border-radius:99px;padding:10px;font-size:12.5px;font-weight:900;cursor:pointer;">
-        🤝 Send Coin Loan (Liqii Ergi)
+  trBtn.outerHTML = `
+    <div id="v198-dual-btns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;">
+      <button type="button" onclick="runV198TransferOrLoan(false)" style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:11px 6px;font-size:13px;font-weight:900;cursor:pointer;">
+        Transfer
       </button>
-
-      <div style="border-top:1px dashed #fdba74;padding-top:6px;">
-        <div style="font-size:11px;font-weight:900;color:#7c2d12;">📋 Active Loans Tracker:</div>
-        ${loanRows}
-      </div>
-    </div>`
-  );
-}, 200);
+      <button type="button" onclick="runV198TransferOrLoan(true)" style="background:linear-gradient(90deg,#7c2d12,#b45309);color:#fde047;border:1.5px solid #fde047;border-radius:99px;padding:11px 6px;font-size:12.5px;font-weight:900;cursor:pointer;">
+        🤝 Send as Loan
+      </button>
+    </div>
+    ${loanListHtml}
+  `;
+}, 150);
 
 </script>
 <div id="modal-root"></div>
