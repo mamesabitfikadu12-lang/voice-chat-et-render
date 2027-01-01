@@ -10244,14 +10244,15 @@ openV194DirectCheckout = function(targetUid) {
 
 
 
-// === V198.0 SIDE-BY-SIDE [Transfer] & [🤝 Send as Loan] BUTTONS + ACTIVE LOANS ===
-var __v198Loans = JSON.parse(localStorage.getItem("v197_coin_loans") || "[]");
 
-function saveV198Loans() {
-  localStorage.setItem("v197_coin_loans", JSON.stringify(__v198Loans.slice(0, 60)));
+// === V199.0 BOTTOM [Transfer (Sell)] & [🤝 Lend as Loan] SIDE-BY-SIDE BUTTONS ===
+var __v199Loans = JSON.parse(localStorage.getItem("v197_coin_loans") || "[]");
+
+function saveV199Loans() {
+  localStorage.setItem("v197_coin_loans", JSON.stringify(__v199Loans.slice(0, 60)));
 }
 
-async function runV198TransferOrLoan(isLoan) {
+async function runV199TransferOrLoan(isLoan) {
   var toUid = (document.getElementById("v190-uid") && document.getElementById("v190-uid").value.trim()) || "";
   var mult = Math.floor(Number((document.getElementById("v190-mult") && document.getElementById("v190-mult").value) || 0));
   var amt = mult * 1000;
@@ -10275,14 +10276,14 @@ async function runV198TransferOrLoan(isLoan) {
     if (d && d.ok) {
       user.coins = d.sellerCoins;
       if (isLoan) {
-        __v198Loans.unshift({
+        __v199Loans.unshift({
           id: "LN_" + Date.now(),
           toUid: toUid,
           amt: amt,
           status: "unpaid",
           date: new Date().toLocaleDateString()
         });
-        saveV198Loans();
+        saveV199Loans();
       }
       if (typeof render === "function") render();
       if (typeof renderV186CoinSeller === "function") renderV186CoinSeller();
@@ -10297,27 +10298,25 @@ async function runV198TransferOrLoan(isLoan) {
   }
 }
 
-function markV198LoanRepaid(loanId) {
-  var item = __v198Loans.find(function(x) { return x.id === loanId; });
+function markV199LoanRepaid(loanId) {
+  var item = __v199Loans.find(function(x) { return x.id === loanId; });
   if (item) {
     item.status = "repaid";
-    saveV198Loans();
+    saveV199Loans();
     if (typeof renderV186CoinSeller === "function") renderV186CoinSeller();
     alert("✅ Loan marked as Repaid!");
   }
 }
 
-// Replace single "Transfer" button with side-by-side [Transfer] + [🤝 Send as Loan]
+// Target ONLY the bottom submit button (onclick="executeV190Transfer()") — NEVER the top tab!
 setInterval(function() {
   var box = document.getElementById("v186-seller-box");
-  if (!box || __v186Tab !== "transfer" || document.getElementById("v198-dual-btns")) return;
+  if (!box || __v186Tab !== "transfer" || document.getElementById("v199-bottom-btns")) return;
 
-  var trBtn = Array.from(box.querySelectorAll("button")).find(function(b) {
-    return b.textContent && b.textContent.trim() === "Transfer";
-  });
-  if (!trBtn) return;
+  var submitBtn = box.querySelector('button[onclick="executeV190Transfer()"]');
+  if (!submitBtn) return;
 
-  var activeLoans = __v198Loans.filter(function(x) { return x.status !== "repaid"; });
+  var activeLoans = __v199Loans.filter(function(x) { return x.status !== "repaid"; });
   var loanListHtml = activeLoans.length
     ? `<div style="margin-top:10px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:14px;padding:10px;">
         <div style="font-size:11.5px;font-weight:900;color:#7c2d12;margin-bottom:6px;">📋 Active Coin Loans (${activeLoans.length}):</div>
@@ -10327,19 +10326,19 @@ setInterval(function() {
               <div style="font-size:11.5px;font-weight:900;color:#0f172a;">ID: ${ln.toUid} • <span style="color:#ea580c;">🪙 ${ln.amt.toLocaleString()}</span></div>
               <div style="font-size:9.5px;color:#64748b;">${ln.date}</div>
             </div>
-            <button type="button" onclick="markV198LoanRepaid('${ln.id}')" style="background:#16a34a;color:#fff;border:none;border-radius:99px;padding:4px 10px;font-size:10px;font-weight:900;cursor:pointer;">✅ Repaid</button>
+            <button type="button" onclick="markV199LoanRepaid('${ln.id}')" style="background:#16a34a;color:#fff;border:none;border-radius:99px;padding:4px 10px;font-size:10px;font-weight:900;cursor:pointer;">✅ Repaid</button>
           </div>`;
         }).join("")}
       </div>`
     : "";
 
-  trBtn.outerHTML = `
-    <div id="v198-dual-btns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;">
-      <button type="button" onclick="runV198TransferOrLoan(false)" style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:11px 6px;font-size:13px;font-weight:900;cursor:pointer;">
-        Transfer
+  submitBtn.outerHTML = `
+    <div id="v199-bottom-btns" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;">
+      <button type="button" onclick="runV199TransferOrLoan(false)" style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:14px;padding:12px 6px;font-size:13px;font-weight:900;cursor:pointer;">
+        Transfer (Sell)
       </button>
-      <button type="button" onclick="runV198TransferOrLoan(true)" style="background:linear-gradient(90deg,#7c2d12,#b45309);color:#fde047;border:1.5px solid #fde047;border-radius:99px;padding:11px 6px;font-size:12.5px;font-weight:900;cursor:pointer;">
-        🤝 Send as Loan
+      <button type="button" onclick="runV199TransferOrLoan(true)" style="background:#fffbeb;color:#7c2d12;border:1.5px solid #f59e0b;border-radius:14px;padding:12px 6px;font-size:13px;font-weight:900;cursor:pointer;">
+        🤝 Lend as Loan
       </button>
     </div>
     ${loanListHtml}
