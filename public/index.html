@@ -8951,6 +8951,319 @@ setInterval(function() {
   }
 }, 250);
 
+
+// === V185.0 HALA COIN SELLER PORTAL, REGISTRATION, GREETING MESSAGE & ONLINE SERVICE DIRECTORY ===
+var __v185SellersCache = [];
+var __v185ActiveTab = "home"; // "home" | "transfer" | "recharge" | "exchange" | "greeting" | "register"
+
+async function fetchV185Sellers() {
+  try {
+    var r = await fetch("/api/coinsellers/list");
+    var d = await r.json();
+    if (d && d.ok && Array.isArray(d.sellers)) __v185SellersCache = d.sellers;
+  } catch (e) {}
+  return __v185SellersCache;
+}
+
+async function openCoinSellerPortal() {
+  await fetchV185Sellers();
+  var myUid = (typeof user !== "undefined" && user && user.uid) ? String(user.uid) : "";
+  var mySeller = __v185SellersCache.find(function(x) { return String(x.uid) === myUid; });
+  __v185ActiveTab = mySeller ? "home" : "register";
+  renderV185CoinSellerModal();
+}
+
+function switchV185SellerTab(tab) {
+  __v185ActiveTab = tab;
+  renderV185CoinSellerModal();
+}
+
+async function saveV185SellerProfile(isGreetingOnly) {
+  if (typeof user === "undefined" || !user) return;
+  var myUid = String(user.uid);
+  var existing = __v185SellersCache.find(function(x) { return String(x.uid) === myUid; }) || {};
+
+  var payload = {
+    uid: myUid,
+    shopName: isGreetingOnly ? (existing.shopName || user.name || ("Seller_" + myUid)) : ((document.getElementById("v185-reg-name").value || "").trim()),
+    whatsapp: isGreetingOnly ? (existing.whatsapp || "") : ((document.getElementById("v185-reg-wa").value || "").trim()),
+    methods: isGreetingOnly ? (existing.methods || ["CBE", "Telebirr"]) : Array.from(document.querySelectorAll(".v185-mchk:checked")).map(function(c){ return c.value; }),
+    greeting: isGreetingOnly ? (document.getElementById("v185-greet-txt").value || "") : ((document.getElementById("v185-reg-greet").value || ""))
+  };
+
+  if (!payload.shopName) { alert("Please enter your Coin Seller Shop Name!"); return; }
+
+  var r = await fetch("/api/coinsellers/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  var d = await r.json();
+  if (d && d.ok) {
+    await fetchV185Sellers();
+    __v185ActiveTab = "home";
+    renderV185CoinSellerModal();
+    alert("✅ Saved! Your Coin Seller profile & Greeting Message are now live in Recharge.");
+  }
+}
+
+function renderV185CoinSellerModal() {
+  var myUid = (typeof user !== "undefined" && user && user.uid) ? String(user.uid) : "1005167";
+  var myCoins = (typeof user !== "undefined" && user && typeof user.coins === "number") ? user.coins : 0;
+  var myPoints = (typeof user !== "undefined" && user && typeof user.points === "number") ? user.points : 0;
+  var mySeller = __v185SellersCache.find(function(x) { return String(x.uid) === myUid; });
+
+  var bodyHtml = "";
+
+  // A. NEW SELLER REGISTRATION VIEW (When user is not yet registered as a Coin Seller)
+  if (__v185ActiveTab === "register" || !mySeller) {
+    var banks = ["CBE", "Telebirr", "Awash", "Dashen", "Coop"].map(function(b) {
+      return `<label style="display:inline-flex;align-items:center;gap:4px;background:#fff7ed;border:1px solid #fdba74;padding:4px 8px;border-radius:99px;font-size:10.5px;font-weight:800;color:#7c2d12;">
+        <input type="checkbox" class="v185-mchk" value="${b}" checked /> ${b}
+      </label>`;
+    }).join("");
+
+    bodyHtml = `
+      <div style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #f59e0b;border-radius:16px;padding:12px;margin-bottom:10px;">
+        <div style="font-size:14px;font-weight:900;color:#7c2d12;">👑 Register as Official Coin Seller</div>
+        <div style="font-size:10.5px;color:#9a3412;margin-top:2px;">Set your Payment Methods & Greeting Message to appear in Official Agency Recharge!</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <input id="v185-reg-name" placeholder="Seller / Agency Name (e.g. Tofa Coin Seller)" style="padding:9px 11px;border-radius:12px;border:1.5px solid #fdba74;font-size:12px;" />
+        <input id="v185-reg-wa" placeholder="WhatsApp Number (e.g. 251925968861)" style="padding:9px 11px;border-radius:12px;border:1.5px solid #fdba74;font-size:12px;" />
+        <div style="font-size:11px;font-weight:900;color:#0f172a;">Select Payment Methods:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">${banks}</div>
+        <div style="font-size:11px;font-weight:900;color:#0f172a;">Greeting Message (Auto-sent to new buyers):</div>
+        <textarea id="v185-reg-greet" rows="4" placeholder="" style="padding:9px 11px;border-radius:12px;border:1.5px solid #fdba74;font-size:12px;width:100%;box-sizing:border-box;"></textarea>
+        <button onclick="saveV185SellerProfile(false)" style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:11px;font-size:13px;font-weight:900;cursor:pointer;">
+          ✅ Register & Publish Coin Seller
+        </button>
+      </div>
+    `;
+  }
+  // B. GREETING MESSAGE SETTINGS VIEW (Empty box by default so seller writes their own info!)
+  else if (__v185ActiveTab === "greeting") {
+    bodyHtml = `
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <button onclick="switchV185SellerTab('home')" style="background:#f1f5f9;border:none;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:900;cursor:pointer;">‹ Back</button>
+          <span style="font-size:13px;font-weight:900;color:#0f172a;">Edit Message</span>
+          <span style="width:40px;"></span>
+        </div>
+        <textarea id="v185-greet-txt" rows="7" placeholder="" style="width:100%;box-sizing:border-box;padding:12px;border-radius:16px;border:1.5px solid #fdba74;background:#fff;font-size:12.5px;color:#0f172a;">${mySeller.greeting || ""}</textarea>
+        <div style="font-size:10.5px;color:#64748b;line-height:1.4;">
+          • Customize your greeting message with your Coin prices, Bank & Telebirr accounts.<br/>
+          • This message is automatically sent when a new user opens a private chat with you.
+        </div>
+        <button onclick="saveV185SellerProfile(true)" style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:11px;font-size:13px;font-weight:900;cursor:pointer;margin-top:6px;">
+          Save
+        </button>
+      </div>
+    `;
+  }
+  // C. HALA-STYLE COIN SELLER MAIN DASHBOARD (Matches image_t-V4wo.png in App Gold/Orange Palette)
+  else {
+    var tabBar = ["home", "transfer", "recharge", "exchange"].map(function(t) {
+      var labels = { home: "Overview", transfer: "Transfer", recharge: "Recharge", exchange: "Exchange" };
+      var act = __v185ActiveTab === t;
+      return `<button onclick="switchV185SellerTab('${t}')" style="flex:1;padding:7px 4px;border:none;border-radius:99px;font-size:11px;font-weight:900;cursor:pointer;background:${act?'linear-gradient(90deg,#ea580c,#f59e0b)':'#f1f5f9'};color:${act?'#fff':'#475569'};">${labels[t]}</button>`;
+    }).join("");
+
+    var subView = "";
+    if (__v185ActiveTab === "home") {
+      subView = `
+        <div style="background:#fff;border:1px solid #fed7aa;border-radius:16px;padding:12px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:800;color:#64748b;">Balance</span>
+            <span onclick="switchV185SellerTab('transfer')" style="border:1.5px solid #f59e0b;color:#ea580c;border-radius:99px;padding:2px 12px;font-size:10.5px;font-weight:900;cursor:pointer;">Details</span>
+          </div>
+          <div style="font-size:22px;font-weight:900;color:#0f172a;margin:6px 0 10px;">🪙 ${myCoins.toLocaleString()}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid #f1f5f9;">
+            <span style="font-size:11.5px;font-weight:900;color:#ea580c;">💳 Payment Method</span>
+            <span style="font-size:11px;font-weight:800;color:#0f172a;">🇪🇹 ${(mySeller.methods || ["CBE","Telebirr"]).join(" • ")} ›</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:14px;">
+            <div onclick="switchV185SellerTab('transfer')" style="cursor:pointer;background:#fff7ed;padding:8px;border-radius:12px;">
+              <div style="font-size:20px;">📤</div>
+              <div style="font-size:11px;font-weight:900;color:#7c2d12;margin-top:2px;">Transfer</div>
+            </div>
+            <div onclick="switchV185SellerTab('recharge')" style="cursor:pointer;background:#fff7ed;padding:8px;border-radius:12px;">
+              <div style="font-size:20px;">💳</div>
+              <div style="font-size:11px;font-weight:900;color:#7c2d12;margin-top:2px;">Recharge</div>
+            </div>
+            <div onclick="switchV185SellerTab('exchange')" style="cursor:pointer;background:#fff7ed;padding:8px;border-radius:12px;">
+              <div style="font-size:20px;">⇄</div>
+              <div style="font-size:11px;font-weight:900;color:#7c2d12;margin-top:2px;">Exchange</div>
+            </div>
+          </div>
+        </div>
+        <div onclick="switchV185SellerTab('greeting')" style="background:#fff;border:1.5px solid #fdba74;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+          <div>
+            <div style="font-size:12.5px;font-weight:900;color:#0f172a;">Greeting Message Settings</div>
+            <div style="font-size:10px;color:#64748b;margin-top:2px;">${mySeller.greeting ? 'Configured ✓ (Tap to edit)' : 'Empty — Tap to set your auto-reply message'}</div>
+          </div>
+          <span style="font-size:16px;color:#ea580c;font-weight:900;">›</span>
+        </div>
+      `;
+    } else if (__v185ActiveTab === "transfer") {
+      subView = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input id="v185-tr-uid" placeholder="Enter Buyer User ID (e.g. 2772182)" style="padding:9px 11px;border-radius:12px;border:1.5px solid #fdba74;font-size:12px;" />
+          <input id="v185-tr-amt" type="number" placeholder="Coin Amount (e.g. 100000)" style="padding:9px 11px;border-radius:12px;border:1.5px solid #fdba74;font-size:12px;" />
+          <button onclick="executeV185CoinTransfer()" style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:11px;font-size:13px;font-weight:900;cursor:pointer;">
+            Transfer Coins
+          </button>
+        </div>
+      `;
+    } else if (__v185ActiveTab === "recharge") {
+      var packs = [
+        { c: 990000, p: "$100" }, { c: 1980000, p: "$200" },
+        { c: 9900000, p: "$1000" }, { c: 14850000, p: "$1500" },
+        { c: 30000000, p: "$3000 (Senior)" }
+      ].map(function(pk) {
+        return `<div onclick="alert('Contact Official Admin (WhatsApp: +251919108311) to top up ${pk.c.toLocaleString()} Coins (${pk.p})')" style="background:#fff7ed;border:1.5px solid #fdba74;border-radius:12px;padding:10px;text-align:center;cursor:pointer;">
+          <div style="font-size:13px;font-weight:900;color:#7c2d12;">🪙 ${pk.c.toLocaleString()}</div>
+          <div style="font-size:10.5px;color:#ea580c;font-weight:800;margin-top:2px;">${pk.p}</div>
+        </div>`;
+      }).join("");
+      subView = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${packs}</div>`;
+    } else if (__v185ActiveTab === "exchange") {
+      subView = `
+        <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:10px;margin-bottom:8px;">
+          <div style="font-size:11.5px;font-weight:900;color:#7c2d12;">My Points: 💎 ${myPoints.toLocaleString()}</div>
+          <div style="font-size:10px;color:#9a3412;">100,000 Points = 98,000 Coins</div>
+        </div>
+        <button onclick="if(typeof openPointsModal==='function')openPointsModal();" style="width:100%;background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:10px;font-size:12.5px;font-weight:900;cursor:pointer;">
+          Exchange Points to Coins
+        </button>
+      `;
+    }
+
+    bodyHtml = `
+      <!-- Seller Header Card -->
+      <div style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #f59e0b;border-radius:16px;padding:10px 12px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ea580c);border:2px solid #fde047;display:flex;align-items:center;justify-content:center;font-size:24px;">👑</div>
+          <div>
+            <div style="font-size:14px;font-weight:900;color:#0f172a;">${mySeller.shopName}</div>
+            <div style="font-size:10.5px;color:#64748b;font-weight:700;">ID: ${myUid} • ${mySeller.level}</div>
+          </div>
+        </div>
+        <button onclick="switchV185SellerTab('register')" style="background:#ea580c;color:#fff;border:none;border-radius:99px;padding:5px 11px;font-size:10px;font-weight:900;cursor:pointer;">Edit</button>
+      </div>
+      <div style="display:flex;gap:5px;margin-bottom:10px;">${tabBar}</div>
+      ${subView}
+    `;
+  }
+
+  if (typeof openModal === "function") {
+    openModal("🪙 Coin Seller", bodyHtml);
+  }
+}
+
+async function executeV185CoinTransfer() {
+  var toUid = (document.getElementById("v185-tr-uid").value || "").trim();
+  var amt = Math.round(Number(document.getElementById("v185-tr-amt").value || 0));
+  if (!toUid || amt < 1000) { alert("Enter valid User ID and at least 1,000 Coins!"); return; }
+  if (!user || (user.coins || 0) < amt) { alert("Insufficient Coins!"); return; }
+
+  var r = await fetch("/api/coinseller/transfer", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sellerUid: user.uid, buyerUid: toUid, amount: amt, isLoan: false })
+  });
+  var d = await r.json();
+  if (d && d.ok) {
+    user.coins = d.sellerCoins;
+    if (typeof render === "function") render();
+    renderV185CoinSellerModal();
+    alert("✅ Transferred " + amt.toLocaleString() + " Coins to ID: " + toUid + "!");
+  } else {
+    alert((d && d.error) || "Transfer failed");
+  }
+}
+
+// Inject Hala-style "Online Service / Official Coin Sellers Directory" inside Recharge modal
+setInterval(async function() {
+  var modal = document.getElementById("modal-root");
+  if (!modal || !modal.innerHTML) return;
+  var mTxt = modal.textContent || "";
+
+  if ((mTxt.indexOf("Official Agency") !== -1 || mTxt.indexOf("Recharge Coins") !== -1) && !document.getElementById("v185-sellers-dir")) {
+    var list = await fetchV185Sellers();
+    if (!list.length) return;
+    var cards = list.map(function(s) {
+      var mTags = (s.methods || ["CBE","Telebirr"]).map(function(m) {
+        return `<span style="background:#fff7ed;color:#7c2d12;border:1px solid #fdba74;font-size:9px;font-weight:900;padding:1px 6px;border-radius:6px;">${m}</span>`;
+      }).join(" ");
+      var waLink = s.whatsapp ? `https://wa.me{s.whatsapp}` : "https://wa.me";
+      return `<div style="background:#fff;border:1.5px solid #fdba74;border-radius:16px;padding:11px;margin-bottom:9px;box-shadow:0 3px 10px rgba(0,0,0,0.06);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ea580c);border:2px solid #fde047;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">👑</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13.5px;font-weight:900;color:#0f172a;">${s.shopName}</div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:2px;">
+              <span style="font-size:10.5px;color:#64748b;font-weight:700;">ID: ${s.uid}</span>
+              <span style="background:linear-gradient(90deg,#f59e0b,#ea580c);color:#fff;font-size:9px;font-weight:900;padding:1px 8px;border-radius:99px;">👑 ${s.level}</span>
+            </div>
+            <div style="font-size:10px;color:#ea580c;font-weight:800;margin-top:2px;">${s.salesLabel}</div>
+          </div>
+        </div>
+        <div style="margin-top:8px;padding-top:7px;border-top:1px solid #f1f5f9;font-size:10.5px;color:#475569;font-weight:800;">
+          Payment Method : ${mTags}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;">
+          <a href="${waLink}" target="_blank" style="background:#22c55e;color:#fff;text-decoration:none;border-radius:99px;padding:7px 0;font-size:11.5px;font-weight:900;text-align:center;">🟢 WhatsApp</a>
+          <button onclick="openV185SellerChat('${s.uid}','${s.shopName.replace(/'/g,'')}')" style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:7px 0;font-size:11.5px;font-weight:900;cursor:pointer;">💬 Chat</button>
+        </div>
+      </div>`;
+    }).join("");
+
+    var container = modal.querySelector('div[style*="overflow-y"]') || modal.lastElementChild;
+    if (container) {
+      container.insertAdjacentHTML("beforeend",
+        `<div id="v185-sellers-dir" style="margin-top:12px;">
+          <div style="font-size:12px;font-weight:900;color:#7c2d12;margin-bottom:8px;">🏪 Verified Coin Sellers & Agencies (${list.length})</div>
+          ${cards}
+        </div>`
+      );
+    }
+  }
+}, 300);
+
+function openV185SellerChat(sellerUid, sellerName) {
+  var seller = __v185SellersCache.find(function(x) { return String(x.uid) === String(sellerUid); });
+  var autoGreet = (seller && seller.greeting) ? seller.greeting : "";
+  if (typeof openModal === "function") {
+    openModal("💬 " + sellerName + " (ID: " + sellerUid + ")",
+      `<div style="display:flex;flex-direction:column;gap:8px;">
+        <div id="v185-buyer-feed" style="min-height:130px;max-height:230px;overflow-y:auto;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:10px;font-size:12px;">
+          ${autoGreet ? `<div style="background:#fff;border:1px solid #fdba74;border-radius:12px;padding:8px 10px;color:#0f172a;margin-bottom:6px;white-space:pre-line;"><b>${sellerName}:</b>\n${autoGreet}</div>` : '<div style="color:#94a3b8;font-size:11px;">Say Hi to buy Coins directly from ' + sellerName + '...</div>'}
+        </div>
+        <div style="display:flex;gap:6px;">
+          <input id="v185-buyer-inp" placeholder="Write message to ${sellerName}..." style="flex:1;padding:8px 11px;border-radius:99px;border:1.5px solid #fdba74;font-size:12px;" />
+          <button id="v185-buyer-send" style="background:#ea580c;color:#fff;border:none;border-radius:99px;padding:0 15px;font-weight:900;cursor:pointer;">➤</button>
+        </div>
+      </div>`
+    );
+    document.getElementById("v185-buyer-send").onclick = function() {
+      var txt = (document.getElementById("v185-buyer-inp").value || "").trim();
+      if (!txt) return;
+      document.getElementById("v185-buyer-inp").value = "";
+      var feed = document.getElementById("v185-buyer-feed");
+      feed.insertAdjacentHTML("beforeend", `<div style="text-align:right;margin-bottom:5px;"><span style="background:#ea580c;color:#fff;padding:6px 10px;border-radius:12px;display:inline-block;">${txt}</span></div>`);
+      feed.scrollTop = feed.scrollHeight;
+      if (user) {
+        fetch("/api/messages/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fromUid: String(user.uid), fromName: user.name || "Buyer", toUid: String(sellerUid), text: txt })
+        }).catch(function(){});
+      }
+    };
+  }
+}
+
 </script>
 <div id="modal-root"></div>
 </body>

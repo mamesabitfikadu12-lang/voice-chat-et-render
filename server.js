@@ -224,6 +224,47 @@ app.post("/api/payroll/decide", (req, res) => {
   res.json({ ok: true, item });
 });
 
+
+// === V185.0 COIN SELLER REGISTRATION, GREETING MESSAGE & ONLINE SERVICE DIRECTORY ===
+if (typeof __v185Sellers === "undefined") {
+  global.__v185Sellers = {
+    "1005167": {
+      uid: "1005167",
+      shopName: "Tofa Official Coin Seller",
+      whatsapp: "251925968861",
+      level: "Senior Seller",
+      salesLabel: "Recent 30-Day Coin Sales 1B+",
+      methods: ["CBE", "Telebirr", "Awash", "Dashen", "Coop"],
+      greeting: "Welcome to Voice Chat ET! CBE: 1000364929823 | Telebirr: 0925968861. Say Hi for instant Coins!"
+    }
+  };
+}
+
+app.get("/api/coinsellers/list", (req, res) => {
+  const dir = (typeof db !== "undefined" && db.coinSellers) ? db.coinSellers : global.__v185Sellers;
+  res.json({ ok: true, sellers: Object.values(dir) });
+});
+
+app.post("/api/coinsellers/register", (req, res) => {
+  const { uid, shopName, whatsapp, methods, greeting } = req.body || {};
+  const sUid = String(uid || "").trim();
+  if (!sUid || !shopName) return res.status(400).json({ ok: false, error: "Shop name required" });
+
+  const dir = (typeof db !== "undefined") ? (db.coinSellers = db.coinSellers || global.__v185Sellers) : global.__v185Sellers;
+  const existing = dir[sUid] || {};
+  dir[sUid] = {
+    uid: sUid,
+    shopName: String(shopName).trim(),
+    whatsapp: String(whatsapp || existing.whatsapp || "").replace(/[^0-9]/g, ""),
+    level: existing.level || (sUid === "1005167" ? "Senior Seller" : "Standard Seller"),
+    salesLabel: existing.salesLabel || "Recent 30-Day Coin Sales 100M+",
+    methods: Array.isArray(methods) && methods.length ? methods : (existing.methods || ["CBE", "Telebirr"]),
+    greeting: typeof greeting === "string" ? greeting : (existing.greeting || "")
+  };
+  if (typeof saveDB === "function") saveDB();
+  res.json({ ok: true, seller: dir[sUid] });
+});
+
 app.post("/api/call/invite", (req, res) => {
   const { fromUid, fromName, toUid, toName } = req.body || {};
   if (!fromUid || !toUid) return res.status(400).json({ ok: false });
