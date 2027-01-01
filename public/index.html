@@ -8985,7 +8985,7 @@ document.addEventListener("click", async function(e) {
   }
 
   // 2. "Official Coin Seller > More" inside Recharge -> Show ONLY registered Coin Sellers (empty if none!)
-  if (!e.target.closest("#v186-seller-box") && !document.getElementById("v186-seller-box") && (txt === "More" || txt.indexOf("More ›") !== -1) &&
+  if ((txt === "More" || txt.indexOf("More ›") !== -1 || txt.indexOf("Official Coin Seller") !== -1) &&
       document.getElementById("modal-root") && (document.getElementById("modal-root").textContent || "").indexOf("Official Coin Seller") !== -1) {
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -9189,6 +9189,7 @@ async function runV186Transfer() {
 
 // Show ONLY registered Coin Sellers when "Official Coin Seller > More" is tapped (empty if 0 registered!)
 function openV186RegisteredSellersMore() {
+  if (document.getElementById("v186-seller-box")) return;
   var content = __v186Sellers.length
     ? __v186Sellers.map(function(s) {
         var mTags = (s.methods || ["CBE","Telebirr"]).map(function(m) {
