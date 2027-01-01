@@ -9430,6 +9430,322 @@ renderV186CoinSeller = function() {
   }
 };
 
+
+// === V190.0 EXACT 4 HALA COIN SELLER SCREENS AFTER REGISTRATION (DASHBOARD, TRANSFER x1000, RECHARGE GRID, EXCHANGE GRID) ===
+var __v190SelectedPack = 0;
+var __v190SelectedEx = 0;
+
+renderV186CoinSeller = function() {
+  var myUid = (typeof user !== "undefined" && user && user.uid) ? String(user.uid) : "1005167";
+  var myCoins = (typeof user !== "undefined" && user && typeof user.coins === "number") ? user.coins : 0;
+  var myPoints = (typeof user !== "undefined" && user && typeof user.points === "number") ? user.points : 0;
+  var mine = (__v186Sellers || []).find(function(x) { return String(x.uid) === myUid; });
+
+  var html = "";
+
+  // 1. REGISTRATION SCREEN (Shown BEFORE user registers as Coin Seller)
+  if (__v186Tab === "register" || !mine) {
+    var banks = ["CBE", "Telebirr", "Awash", "Dashen", "Coop"].map(function(b) {
+      return `<label style="display:inline-flex;align-items:center;gap:4px;background:#fff7ed;border:1px solid #fdba74;padding:4px 9px;border-radius:99px;font-size:10.5px;font-weight:800;color:#7c2d12;">
+        <input type="checkbox" class="v186-mchk" value="${b}" checked /> ${b}
+      </label>`;
+    }).join("");
+
+    html = `
+      <div id="v186-seller-box" style="display:flex;flex-direction:column;gap:9px;">
+        <div style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #f59e0b;border-radius:14px;padding:10px 12px;">
+          <div style="font-size:13.5px;font-weight:900;color:#7c2d12;">👑 Register as Official Coin Seller</div>
+          <div style="font-size:10.5px;color:#9a3412;margin-top:2px;">Complete registration to unlock your Coin Seller Dashboard, Transfer, Recharge & Exchange!</div>
+        </div>
+        <input id="v186-shop" value="${mine ? mine.shopName : ''}" placeholder="Coin Seller / Agency Name" style="padding:9px 11px;border-radius:12px;border:1.5px solid #fdba74;font-size:12px;" />
+        <input id="v186-wa" value="${mine ? mine.whatsapp : ''}" placeholder="WhatsApp Number (e.g. 2519...)" style="padding:9px 11px;border-radius:12px;border:1.5px solid #fdba74;font-size:12px;" />
+        <div style="font-size:11px;font-weight:900;color:#0f172a;">Payment Methods:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">${banks}</div>
+        <div style="font-size:11px;font-weight:900;color:#0f172a;">Greeting Message (Auto-sent when buyers chat you):</div>
+        <textarea id="v186-greet-reg" rows="4" placeholder="" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:12px;border:1.5px solid #fdba74;font-size:12px;">${mine ? (mine.greeting || '') : ''}</textarea>
+        <button type="button" onclick="submitV186SellerSave(false)" style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:11px;font-size:13px;font-weight:900;cursor:pointer;">
+          ✅ Save & Activate Coin Seller
+        </button>
+      </div>
+    `;
+  }
+  // 2. GREETING MESSAGE EDITOR SCREEN (Empty box by default)
+  else if (__v186Tab === "greeting") {
+    html = `
+      <div id="v186-seller-box" style="display:flex;flex-direction:column;gap:9px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <button type="button" onclick="switchV186Tab('home')" style="background:#f1f5f9;border:none;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:900;cursor:pointer;">‹ Back</button>
+          <span style="font-size:13px;font-weight:900;">Edit Message</span>
+          <span style="width:40px;"></span>
+        </div>
+        <textarea id="v186-greet-edit" rows="7" placeholder="" style="width:100%;box-sizing:border-box;padding:12px;border-radius:16px;border:1.5px solid #fdba74;font-size:12.5px;color:#0f172a;">${mine.greeting || ""}</textarea>
+        <div style="font-size:10.5px;color:#64748b;line-height:1.4;">
+          • Customize your greeting message with your Coin prices, Bank & Telebirr accounts.<br/>
+          • Automatically sent when a new user starts a private chat with you.
+        </div>
+        <button type="button" onclick="submitV186SellerSave(true)" style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:11px;font-size:13px;font-weight:900;cursor:pointer;">
+          Save
+        </button>
+      </div>
+    `;
+  }
+  // 3. SCREEN 1 AFTER REGISTRATION: HALA COIN SELLER MAIN DASHBOARD (Matches image_JmWak7.png)
+  else if (__v186Tab === "home") {
+    html = `
+      <div id="v186-seller-box" style="display:flex;flex-direction:column;gap:10px;">
+        <!-- Top Profile Row: Avatar + Name + ID + Level Up -->
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ea580c);border:2.5px solid #fde047;display:flex;align-items:center;justify-content:center;font-size:25px;">👑</div>
+            <div>
+              <div style="font-size:15px;font-weight:900;color:#0f172a;">${mine.shopName}</div>
+              <div style="font-size:11px;color:#64748b;font-weight:700;margin-top:2px;">ID:${myUid} 📋</div>
+            </div>
+          </div>
+          <button type="button" onclick="switchV186Tab('recharge')" style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:6px 14px;font-size:11px;font-weight:900;cursor:pointer;">Level Up</button>
+        </div>
+        <div style="font-size:11px;color:#64748b;font-weight:800;">Current level: <b style="color:#ea580c;">${mine.level}</b></div>
+
+        <!-- Balance + Payment Method + Transfer / Recharge / Exchange Card -->
+        <div style="background:linear-gradient(180deg,#fffbeb,#fff);border:1.5px solid #fdba74;border-radius:18px;padding:13px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12.5px;font-weight:900;color:#0f172a;">Balance</span>
+            <button type="button" onclick="switchV186Tab('transfer')" style="background:#fff;border:1.5px solid #f59e0b;color:#ea580c;border-radius:99px;padding:3px 13px;font-size:10.5px;font-weight:900;cursor:pointer;">Details</button>
+          </div>
+          <div style="font-size:22px;font-weight:900;color:#0f172a;margin:8px 0 12px;">🪙 ${myCoins.toLocaleString()}</div>
+          <div onclick="switchV186Tab('register')" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #fed7aa;border-bottom:1px solid #fed7aa;cursor:pointer;">
+            <span style="font-size:12px;font-weight:900;color:#0f172a;">💳 Payment Method</span>
+            <span style="font-size:12px;font-weight:800;color:#ea580c;">🇪🇹 ${(mine.methods || ["CBE","Telebirr"]).join(" • ")} ›</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:14px;">
+            <div onclick="switchV186Tab('transfer')" style="cursor:pointer;">
+              <div style="width:42px;height:42px;border-radius:14px;background:#fff7ed;border:1px solid #fdba74;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:20px;">📤</div>
+              <div style="font-size:11.5px;font-weight:800;color:#0f172a;margin-top:5px;">Transfer</div>
+            </div>
+            <div onclick="switchV186Tab('recharge')" style="cursor:pointer;">
+              <div style="width:42px;height:42px;border-radius:14px;background:#fff7ed;border:1px solid #fdba74;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:20px;">💳</div>
+              <div style="font-size:11.5px;font-weight:800;color:#0f172a;margin-top:5px;">Recharge</div>
+            </div>
+            <div onclick="switchV186Tab('exchange')" style="cursor:pointer;">
+              <div style="width:42px;height:42px;border-radius:14px;background:#fff7ed;border:1px solid #fdba74;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:20px;">⇄</div>
+              <div style="font-size:11.5px;font-weight:800;color:#0f172a;margin-top:5px;">Exchange</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Greeting Message Settings Row -->
+        <div onclick="switchV186Tab('greeting')" style="background:#fff;border:1.5px solid #fdba74;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+          <span style="font-size:13px;font-weight:900;color:#0f172a;">Greeting Message Settings</span>
+          <span style="font-size:16px;color:#ea580c;font-weight:900;">›</span>
+        </div>
+
+        <!-- Royal Coin Seller Promo Banner -->
+        <div onclick="switchV186Tab('transfer')" style="background:linear-gradient(90deg,#7c2d12,#ea580c,#f59e0b);border:1.5px solid #fde047;border-radius:14px;padding:12px;text-align:center;color:#fff;cursor:pointer;">
+          <div style="font-size:13.5px;font-weight:900;color:#fde047;">👑 OFFICIAL COIN SELLER PORTAL 👑</div>
+          <div style="font-size:10.5px;margin-top:2px;">Sell Coins directly to Users & Sub-Sellers • 0% Transfer Fee</div>
+        </div>
+      </div>
+    `;
+  }
+  // 4. SCREENS 2, 3, 4: TRANSFER (x1,000) | RECHARGE ($100-$3000) | EXCHANGE (POINTS -> COINS)
+  else {
+    var topTabs = ["transfer", "recharge", "exchange"].map(function(t) {
+      var names = { transfer: "Transfer", recharge: "Recharge", exchange: "Exchange" };
+      var act = __v186Tab === t;
+      return `<button type="button" onclick="switchV186Tab('${t}')" style="flex:1;padding:7px 4px;border:none;border-radius:99px;font-size:11.5px;font-weight:900;cursor:pointer;background:${act?'#fff':'transparent'};color:${act?'#ea580c':'#64748b'};box-shadow:${act?'0 2px 6px rgba(0,0,0,0.08)':'none'};">${names[t]}</button>`;
+    }).join("");
+
+    var tabContent = "";
+
+    // SCREEN 2: TRANSFER (Matches image_fdwDxl.png: Sales Method User/Coinseller, User ID + Check, Enter amount x1,000 = Coins)
+    if (__v186Tab === "transfer") {
+      tabContent = `
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:900;color:#0f172a;">
+            <span>Sales Method :</span>
+            <label style="cursor:pointer;display:flex;align-items:center;gap:4px;"><input type="radio" name="v190-smode" value="User" checked /> User</label>
+            <label style="cursor:pointer;display:flex;align-items:center;gap:4px;"><input type="radio" name="v190-smode" value="Coinseller" /> Coinseller</label>
+          </div>
+          <div style="font-size:12px;font-weight:900;color:#0f172a;">User ID:</div>
+          <div style="display:flex;align-items:center;background:#f8fafc;border:1.5px solid #fdba74;border-radius:12px;padding:4px 10px;">
+            <input id="v190-uid" placeholder="Enter User ID" style="flex:1;border:none;background:transparent;padding:6px 4px;font-size:12.5px;outline:none;" />
+            <button type="button" onclick="checkV190Buyer()" style="background:none;border:none;color:#ea580c;font-weight:900;font-size:12px;cursor:pointer;">Check</button>
+          </div>
+          <div id="v190-buyer-lbl" style="font-size:10.5px;color:#64748b;font-weight:700;"></div>
+
+          <div style="font-size:12px;font-weight:900;color:#0f172a;">Coin Amount:</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="flex:1;display:flex;align-items:center;background:#f8fafc;border:1.5px solid #fdba74;border-radius:12px;padding:6px 10px;">
+              <input id="v190-mult" type="number" oninput="var v=Math.max(0,Math.floor(Number(this.value||0)));document.getElementById('v190-calc-coins').textContent=(v*1000).toLocaleString();" placeholder="Enter amount" style="width:100%;border:none;background:transparent;font-size:12.5px;outline:none;" />
+              <span style="font-size:11.5px;font-weight:900;color:#0f172a;white-space:nowrap;">×1,000 🪙</span>
+            </div>
+            <span style="font-size:12px;font-weight:900;color:#ea580c;white-space:nowrap;">= 🪙 <b id="v190-calc-coins">0</b></span>
+          </div>
+          <div style="font-size:10.5px;color:#ef4444;font-weight:700;">Please enter a multiple of 1</div>
+
+          <button type="button" onclick="executeV190Transfer()" style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:11px;font-size:13.5px;font-weight:900;cursor:pointer;">
+            Transfer
+          </button>
+          <div onclick="alert('Transfer History: ' + (__v189Transfers ? __v189Transfers.length : 0) + ' transactions')" style="text-align:center;font-size:12px;font-weight:900;color:#ea580c;cursor:pointer;margin-top:2px;">
+            Transfer Detail ›
+          </div>
+        </div>
+      `;
+    }
+    // SCREEN 3: RECHARGE GRID (Matches image_6pMEx-.png: Custom Recharge + 990k/$100 .. 30M/$3000 Senior Seller)
+    else if (__v186Tab === "recharge") {
+      var packs = [
+        { label: "Custom Recharge", sub: "Enter amount", coins: 0, badge: "" },
+        { label: "🪙 990,000", sub: "$100", coins: 990000, badge: "" },
+        { label: "🪙 1,980,000", sub: "$200", coins: 1980000, badge: "" },
+        { label: "🪙 9,900,000", sub: "$1000", coins: 9900000, badge: "" },
+        { label: "🪙 14,850,000", sub: "$1500", coins: 14850000, badge: "" },
+        { label: "🪙 30,000,000", sub: "$3000", coins: 30000000, badge: "Senior Seller" }
+      ];
+      var pGrid = packs.map(function(p, idx) {
+        var sel = __v190SelectedPack === idx;
+        return `<div onclick="__v190SelectedPack=${idx};renderV186CoinSeller();" style="position:relative;background:${sel?'#fff7ed':'#f8fafc'};border:2px solid ${sel?'#ea580c':'#e2e8f0'};border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;">
+          ${p.badge ? `<span style="position:absolute;top:-8px;right:6px;background:#f59e0b;color:#fff;font-size:8.5px;font-weight:900;padding:1px 7px;border-radius:99px;">${p.badge}</span>` : ''}
+          <div style="font-size:12.5px;font-weight:900;color:#0f172a;">${p.label}</div>
+          <div style="font-size:11px;color:#64748b;font-weight:700;margin-top:3px;">${p.sub}</div>
+        </div>`;
+      }).join("");
+
+      tabContent = `
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12.5px;font-weight:900;color:#0f172a;">💳 Payment Method</span>
+            <span style="font-size:12px;color:#ea580c;font-weight:900;">CBE • Telebirr • USDT ›</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${pGrid}</div>
+          <button type="button" onclick="alert('Contact Official Admin (+251919108311) to complete your Coin Seller Wholesale Recharge!')" style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:11px;font-size:13.5px;font-weight:900;cursor:pointer;margin-top:4px;">
+            Recharge
+          </button>
+          <div style="text-align:center;font-size:12px;font-weight:900;color:#ea580c;cursor:pointer;">Recharge Details ›</div>
+        </div>
+      `;
+    }
+    // SCREEN 4: EXCHANGE GRID (Matches image_lCu2qR.png: My Points + 980,000 <-> 1,000,000 .. 30,000,000 Senior Seller)
+    else if (__v186Tab === "exchange") {
+      var exList = [
+        { coins: 0, pts: 0, label: "Custom Exchange", sub: "Enter Points", badge: "" },
+        { coins: 980000, pts: 1000000, label: "🪙 980,000", sub: "💎 1,000,000", badge: "" },
+        { coins: 1960000, pts: 2000000, label: "🪙 1,960,000", sub: "💎 2,000,000", badge: "" },
+        { coins: 9800000, pts: 10000000, label: "🪙 9,800,000", sub: "💎 10,000,000", badge: "" },
+        { coins: 14700000, pts: 15000000, label: "🪙 14,700,000", sub: "💎 15,000,000", badge: "" },
+        { coins: 30000000, pts: 30000000, label: "🪙 30,000,000", sub: "💎 30,000,000", badge: "Senior Seller" }
+      ];
+      var eGrid = exList.map(function(ex, idx) {
+        var sel = __v190SelectedEx === idx;
+        return `<div onclick="__v190SelectedEx=${idx};renderV186CoinSeller();" style="position:relative;background:${sel?'#fff7ed':'#f8fafc'};border:2px solid ${sel?'#ea580c':'#e2e8f0'};border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;">
+          ${ex.badge ? `<span style="position:absolute;top:-8px;right:6px;background:#f59e0b;color:#fff;font-size:8.5px;font-weight:900;padding:1px 7px;border-radius:99px;">${ex.badge}</span>` : ''}
+          <div style="font-size:12.5px;font-weight:900;color:#0f172a;">${ex.label}</div>
+          <div style="font-size:11px;color:#64748b;font-weight:700;margin-top:3px;">${ex.sub}</div>
+        </div>`;
+      }).join("");
+
+      tabContent = `
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:12.5px;font-weight:900;color:#0f172a;">My Points: <span style="color:#ea580c;">💎 ${myPoints.toLocaleString()}</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${eGrid}</div>
+          <button type="button" onclick="executeV190PointsExchange()" style="background:linear-gradient(90deg,#ea580c,#f59e0b);color:#fff;border:none;border-radius:99px;padding:11px;font-size:13.5px;font-weight:900;cursor:pointer;margin-top:4px;">
+            Exchange
+          </button>
+          <div style="text-align:center;font-size:12px;font-weight:900;color:#ea580c;cursor:pointer;">Exchange Details ›</div>
+        </div>
+      `;
+    }
+
+    html = `
+      <div id="v186-seller-box" style="display:flex;flex-direction:column;gap:9px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <button type="button" onclick="switchV186Tab('home')" style="background:#f1f5f9;border:none;border-radius:99px;padding:4px 11px;font-size:11px;font-weight:900;cursor:pointer;">‹ Back</button>
+          <span style="font-size:11px;color:#ea580c;font-weight:900;">${mine.level}</span>
+        </div>
+        <!-- Top Yellow-Gold My Balance Banner -->
+        <div style="background:linear-gradient(120deg,#fef3c7,#fde68a,#f59e0b);border:1.5px solid #f59e0b;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:11.5px;font-weight:800;color:#7c2d12;">My Balance</div>
+            <div style="font-size:22px;font-weight:900;color:#0f172a;margin-top:2px;">${myCoins.toLocaleString()}</div>
+          </div>
+          <span style="font-size:36px;">🪙</span>
+        </div>
+        <div style="background:#fff7ed;color:#9a3412;font-size:11px;font-weight:800;padding:6px 10px;border-radius:10px;">
+          Current level: <b>${mine.level}</b>
+        </div>
+        <!-- Transfer | Recharge | Exchange Switcher -->
+        <div style="display:flex;background:#f1f5f9;padding:3px;border-radius:99px;">${topTabs}</div>
+        ${tabContent}
+      </div>
+    `;
+  }
+
+  if (typeof openModal === "function") openModal("🪙 Coin Seller", html);
+};
+
+async function checkV190Buyer() {
+  var uid = (document.getElementById("v190-uid").value || "").trim();
+  var lbl = document.getElementById("v190-buyer-lbl");
+  if (!uid || !lbl) return;
+  lbl.textContent = "Checking...";
+  try {
+    var r = await fetch("/api/users/lookup?q=" + encodeURIComponent(uid));
+    var d = await r.json();
+    lbl.innerHTML = (d && d.ok) ? `✅ Found: <b>${d.name}</b> (ID: ${d.uid})` : `👤 ID: <b>${uid}</b>`;
+    lbl.style.color = "#16a34a";
+  } catch (e) {}
+}
+
+async function executeV190Transfer() {
+  var toUid = (document.getElementById("v190-uid").value || "").trim();
+  var mult = Math.floor(Number(document.getElementById("v190-mult").value || 0));
+  var amt = mult * 1000;
+  if (!toUid || mult < 1) { alert("Enter valid User ID and amount multiple of 1 (×1,000)!"); return; }
+  if (!user || (user.coins || 0) < amt) { alert("Insufficient Coins!"); return; }
+
+  var r = await fetch("/api/coinseller/transfer", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sellerUid: user.uid, buyerUid: toUid, amount: amt, isLoan: false })
+  });
+  var d = await r.json();
+  if (d && d.ok) {
+    user.coins = d.sellerCoins;
+    if (typeof render === "function") render();
+    renderV186CoinSeller();
+    alert("✅ Transferred 🪙 " + amt.toLocaleString() + " Coins to ID: " + toUid + "!");
+  } else {
+    alert((d && d.error) || "Transfer failed");
+  }
+}
+
+function executeV190PointsExchange() {
+  var exList = [
+    { coins: 0, pts: 0 },
+    { coins: 980000, pts: 1000000 },
+    { coins: 1960000, pts: 2000000 },
+    { coins: 9800000, pts: 10000000 },
+    { coins: 14700000, pts: 15000000 },
+    { coins: 30000000, pts: 30000000 }
+  ];
+  var sel = exList[__v190SelectedEx] || exList[1];
+  var pts = sel.pts || Math.floor(Number(prompt("Enter Points amount to exchange (e.g. 100000):", "100000") || 0));
+  var coinsGain = sel.coins || Math.round(pts * 0.98);
+  if (pts < 10000) { alert("Minimum exchange is 10,000 Points!"); return; }
+  if (!user || (user.points || 0) < pts) { alert("Insufficient Points!"); return; }
+
+  user.points -= pts;
+  user.coins = (user.coins || 0) + coinsGain;
+  fetch("/api/user/set-coins", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ uid: user.uid, coins: user.coins, points: user.points })
+  }).catch(function(){});
+  if (typeof render === "function") render();
+  renderV186CoinSeller();
+  alert("✅ Exchanged " + pts.toLocaleString() + " Points into +" + coinsGain.toLocaleString() + " Coins!");
+}
+
 </script>
 <div id="modal-root"></div>
 </body>
